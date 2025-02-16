@@ -13,49 +13,40 @@
         </div>
         <div class="col-md-6">
             <h3><i class="fas fa-table"></i> Datatables</h3>
-            <table id="dataTable" class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Nom</th>
-                        <th>Âge</th>
-                        <th>Pays</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr><td>Alice</td><td>25</td><td>France</td></tr>
-                    <tr><td>Bob</td><td>30</td><td>Canada</td></tr>
-                    <tr><td>Charlie</td><td>28</td><td>USA</td></tr>
-                </tbody>
-            </table>
+            <button type="button" class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#user-modal"><i class="fas fa-user-plus"></i> Ajouter un utilisateur</button>
+            <table id="dataTable" class="table table-striped"></table>
         </div>
         <div class="col-md-12">
             <button type="button" class="btn btn-primary" id="alert-btn">Test sweet alert</button>
     </div>
 </div>
-@endsection
 
-@section('scripts')
-<script>
-    $(document).ready(function() {
-        $('#dataTable').DataTable();
-        
-        var ctx = document.getElementById('myChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai'],
-                datasets: [{
-                    label: 'Visiteurs',
-                    data: [10, 20, 15, 25, 30],
-                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-            }
-        });
-    });
-</script>
+<!-- MODAL Bootstrap pour ajouter un utilisateur -->
+<div class="modal fade" id="user-modal" tabindex="-1" aria-labelledby="user-modal-label" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="user-modal-label">Ajouter un utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <div class="mb-3">
+                        <label for="utilisateur-nom" class="form-label">Nom</label>
+                        <input type="text" class="form-control" id="utilisateur-nom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="utilisateur-prenom" class="form-label">Prenom</label>
+                        <input type="text" class="form-control" id="utilisateur-prenom" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="utilisateur-email" class="form-label">Email</label>
+                        <input type="text" class="form-control" id="utilisateur-email" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
