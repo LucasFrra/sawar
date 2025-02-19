@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Google\Cloud\Firestore\FirestoreClient;
+use Illuminate\Support\Facades\Log;
 
 abstract class FirestoreModel
 {
@@ -36,9 +37,21 @@ abstract class FirestoreModel
     public static function create(array $data)
     {
         self::initFirestore();
-        $docRef = self::$firestore->collection(static::$collection)->add($data);
-        return $docRef->id();
+    
+        try {
+            Log::info('Tentative d\'ajout dans Firestore :', $data);
+    
+            $docRef = self::$firestore->collection(static::$collection)->add($data);
+    
+            Log::info('Utilisateur ajouté avec ID : ' . $docRef->id());
+    
+            return $docRef->id();
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore : " . $e->getMessage());
+            return null;
+        }
     }
+    
 
     /**
      * Récupère un document par ID

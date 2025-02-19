@@ -2,8 +2,41 @@
 
 use App\Http\Controllers\DemoController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\UserController;
+
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ResendVerificationController;
+
+/*
+|--------------------------------------------------------------------------
+| Routes d'authentification
+|--------------------------------------------------------------------------
+*/
+
+// Routes accessibles aux invités
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
+    
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login']);
+
+    Route::get('/verify-code/{email}', [VerificationController::class, 'showVerifyCodeForm'])->name('verify.code');
+    Route::post('/verify-code', [VerificationController::class, 'verifyCode']);
+    Route::post('/resend-code', [VerificationController::class, 'resendCode'])->name('resend.code');
+
+});
+
+// Routes protégées pour les utilisateurs connectés
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/home', function () {
+        return view('pages.dashboard');
+    })->name('home');
+});
+
+Route::get('demo', [DemoController::class, 'index'])->name('demo');
 
 Route::post('/users', [UserController::class, 'store']);
 Route::get('/users/{id}', [UserController::class, 'show']);
@@ -11,7 +44,4 @@ Route::put('/users/{id}', [UserController::class, 'update']);
 Route::delete('/users/{id}', [UserController::class, 'destroy']);
 Route::get('/users', [UserController::class, 'allUsers']);
 Route::post('/users/search', [UserController::class, 'search']);
-
-
-Route::get('demo', [DemoController::class, 'index'])->name('demo');
 
