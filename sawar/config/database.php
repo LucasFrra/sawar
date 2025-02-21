@@ -170,10 +170,6 @@ return [
 
     ],
 
-    'firestore' => [
-        'driver' => 'firestore',
-        'project_id' => env('FIREBASE_PROJECT_ID'),
-        'key_file_path' => env('FIREBASE_CREDENTIALS'),
-    ],
+    
 
 ];

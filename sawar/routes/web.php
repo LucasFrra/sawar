@@ -33,14 +33,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/home', function () {
         return view('pages.dashboard');
     })->name('home');
+
+    Route::get('demo', [DemoController::class, 'index'])->name('demo');
+
+    Route::post('/users', [UserController::class, 'store']);
+    Route::get('/users/{id}', [UserController::class, 'show']);
+    Route::put('/users/{id}', [UserController::class, 'update']);
+    Route::delete('/users/{id}', [UserController::class, 'destroy']);
+    Route::get('/users', [UserController::class, 'allUsers']);
+    Route::post('/users/search', [UserController::class, 'search']);
 });
 
-Route::get('demo', [DemoController::class, 'index'])->name('demo');
 
-Route::post('/users', [UserController::class, 'store']);
-Route::get('/users/{id}', [UserController::class, 'show']);
-Route::put('/users/{id}', [UserController::class, 'update']);
-Route::delete('/users/{id}', [UserController::class, 'destroy']);
-Route::get('/users', [UserController::class, 'allUsers']);
-Route::post('/users/search', [UserController::class, 'search']);
 

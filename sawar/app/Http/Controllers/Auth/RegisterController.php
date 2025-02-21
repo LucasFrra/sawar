@@ -42,20 +42,20 @@ class RegisterController extends Controller
         if (!empty($existingUser)) {
             return back()->withErrors(['email' => 'Cet email est déjà utilisé.']);
         }
-        
-    
-        // Générer un code à 6 chiffres
-        $verificationCode = random_int(100000, 999999);
-        Log::info('Code de vérification généré : ' . $verificationCode);
-    
-        // Gérer l'upload du logo
-        $logoUrl = null;
-        if ($request->hasFile('logo_entreprise')) {
-            $logoPath = $request->file('logo_entreprise')->store('logos', 'public');
-            $logoUrl = asset('storage/' . $logoPath);
-            Log::info('Logo uploadé : ' . $logoUrl);
+               
+       
+       // Générer un code à 6 chiffres
+       $verificationCode = random_int(100000, 999999);
+       Log::info('Code de vérification généré : ' . $verificationCode);
+       
+       // Gérer l'upload du logo
+       $logoUrl = null;
+       if ($request->hasFile('logo_entreprise')) {
+           $logoPath = $request->file('logo_entreprise')->store('logos', 'public');
+           $logoUrl = asset('storage/' . $logoPath);
+           Log::info('Logo uploadé : ' . $logoUrl);
         }
-    
+        
         // Essayer d'insérer l'utilisateur dans Firestore
         try {
             $userId = User::create([

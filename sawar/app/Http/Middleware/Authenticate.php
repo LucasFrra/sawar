@@ -18,7 +18,7 @@ class Authenticate
     public function handle(Request $request, Closure $next)
     {
         if (Auth::guest()) {
-            return redirect()->route('login');
+            return redirect()->route('register');
         }
 
         return $next($request);
