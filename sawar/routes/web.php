@@ -6,7 +6,7 @@ use App\Http\Controllers\UserController;
 
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\ResendVerificationController;
+use App\Http\Controllers\Auth\VerificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,10 +22,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
 
-    Route::get('/verify-code/{email}', [VerificationController::class, 'showVerifyCodeForm'])->name('verify.code');
+    Route::get('/verify-code', [VerificationController::class, 'showVerifyCodeForm'])->name('verify.code');
     Route::post('/verify-code', [VerificationController::class, 'verifyCode']);
     Route::post('/resend-code', [VerificationController::class, 'resendCode'])->name('resend.code');
-
 });
 
 // Routes protégées pour les utilisateurs connectés

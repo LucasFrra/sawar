@@ -45,7 +45,7 @@
 
                         <div class="mb-3">
                             <label class="form-label">Email <span class="text-danger">*</span></label>
-                            <input type="email" name="email" class="form-control required-field" required>
+                            <input type="email" name="email" id="email" class="form-control required-field" required>
                         </div>
 
                         <div class="mb-3">
@@ -100,16 +100,21 @@
             return;
         }
 
+        let email = document.getElementById('email').value;
+
         Swal.fire({
             title: 'Inscription réussie',
-            text: "Un email de confirmation a été envoyé. Vérifiez votre boîte mail.",
+            text: "Un code de validation vous a été envoyé par email.",
             icon: 'success',
             confirmButtonText: 'OK'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = "{{ route('register.success') }}";
+                window.location.href = `/verify-code`;
             }
         });
+
+
+        this.submit();
     });
 
     @if(session('message'))

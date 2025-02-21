@@ -25,27 +25,22 @@ class LoginController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required|string|min:8',
+            'password' => 'required|string|min:8'
         ]);
-
-        $users = User::where('email', '=', $request->email);
-
-        if (empty($users)) {
-            return back()->withErrors(['email' => 'Identifiants invalides.']);
+    
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+            $user = Auth::user();
+    
+            // Vérifier si l'utilisateur est déjà vérifié
+            if (!$user->is_verified) {
+                // Rediriger vers la page de saisie du code
+                return redirect()->route('verify.login.code', ['email' => $user->email]);
+            }
+    
+            return redirect()->route('dashboard'); // Redirige vers le tableau de bord après connexion réussie
         }
-
-        $user = $users[0];
-
-        if (!Hash::check($request->password, $user['password'])) {
-            return back()->withErrors(['email' => 'Identifiants invalides.']);
-        }
-
-        if (!$user['is_verified']) {
-            return back()->withErrors(['email' => 'Veuillez vérifier votre email avant de vous connecter.']);
-        }
-
-        Auth::loginUsingId($user['id']);
-        return redirect()->route('home');
+    
+        return back()->withErrors(['email' => 'Identifiants incorrects']);
     }
 
     /**

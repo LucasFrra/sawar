@@ -4,22 +4,21 @@
 <div class="vh-100 d-flex justify-content-center align-items-center bg-light">
     <div class="text-center p-5 bg-white shadow rounded">
         <h2 class="fw-bold">Vérification du compte</h2>
-        <p class="text-muted">Un code de validation a été envoyé à <strong>{{ $email }}</strong></p>
+        <p class="text-muted">Un code de validation vous a été envoyé par email.</p>
 
-        <form id="verifyForm" method="POST" action="{{ route('verify.code', ['email' => $email]) }}">
+        <form id="verifyForm" method="POST" action="{{ route('verify.code') }}">
             @csrf
 
             <div class="mb-3">
-                <label class="form-label">Entrez votre code</label>
+                <label class="form-label">Entrez votre code <span class="text-danger">*</span></label>
                 <input type="text" name="code" class="form-control required-field" required>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">Valider</button>
         </form>
 
-        <form method="POST" action="{{ route('resend.code') }}" class="mt-3">
+        <form id="resendForm" method="POST" action="{{ route('resend.code') }}" class="mt-3">
             @csrf
-            <input type="hidden" name="email" value="{{ $email }}">
             <button type="submit" class="btn btn-link">Renvoyer le code</button>
         </form>
     </div>
@@ -29,6 +28,13 @@
 <script>
     document.getElementById('verifyForm').addEventListener('submit', function(event) {
         event.preventDefault();
+
+        let code = document.querySelector('input[name="code"]').value;
+
+        if (!code || code.length !== 6) {
+            Swal.fire('Erreur', 'Le code doit être composé de 6 chiffres.', 'error');
+            return;
+        }
 
         Swal.fire({
             title: 'Vérification en cours...',
