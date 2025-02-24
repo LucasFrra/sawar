@@ -33,9 +33,18 @@ class RegisterController extends Controller
         Log::info('Validation réussie.');
 
         // Vérifier si l'utilisateur existe déjà dans Firestore
-        $existingUser = User::where('email', '=', $request->email);
+        $existingUser = User::where('email', '=', $request->email); // Correction ici
 
-        if (!empty($existingUser)) {
+        if ($existingUser) {
+            Log::info('Email déjà utilisé.');
+            Log::info($existingUser);  
+            if ($request->ajax()) {
+                Log::info('Email déjà utilisé (AJAX).');
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cet email est déjà utilisé.'
+                ]);
+            }
             return back()->withErrors(['email' => 'Cet email est déjà utilisé.']);
         }
 
@@ -69,6 +78,14 @@ class RegisterController extends Controller
             Log::info('Utilisateur créé avec ID Firestore : ' . $userId);
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors de l\'inscription. Veuillez réessayer.'
+                ]);
+            }
+
             return back()->withErrors(['error' => 'Erreur lors de l\'inscription.']);
         }
 
@@ -85,10 +102,26 @@ class RegisterController extends Controller
             Log::info('Email envoyé à : ' . $request->email);
         } catch (\Exception $e) {
             Log::error('Erreur lors de l\'envoi de l\'email : ' . $e->getMessage());
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors de l\'envoi du mail de vérification.'
+                ]);
+            }
+
             return back()->withErrors(['error' => 'Erreur lors de l\'envoi du mail de vérification.']);
         }
 
         Log::info('Redirection vers la vérification du code.');
-        return redirect()->route('verify.code');
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'redirect' => route('verify.code')
+            ]);
+        }
+
+        return redirect()->route('verify.code')->with('message', 'Votre inscription a réussi, un code de validation a été envoyé.');
     }
 }

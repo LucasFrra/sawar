@@ -121,4 +121,29 @@ abstract class FirestoreModel
 
         return $results;
     }
+
+    public static function paginate(int $limit, string $lastDocId = null)
+    {
+        self::initFirestore();
+        $query = self::$firestore->collection(static::$collection)->limit($limit);
+
+        if ($lastDocId) {
+            $lastDocSnapshot = self::$firestore->collection(static::$collection)->document($lastDocId)->snapshot();
+            if ($lastDocSnapshot->exists()) {
+                $query = $query->startAfter($lastDocSnapshot);
+            }
+        }
+
+        $documents = $query->documents();
+        $results = [];
+
+        foreach ($documents as $doc) {
+            if ($doc->exists()) {
+                $results[] = array_merge(['id' => $doc->id()], $doc->data());
+            }
+        }
+
+        return $results;
+    }
+
 }

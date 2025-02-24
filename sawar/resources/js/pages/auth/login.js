@@ -1,11 +1,15 @@
+import Swal from "sweetalert2";
+
 export function initLogin() {
-    document.addEventListener("DOMContentLoaded", function () {      
-        function togglePassword() {
-            let password = document.getElementById("password");
-            if (password) {
-                password.type = password.type === "password" ? "text" : "password";
-            }
+    
+    function togglePassword() {
+        let password = document.getElementById("password");
+        if (password) {
+            password.type = password.type === "password" ? "text" : "password";
         }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {      
 
         let loginForm = document.getElementById('loginForm');
 

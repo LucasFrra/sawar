@@ -7,7 +7,7 @@
         <title>@yield('title', 'Mon Projet Laravel')</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
+    <body data-type-page="@yield('type-page')" data-success-message="{{ session('message') }}" data-error-message="{{ $errors->any() ? $errors->first() : '' }}">
         <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <ul class="navbar-nav">
                 <li class="nav-item">
