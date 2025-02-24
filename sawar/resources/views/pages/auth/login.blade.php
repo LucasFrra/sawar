@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('type-page', 'login')
+
 @section('content')
     <div class="row min-vh-100 flex-column flex-md-row">
         <div class="col-12 col-md-6 p-0 position-relative responsive-image-container">

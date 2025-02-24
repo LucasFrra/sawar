@@ -6,8 +6,6 @@ window.$ = window.jQuery = $;
 import { initApp } from "./core/init";
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Ajout du token CSRF pour les requêtes AJAX
-    console.log($.fn);
 
     $.ajaxSetup({
         headers: {
