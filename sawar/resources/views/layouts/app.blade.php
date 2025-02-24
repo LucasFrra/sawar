@@ -13,6 +13,15 @@
                 <li class="nav-item">
                     <a class="nav-link active" aria-current="page" href="{{ route('demo') }}">Accueil</a>
                 </li>
+                <li class="nav-item">
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        @csrf
+                    </form>
+                    <a class="nav-link active" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        Déconnexion
+                    </a>
+                </li>
+
             </ul>
         </nav>
         <div class="container">

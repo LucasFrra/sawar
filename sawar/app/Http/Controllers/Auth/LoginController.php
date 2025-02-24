@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
 
 class LoginController extends Controller
@@ -23,32 +24,60 @@ class LoginController extends Controller
      */
     public function login(Request $request)
     {
-        $request->validate([
+        Log::info('Tentative de connexion : ', ['email' => $request->email]);
+
+        $validated = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string|min:8'
         ]);
+
+        // Vérifier si l'utilisateur existe
+        $users = User::where('email', '=', $request->email);
+        if (empty($users)) {
+            Log::warning('Email incorrect : ' . $request->email);
+            return $this->sendErrorResponse($request, 'Cet email est incorrect.');
+        }
+
+        $user = $users[0];
+
+        // Vérifier si le mot de passe est valide
+        if (!Hash::check($request->password, $user['mot_de_passe'])) {
+            Log::warning('Mot de passe incorrect pour : ' . $request->email);
+            return $this->sendErrorResponse($request, 'Le mot de passe est incorrect.');
+        }
+
+        session(['user' => $user]);
+
+        Log::info('Connexion réussie pour : ' . $user['email']);
+
+        if ($request->ajax()) {
+            return response()->json(['success' => true, 'redirect' => route('demo')]);
+        }
+
+        return redirect()->route('demo');
+    }
     
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-            $user = Auth::user();
-    
-            // Vérifier si l'utilisateur est déjà vérifié
-            if (!$user->is_verified) {
-                // Rediriger vers la page de saisie du code
-                return redirect()->route('verify.login.code', ['email' => $user->email]);
-            }
-    
-            return redirect()->route('dashboard'); // Redirige vers le tableau de bord après connexion réussie
+    // 🔥 Fonction pour gérer les erreurs proprement
+    private function sendErrorResponse(Request $request, $message)
+    {
+        if ($request->ajax()) {
+            return response()->json(['success' => false, 'message' => $message], 422);
         }
     
-        return back()->withErrors(['email' => 'Identifiants incorrects']);
+        return back()->withErrors(['error' => $message])->withInput();
     }
+    
+
 
     /**
      * Déconnexion de l'utilisateur
      */
     public function logout()
     {
-        Auth::logout();
+        \Log::info('Déconnexion de l\'utilisateur.');
+
+        session()->forget('user'); // Supprime l'utilisateur de la session
         return redirect()->route('login');
     }
+    
 }

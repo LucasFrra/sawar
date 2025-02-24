@@ -17,11 +17,13 @@ class Authenticate
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Auth::guest()) {
-            return redirect()->route('register');
+        \Log::info('Middleware Authenticate : utilisateur dans la session', session('user'));
+        if (!session()->has('user')) {
+            return redirect()->route('login');
         }
 
         return $next($request);
     }
+    
 }
 
