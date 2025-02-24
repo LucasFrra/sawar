@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('type-page', 'login')
+
 @section('content')
 <div class="vh-100 d-flex justify-content-center align-items-center bg-light">
     <div class="container">

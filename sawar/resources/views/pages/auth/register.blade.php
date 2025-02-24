@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('type-page', 'register')
+
 @section('content')
 <div class="vh-100 d-flex justify-content-center align-items-center bg-light">
     <div class="container">
@@ -52,7 +54,7 @@
                             <label class="form-label">Mot de passe <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="password" name="mot_de_passe" id="password" class="form-control required-field" required>
-                                <button type="button" class="btn btn-outline-secondary" onclick="togglePassword()">👁️</button>
+                                <button type="button" class="btn btn-outline-secondary" id="togglePassword">👁️</button>
                             </div>
                         </div>
 
@@ -71,58 +73,4 @@
         </div>
     </div>
 </div>
-
-<!-- SweetAlert et JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-    function togglePassword() {
-        let password = document.getElementById("password");
-        password.type = password.type === "password" ? "text" : "password";
-    }
-
-    document.getElementById('registerForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-
-        let requiredFields = document.querySelectorAll('.required-field');
-        let missingFields = false;
-
-        requiredFields.forEach(field => {
-            if (!field.value) {
-                missingFields = true;
-                field.classList.add('border-danger');
-            } else {
-                field.classList.remove('border-danger');
-            }
-        });
-
-        if (missingFields) {
-            Swal.fire('Erreur', 'Veuillez remplir tous les champs obligatoires.', 'error');
-            return;
-        }
-
-        let email = document.getElementById('email').value;
-
-        Swal.fire({
-            title: 'Inscription réussie',
-            text: "Un code de validation vous a été envoyé par email.",
-            icon: 'success',
-            confirmButtonText: 'OK'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `/verify-code`;
-            }
-        });
-
-
-        this.submit();
-    });
-
-    @if(session('message'))
-        Swal.fire('Succès', '{{ session("message") }}', 'success');
-    @endif
-
-    @if ($errors->any())
-        Swal.fire('Erreur', '{{ $errors->first() }}', 'error');
-    @endif
-</script>
 @endsection

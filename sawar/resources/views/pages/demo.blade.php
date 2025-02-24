@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Page de test')
+@section('type-page', 'home')
 
 @section('content')
 <div class="container mt-5">
