@@ -13,7 +13,7 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
-        return view('pages.auth.register');
+        return view('pages.auth.register'); 
     }
 
     public function register(Request $request)
@@ -23,7 +23,7 @@ class RegisterController extends Controller
         $request->validate([
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255',
+            'email' => 'required|string|email|max:255|unique:utilisateurs,email',
             'mot_de_passe' => 'required|string|min:8',
             'nom_entreprise' => 'nullable|string|max:255',
             'logo_entreprise' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
