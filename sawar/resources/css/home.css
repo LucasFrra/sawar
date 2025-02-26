@@ -10,9 +10,16 @@
 }
 
 .h1-hero-banner{
-    font-size: calc(1.375rem + 2.5vw);
+    font-size: calc(1.375rem + 2vw);
 }
 
 .cart-abonnement{
     min-height: 450px;
+}
+
+/* sur teléphone, max-height: 300px; sur le .image-en-savoir-plus */
+@media (max-width: 768px){
+    .image-en-savoir-plus{
+        max-height: 300px;
+    }
 }

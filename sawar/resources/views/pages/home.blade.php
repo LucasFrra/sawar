@@ -4,7 +4,7 @@
 @endpush
 @section('content')
     <div class="p-5 text-center bg-image min-vh-100 d-flex align-items-center justify-content-start hero-banner">
-        <div class="col-md-6 text-md-start p-3 rounded-2 text-hero-banner ms-4" style="max-width: 400px;">
+        <div class="col-md-6 text-md-start p-3 rounded-2 text-hero-banner" style="max-width: 400px;">
             <h1 class="h1-hero-banner">Réduisez les erreurs dans vos chantiers</h1>
             <p class="text-muted">Que vous soyez chef de chantier ou conducteur de travaux, Sawar simplifie votre vision du
                 projet.</p>
@@ -20,8 +20,8 @@
                 <span class="text-muted">Phases</span>
                 <h2 class="">Toutes les étapes du projet maîtrisées</h2>
             </div>
-            <div class="row mt-4">
-                <div class="col-md-4">
+            <div class="row mt-4 g-4">
+                <div class="col-12 col-sm-12 col-md-4">
                     <div class="card h-100 d-flex flex-column p-4"
                         style="box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.15); border:none;">
                         <svg width="110" height="107" viewBox="-7 -7 110 107" fill="none"
@@ -40,7 +40,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-12 col-sm-12 col-md-4">
                     <div class="card h-100 d-flex flex-column p-4"
                         style="box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.15); border:none;">
                         <svg width="110" height="107" viewBox="-7 -7 110 107" fill="none"
@@ -57,7 +57,7 @@
                         <p class="text-muted">Un outil simple et efficace, opérationnel immédiatement.</p>
                     </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-12 col-sm-12 col-md-4">
                     <div class="card h-100 d-flex flex-column p-4"
                         style="box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.15); border:none;">
                         <svg width="110" height="107" viewBox="-7 -7 110 107" fill="none"
@@ -90,9 +90,9 @@
                 <input class="form-check-input m-0" type="checkbox" role="switch" id="flexSwitchCheckDefault">
                 <span class="fs-3">Annuel</span>
             </div>
-            <div class="row p-5">
+            <div class="row p-5 g-4">
                 @foreach ($abonnements as $abonnement)
-                    <div class="col-md-4 d-flex justify-content-center">
+                    <div class="col-12 col-sm-12 col-md-4 d-flex justify-content-center">
                         <div
                             class="card text-center ps-4 pe-4 pb-4 shadow-lg d-flex flex-column align-items-center rounded-2 text-light bg-primary cart-abonnement">
                             <div class="bg-white text-dark px-4 py-2 ps-5 pe-5 rounded-bottom position-relative fs-4">
@@ -119,7 +119,7 @@
         <div class="row align-items-center">
             <div class="col-md-6 p-0">
                 <img src="{{ asset('images/en-savoir-plus.png') }}" alt="En savoir plus"
-                    class="img-fluid w-100 h-100 object-fit-cover">
+                    class="img-fluid w-100 h-100 object-fit-cover image-en-savoir-plus">
             </div>
             <div class="col-md-6 p-5">
                 <h2>Notre vision, votre chantier</h2>
