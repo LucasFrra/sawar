@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-class User extends FirestoreModel
+class Utilisateur extends FirestoreModel
 {
     protected static $collection = 'utilisateurs';
 }
