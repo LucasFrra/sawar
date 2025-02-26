@@ -45,52 +45,7 @@
             </div>
         </div>
     </div>
-
-    <!-- SweetAlert et JS -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-        document.getElementById('togglePassword').addEventListener('click', function () {
-            let password = document.getElementById("password");
-            let icon = this.querySelector("i");
-
-            if (password.type === "password") {
-                password.type = "text";
-                icon.classList.replace("bi-eye", "bi-eye-slash");
-            } else {
-                password.type = "password";
-                icon.classList.replace("bi-eye-slash", "bi-eye");
-            }
-        });
-
-        document.getElementById('loginForm').addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            let requiredFields = document.querySelectorAll('.required-field');
-            let missingFields = false;
-
-            requiredFields.forEach(field => {
-                if (!field.value) {
-                    missingFields = true;
-                    field.classList.add('border-danger');
-                } else {
-                    field.classList.remove('border-danger');
-                }
-            });
-
-            if (missingFields) {
-                Swal.fire('Erreur', 'Veuillez remplir tous les champs obligatoires.', 'error');
-                return;
-            }
-
-            this.submit();
-        });
-
-        @if(session('message'))
-            Swal.fire('Succès', '{{ session("message") }}', 'success');
-        @endif
-
-        @if ($errors->any())
-            Swal.fire('Erreur', '{{ $errors->first() }}', 'error');
-        @endif
-    </script>
 @endsection
+@push('scripts')
+    @vite('resources/js/pages/auth/login.js')
+@endpush

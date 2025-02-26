@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Ajout des middlewares d'authentification
             'auth' => \App\Http\Middleware\Authenticate::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+            'remembered' => \App\Http\Middleware\CheckRememberedUser::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

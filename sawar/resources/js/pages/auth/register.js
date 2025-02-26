@@ -37,6 +37,13 @@ export function initRegister() {
             let requiredFields = document.querySelectorAll(".required-field");
             let missingFields = false;
 
+            let submitButton = registerForm.querySelector("button[type='submit']");
+            let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
+
+            // Ajout du loader et désactivation du bouton
+            submitButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Inscription...`;
+            submitButton.disabled = true;
+
             // Vérification des champs requis
             requiredFields.forEach((field) => {
                 if (!field.value.trim()) {
@@ -54,6 +61,10 @@ export function initRegister() {
                     icon: "error",
                     confirmButtonText: "OK",
                 });
+
+                // Réactiver le bouton en cas d'erreur
+                submitButton.innerHTML = originalButtonText;
+                submitButton.disabled = false;
                 return;
             }
 
@@ -66,6 +77,10 @@ export function initRegister() {
                     icon: "error",
                     confirmButtonText: "OK",
                 });
+
+                // Réactiver le bouton en cas d'erreur
+                submitButton.innerHTML = originalButtonText;
+                submitButton.disabled = false;
                 return;
             }
 
@@ -91,6 +106,10 @@ export function initRegister() {
                             icon: "error",
                             confirmButtonText: "OK",
                         });
+
+                        // Réactiver le bouton après une erreur
+                        submitButton.innerHTML = originalButtonText;
+                        submitButton.disabled = false;
                     } else {
                         Swal.fire({
                             title: "Inscription réussie",
@@ -112,6 +131,10 @@ export function initRegister() {
                         icon: "error",
                         confirmButtonText: "OK",
                     });
+
+                    // Réactiver le bouton après une erreur réseau
+                    submitButton.innerHTML = originalButtonText;
+                    submitButton.disabled = false;
                 });
         });
     }
@@ -130,3 +153,7 @@ export function initRegister() {
         Swal.fire("Erreur", errorMessage, "error");
     }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    initRegister();
+});

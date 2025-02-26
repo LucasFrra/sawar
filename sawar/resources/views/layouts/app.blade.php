@@ -17,7 +17,7 @@
 </head>
 
 <body>
-    <!-- <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link active" aria-current="page" href="{{ route('demo') }}">Accueil</a>
@@ -32,7 +32,7 @@
                 </li>
 
             </ul>
-        </nav> -->
+        </nav>
 
         @yield('content')
 </body>

@@ -1,29 +1,37 @@
 <?php
-
 namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
+use App\Models\User;
 
 class Authenticate
 {
-    /**
-     * Gérer la redirection pour les utilisateurs non authentifiés.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
     public function handle(Request $request, Closure $next)
     {
-        \Log::info('Middleware Authenticate : utilisateur dans la session', session('user'));
-        if (!session()->has('user')) {
+        if ($request->routeIs('login')) {
+            return $next($request);
+        }
+
+        // Vérifier si l'utilisateur est en session
+        if (!session()->has('user_id')) {
+            $rememberToken = Cookie::get('remember_token');
+
+            if ($rememberToken) {
+                $user = User::where('remember_token', $rememberToken)->first();
+
+                if ($user) {
+                    session(['user_id' => $user->id, 'user' => $user]);
+                }
+            }
+        }
+
+        // Si toujours pas d'utilisateur, rediriger vers login
+        if (!session()->has('user_id')) {
             return redirect()->route('login');
         }
 
         return $next($request);
     }
-    
 }
-

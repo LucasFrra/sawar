@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cookie;
 
 class LoginController extends Controller
 {
@@ -26,36 +28,33 @@ class LoginController extends Controller
     {
         Log::info('Tentative de connexion : ', ['email' => $request->email]);
 
+        // Validation des entrées
         $validated = $request->validate([
             'email' => 'required|email',
-            'password' => 'required|string|min:8'
+            'password' => 'required|string'
         ]);
 
-        // Vérifier si l'utilisateur existe
-        $users = User::where('email', '=', $request->email);
-        if (empty($users)) {
-            Log::warning('Email incorrect : ' . $request->email);
-            return $this->sendErrorResponse($request, 'Cet email est incorrect.');
+        // Tenter la connexion avec la méthode attempt()
+        $user = $this->attempt($validated, $request->has('remember'));
+
+        if (!$user) {
+            Log::warning('Échec de connexion pour : ' . $request->email);
+            return $this->sendErrorResponse($request, 'Email ou mot de passe incorrect.');
         }
 
-        $user = $users[0];
-
-        // Vérifier si le mot de passe est valide
-        if (!Hash::check($request->password, $user['mot_de_passe'])) {
-            Log::warning('Mot de passe incorrect pour : ' . $request->email);
-            return $this->sendErrorResponse($request, 'Le mot de passe est incorrect.');
-        }
-
+        // Stocker l'utilisateur en session
         session(['user' => $user]);
 
-        Log::info('Connexion réussie pour : ' . $user['email']);
 
+        // Gérer le retour selon si la requête est AJAX ou non
         if ($request->ajax()) {
-            return response()->json(['success' => true, 'redirect' => route('demo')]);
+            return response()->json([
+                'success' => true,
+                'redirect' => route('demo')
+            ]);
         }
-
-        return redirect()->route('demo');
     }
+
     
     // 🔥 Fonction pour gérer les erreurs proprement
     private function sendErrorResponse(Request $request, $message)
@@ -66,7 +65,67 @@ class LoginController extends Controller
     
         return back()->withErrors(['error' => $message])->withInput();
     }
-    
+
+
+    public function attempt(array $credentials, bool $remember = false)
+    {
+        // 🔥 Récupérer les utilisateurs correspondant à l'email
+        $users = User::where('email', '=', $credentials['email']); 
+
+        if (!is_array($users) || empty($users)) { 
+            Log::warning("Aucun utilisateur trouvé avec l'email : " . $credentials['email']);
+            return false; 
+        }
+
+        // 🔥 Récupérer le premier utilisateur sous forme de tableau
+        $user = reset($users); 
+
+        if (!isset($user['mot_de_passe'])) {
+            Log::warning("Utilisateur trouvé, mais le champ 'mot_de_passe' est manquant !");
+            return false;
+        }
+
+        // 🔥 Vérifier le mot de passe
+        if (!Hash::check($credentials['password'], $user['mot_de_passe'])) {
+            Log::warning("Mot de passe incorrect pour : " . ($user['email'] ?? 'email inconnu'));
+            return false;
+        }
+
+        // 🔥 Stocker l'ID utilisateur dans la session
+        session(['user_id' => $user['id'], 'user' => $user]);
+
+        if ($remember) {
+            $rememberToken = Str::random(60);
+            $user['remember_token'] = $rememberToken; // Mise à jour de la variable locale
+
+            // 🔥 Firestore ne supporte pas `update()`, on doit utiliser `User::update()`
+            User::update($user['id'], ['remember_token' => $rememberToken]);
+
+            // 🔥 Stocker le token dans un cookie sécurisé (7 jours)
+            Cookie::queue('remember_token', $rememberToken, 60 * 24 * 7);
+        }
+
+        return $user;
+    }
+
+    public function getAuthenticatedUser()
+    {
+        if (session()->has('user_id')) {
+            return User::find(session('user_id'));
+        }
+
+        if ($rememberToken = Cookie::get('remember_token')) {
+            $users = User::where('remember_token', '=', $rememberToken); // Firestore retourne un tableau
+
+            if (is_array($users) && !empty($users)) {
+                return reset($users); // Récupère le premier utilisateur trouvé
+            }
+        }
+
+        return null;
+    }
+
+
 
 
     /**
@@ -76,7 +135,8 @@ class LoginController extends Controller
     {
         \Log::info('Déconnexion de l\'utilisateur.');
 
-        session()->forget('user'); // Supprime l'utilisateur de la session
+        session()->flush(); // Supprime toutes les données de session
+        Cookie::queue(Cookie::forget('remember_token')); // Supprime le remember_token
         return redirect()->route('login');
     }
     

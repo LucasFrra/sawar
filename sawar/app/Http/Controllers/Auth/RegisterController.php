@@ -31,9 +31,7 @@ class RegisterController extends Controller
         $existingUser = User::where('email', '=', $request->email);
 
         if ($existingUser) {
-            Log::info('Cet email est déjà utilisé.');
             if ($request->ajax()) {
-                Log::info('Cet email est déjà utilisé.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
                 return response()->json([
                     'success' => false,
                     'message' => 'Cet email est déjà utilisé.'

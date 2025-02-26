@@ -1,21 +1,78 @@
 import Swal from "sweetalert2";
 
 export function initLogin() {
-    function togglePassword() {
-        let password = document.getElementById("password");
-        if (password) {
-            password.type = password.type === "password" ? "text" : "password";
-        }
+    console.log("✅ Page de connexion chargée !");
+
+    /**
+     * Fonction pour afficher ou masquer le mot de passe
+     */
+    let togglePasswordButton = document.getElementById("togglePassword");
+    if (togglePasswordButton) {
+        console.log("🔹 Bouton togglePassword trouvé !");
+        togglePasswordButton.addEventListener("click", function () {
+            let passwordInput = document.getElementById("password");
+            let icon = this.querySelector("i");
+
+            if (passwordInput) {
+                if (passwordInput.type === "password") {
+                    passwordInput.type = "text";
+                    icon.classList.replace("bi-eye", "bi-eye-slash");
+                } else {
+                    passwordInput.type = "password";
+                    icon.classList.replace("bi-eye-slash", "bi-eye");
+                }
+            }
+        });
+    } else {
+        console.warn("⚠️ Bouton togglePassword introuvable !");
     }
 
+    /**
+     * Gestion de la soumission du formulaire de connexion
+     */
     let loginForm = document.getElementById("loginForm");
 
     if (loginForm) {
+        console.log("🔹 Formulaire de connexion trouvé !");
         loginForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
             let formData = new FormData(this);
+            let requiredFields = document.querySelectorAll(".required-field");
+            let missingFields = false;
 
+            let submitButton = loginForm.querySelector("button[type='submit']");
+            let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
+
+            // Ajout du loader et désactivation du bouton
+            submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-3" role="status" aria-hidden="true"></span> Connexion...`;
+            submitButton.disabled = true;
+
+            // Vérification des champs requis
+            requiredFields.forEach((field) => {
+                if (!field.value.trim()) {
+                    missingFields = true;
+                    field.classList.add("border-danger");
+                } else {
+                    field.classList.remove("border-danger");
+                }
+            });
+
+            if (missingFields) {
+                Swal.fire({
+                    title: "Erreur",
+                    text: "Veuillez remplir tous les champs obligatoires.",
+                    icon: "error",
+                    confirmButtonText: "OK",
+                });
+
+                // Réactiver le bouton en cas d'erreur
+                submitButton.innerHTML = originalButtonText;
+                submitButton.disabled = false;
+                return;
+            }
+
+            // Envoi de la requête AJAX avec fetch()
             fetch(this.action, {
                 method: "POST",
                 body: formData,
@@ -28,7 +85,7 @@ export function initLogin() {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("Réponse du serveur :", data);
+                    console.log("✅ Réponse du serveur :", data);
 
                     if (!data.success) {
                         Swal.fire({
@@ -37,24 +94,55 @@ export function initLogin() {
                             icon: "error",
                             confirmButtonText: "OK",
                         });
+
+                        // Réactiver le bouton après une erreur
+                        submitButton.innerHTML = originalButtonText;
+                        submitButton.disabled = false;
                     } else {
-                        window.location.href = data.redirect;
+                        Swal.fire({
+                            title: "Connexion réussie",
+                            icon: "success",
+                            confirmButtonText: "OK",
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                window.location.href = data.redirect;
+                            }
+                        });
                     }
                 })
                 .catch((error) => {
-                    console.error("Erreur lors de la connexion :", error);
+                    console.error("❌ Erreur lors de la connexion :", error);
                     Swal.fire({
                         title: "Erreur",
                         text: "Une erreur inattendue s'est produite.",
                         icon: "error",
                         confirmButtonText: "OK",
                     });
+
+                    // Réactiver le bouton après une erreur réseau
+                    submitButton.innerHTML = originalButtonText;
+                    submitButton.disabled = false;
                 });
         });
+    } else {
+        console.warn("⚠️ Formulaire de connexion introuvable !");
     }
 
-    let togglePasswordButton = document.querySelector(".btn-outline-secondary");
-    if (togglePasswordButton) {
-        togglePasswordButton.addEventListener("click", togglePassword);
+    /**
+     * Gestion des messages Laravel (succès ou erreurs)
+     */
+    const successMessage = document.body.dataset.successMessage;
+    const errorMessage = document.body.dataset.errorMessage;
+
+    if (successMessage) {
+        Swal.fire("Succès", successMessage, "success");
+    }
+
+    if (errorMessage) {
+        Swal.fire("Erreur", errorMessage, "error");
     }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    initLogin();
+});
