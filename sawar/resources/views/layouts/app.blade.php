@@ -15,8 +15,6 @@
                 </li>
             </ul>
         </nav>
-        <div class="container">
             @yield('content')
-        </div>
     </body>
 </html>

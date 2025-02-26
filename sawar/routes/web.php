@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\DemoController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\HomeController;
 
 Route::post('/users', [UserController::class, 'store']);
 Route::get('/users/{id}', [UserController::class, 'show']);
@@ -14,4 +14,6 @@ Route::post('/users/search', [UserController::class, 'search']);
 
 
 Route::get('demo', [DemoController::class, 'index'])->name('demo');
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
