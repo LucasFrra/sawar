@@ -2,37 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 
-class UserController extends Controller
+class UtilisateurController extends Controller
 {
     public function store(Request $request)
     {
         $data = $request->only(['nom', 'prenom', 'email']);
         $data['created_at'] = now();
 
-        $id = User::create($data);
+        $id = Utilisateur::create($data);
 
         return response()->json(['id' => $id, 'message' => 'Utilisateur créé !']);
     }
 
     public function show($id)
     {
-        $user = User::find($id);
+        $Utilisateur = Utilisateur::find($id);
 
-        if (!$user) {
+        if (!$Utilisateur) {
             return response()->json(['message' => 'Utilisateur introuvable'], 404);
         }
 
-        return response()->json($user);
+        return response()->json($Utilisateur);
     }
 
     public function update(Request $request, $id)
     {
         $data = $request->only(['name', 'email']);
 
-        if (User::update($id, $data)) {
+        if (Utilisateur::update($id, $data)) {
             return response()->json(['message' => 'Utilisateur mis à jour']);
         }
 
@@ -41,21 +41,21 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-        if (User::delete($id)) {
+        if (Utilisateur::delete($id)) {
             return response()->json(['message' => 'Utilisateur supprimé']);
         }
 
         return response()->json(['message' => 'Échec de la suppression'], 500);
     }
 
-    public function allUsers()
+    public function allUtilisateurs()
     {
-        return response()->json(User::all());
+        return response()->json(Utilisateur::all());
     }
 
     public function search(Request $request)
     {
-        $users = User::where('email', '==', $request->input('email'));
-        return response()->json($users);
+        $Utilisateurs = Utilisateur::where('email', '==', $request->input('email'));
+        return response()->json($Utilisateurs);
     }
 }
