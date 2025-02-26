@@ -32,9 +32,8 @@
 
             </ul>
         </nav> -->
-    <div class="container-fluid">
+
         @yield('content')
-    </div>
 </body>
 
 </html>
