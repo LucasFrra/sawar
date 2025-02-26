@@ -1,0 +1,18 @@
+.hero-banner{
+    background-image: url('/resources/assets/images/hero-background.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
+
+.text-hero-banner{
+    background-color: rgba(243, 245, 247, 0.5); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.h1-hero-banner{
+    font-size: calc(1.375rem + 2.5vw);
+}
+
+.cart-abonnement{
+    min-height: 450px;
+}
