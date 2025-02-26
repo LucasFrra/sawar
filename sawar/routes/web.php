@@ -5,14 +5,24 @@ use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TestController;
 use App\Http\Controllers\UtilisateurController;
+use App\Http\Controllers\OrganisationController;
 
 Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
-    Route::get('/', 'allUtilisateurs');
+    Route::get('/', 'index'); 
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
-    Route::post('/search', 'search');
+    Route::post('/search/{field}', 'search');
+});
+
+Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {
+    Route::post('/', 'store');
+    Route::get('/', 'index');
+    Route::get('{id}', 'show');
+    Route::put('{id}', 'update');
+    Route::delete('{id}', 'destroy');
+    Route::post('/search/{field}', 'search');
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
