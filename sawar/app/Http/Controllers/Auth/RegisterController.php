@@ -21,17 +21,19 @@ class RegisterController extends Controller
         $request->validate([
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:utilisateurs,email',
+            'email' => 'required|string|email|max:255',
             'mot_de_passe' => 'required|string|min:8',
             'nom_entreprise' => 'nullable|string|max:255',
             'logo_entreprise' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'terms' => 'accepted'
         ]);
 
-        $existingUser = User::where('email', '=', $request->email); // Correction ici
+        $existingUser = User::where('email', '=', $request->email);
 
         if ($existingUser) {
+            Log::info('Cet email est déjà utilisé.');
             if ($request->ajax()) {
+                Log::info('Cet email est déjà utilisé.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
                 return response()->json([
                     'success' => false,
                     'message' => 'Cet email est déjà utilisé.'
@@ -69,6 +71,7 @@ class RegisterController extends Controller
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
 
             if ($request->ajax()) {
+                Log::error('Erreur lors de l\'inscription : ' . $e->getMessage());
                 return response()->json([
                     'success' => false,
                     'message' => 'Erreur lors de l\'inscription. Veuillez réessayer.'

@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('type-page', 'login')
-
 @section('content')
     <div class="container-fluid">
         <div class="row min-vh-100 flex-column flex-md-row">

@@ -1,20 +1,32 @@
 import Swal from "sweetalert2";
 
 export function initRegister() {
-    console.log("Page d'inscription chargée !");
+    console.log("✅ Page d'inscription chargée !");
 
-    // Ajout de l'événement au bouton "Afficher/Masquer"
+    /**
+     * Fonction pour afficher ou masquer le mot de passe
+     */
     let togglePasswordButton = document.getElementById("togglePassword");
     if (togglePasswordButton) {
         togglePasswordButton.addEventListener("click", function () {
             let passwordInput = document.getElementById("password");
+            let icon = this.querySelector("i");
+
             if (passwordInput) {
-                passwordInput.type =
-                    passwordInput.type === "password" ? "text" : "password";
+                if (passwordInput.type === "password") {
+                    passwordInput.type = "text";
+                    icon.classList.replace("bi-eye", "bi-eye-slash");
+                } else {
+                    passwordInput.type = "password";
+                    icon.classList.replace("bi-eye-slash", "bi-eye");
+                }
             }
         });
     }
 
+    /**
+     * Gestion de la soumission du formulaire d'inscription
+     */
     let registerForm = document.getElementById("registerForm");
 
     if (registerForm) {
@@ -27,7 +39,7 @@ export function initRegister() {
 
             // Vérification des champs requis
             requiredFields.forEach((field) => {
-                if (!field.value) {
+                if (!field.value.trim()) {
                     missingFields = true;
                     field.classList.add("border-danger");
                 } else {
@@ -70,7 +82,7 @@ export function initRegister() {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("Réponse du serveur :", data);
+                    console.log("✅ Réponse du serveur :", data);
 
                     if (!data.success) {
                         Swal.fire({
@@ -93,7 +105,7 @@ export function initRegister() {
                     }
                 })
                 .catch((error) => {
-                    console.error("Erreur lors de l'inscription :", error);
+                    console.error("❌ Erreur lors de l'inscription :", error);
                     Swal.fire({
                         title: "Erreur",
                         text: "Une erreur inattendue s'est produite.",
@@ -104,7 +116,9 @@ export function initRegister() {
         });
     }
 
-    // Gestion des messages Laravel (succès ou erreurs)
+    /**
+     * Gestion des messages Laravel (succès ou erreurs)
+     */
     const successMessage = document.body.dataset.successMessage;
     const errorMessage = document.body.dataset.errorMessage;
 
