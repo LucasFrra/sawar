@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Google\Cloud\Firestore\FieldValue;
-use App\Models\User;
+use App\Models\Utilisateur;
 
 class VerificationController extends Controller
 {
@@ -38,7 +38,7 @@ class VerificationController extends Controller
         }
 
         // Rechercher l'utilisateur
-        $users = User::where('email', '=', $email);
+        $users = Utilisateur::where('email', '=', $email);
 
         if (empty($users)) {
             return redirect()->route('login')->withErrors(['error' => 'Aucun compte trouvé.']);
@@ -51,7 +51,7 @@ class VerificationController extends Controller
         }
 
         // Activer le compte et supprimer le code
-        User::update($user['id'], [
+        Utilisateur::update($user['id'], [
             'is_verified' => true,
             'verification_code' => FieldValue::deleteField(),
         ]);
@@ -70,7 +70,7 @@ class VerificationController extends Controller
             return redirect()->route('login')->withErrors(['error' => 'Session expirée, veuillez vous reconnecter.']);
         }
 
-        $users = User::where('email', '=', $email);
+        $users = Utilisateur::where('email', '=', $email);
 
         if (empty($users)) {
             return back()->withErrors(['email' => 'Aucun compte trouvé avec cet email.']);
@@ -79,7 +79,7 @@ class VerificationController extends Controller
         $user = $users[0];
         $newCode = random_int(100000, 999999);
 
-        User::update($user['id'], ['verification_code' => $newCode]);
+        Utilisateur::update($user['id'], ['verification_code' => $newCode]);
 
         // Envoyer l'email avec le nouveau code
         Mail::send('emails.verification_code', ['code' => $newCode], function ($message) use ($email) {

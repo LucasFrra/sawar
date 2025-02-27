@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use App\Models\User;
+use App\Models\Utilisateur;
 
 class ResendVerificationController extends Controller
 {
@@ -15,7 +15,7 @@ class ResendVerificationController extends Controller
      */
     public function resend(Request $request)
     {
-        $users = User::where('email', '=', $request->email);
+        $users = Utilisateur::where('email', '=', $request->email);
 
         if (empty($users)) {
             return back()->withErrors(['email' => 'Aucun compte trouvé avec cet email.']);
@@ -28,7 +28,7 @@ class ResendVerificationController extends Controller
         }
 
         $newToken = Str::random(40);
-        User::update($user['id'], ['verification_token' => $newToken]);
+        Utilisateur::update($user['id'], ['verification_token' => $newToken]);
 
         Mail::send('emails.verify', ['token' => $newToken], function ($message) use ($request) {
             $message->to($request->email)

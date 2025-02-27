@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use App\Models\User;
+use App\Models\Utilisateur;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cookie;
 
@@ -55,14 +55,14 @@ class LoginController extends Controller
         }
     }
 
-    
+
     // 🔥 Fonction pour gérer les erreurs proprement
     private function sendErrorResponse(Request $request, $message)
     {
         if ($request->ajax()) {
             return response()->json(['success' => false, 'message' => $message], 422);
         }
-    
+
         return back()->withErrors(['error' => $message])->withInput();
     }
 
@@ -70,15 +70,15 @@ class LoginController extends Controller
     public function attempt(array $credentials, bool $remember = false)
     {
         // 🔥 Récupérer les utilisateurs correspondant à l'email
-        $users = User::where('email', '=', $credentials['email']); 
+        $users = Utilisateur::where('email', '=', $credentials['email']);
 
-        if (!is_array($users) || empty($users)) { 
+        if (!is_array($users) || empty($users)) {
             Log::warning("Aucun utilisateur trouvé avec l'email : " . $credentials['email']);
-            return false; 
+            return false;
         }
 
         // 🔥 Récupérer le premier utilisateur sous forme de tableau
-        $user = reset($users); 
+        $user = reset($users);
 
         if (!isset($user['mot_de_passe'])) {
             Log::warning("Utilisateur trouvé, mais le champ 'mot_de_passe' est manquant !");
@@ -99,7 +99,7 @@ class LoginController extends Controller
             $user['remember_token'] = $rememberToken; // Mise à jour de la variable locale
 
             // 🔥 Firestore ne supporte pas `update()`, on doit utiliser `User::update()`
-            User::update($user['id'], ['remember_token' => $rememberToken]);
+            Utilisateur::update($user['id'], ['remember_token' => $rememberToken]);
 
             // 🔥 Stocker le token dans un cookie sécurisé (7 jours)
             Cookie::queue('remember_token', $rememberToken, 60 * 24 * 7);
@@ -111,11 +111,11 @@ class LoginController extends Controller
     public function getAuthenticatedUser()
     {
         if (session()->has('user_id')) {
-            return User::find(session('user_id'));
+            return Utilisateur::find(session('user_id'));
         }
 
         if ($rememberToken = Cookie::get('remember_token')) {
-            $users = User::where('remember_token', '=', $rememberToken); // Firestore retourne un tableau
+            $users = Utilisateur::where('remember_token', '=', $rememberToken); // Firestore retourne un tableau
 
             if (is_array($users) && !empty($users)) {
                 return reset($users); // Récupère le premier utilisateur trouvé
@@ -139,5 +139,5 @@ class LoginController extends Controller
         Cookie::queue(Cookie::forget('remember_token')); // Supprime le remember_token
         return redirect()->route('login');
     }
-    
+
 }
