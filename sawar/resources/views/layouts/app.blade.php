@@ -35,6 +35,9 @@
         </nav>
 
         @yield('content')
+        <footer class="bg-body-tertiary text-center py-3">
+        <p class="text-muted">© 2021 Mon Projet Laravel</p>
+    </footer>
 </body>
 
 </html>
