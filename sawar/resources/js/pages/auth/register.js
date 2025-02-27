@@ -37,7 +37,9 @@ export function initRegister() {
             let requiredFields = document.querySelectorAll(".required-field");
             let missingFields = false;
 
-            let submitButton = registerForm.querySelector("button[type='submit']");
+            let submitButton = registerForm.querySelector(
+                "button[type='submit']"
+            );
             let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
 
             // Ajout du loader et désactivation du bouton
@@ -68,17 +70,20 @@ export function initRegister() {
                 return;
             }
 
-            // Vérification de la longueur du mot de passe
+            // Vérification de la validité de l'email
             let passwordInput = document.getElementById("password");
-            if (passwordInput && passwordInput.value.length < 8) {
+            let password = passwordInput.value;
+            let passwordRegex =
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+
+            if (!passwordRegex.test(password)) {
                 Swal.fire({
                     title: "Erreur",
-                    text: "Le mot de passe doit contenir au moins 8 caractères.",
+                    text: "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.",
                     icon: "error",
                     confirmButtonText: "OK",
                 });
 
-                // Réactiver le bouton en cas d'erreur
                 submitButton.innerHTML = originalButtonText;
                 submitButton.disabled = false;
                 return;

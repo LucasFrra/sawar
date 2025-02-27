@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\User;
+use App\Models\Utilisateur;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -22,13 +22,18 @@ class RegisterController extends Controller
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
-            'mot_de_passe' => 'required|string|min:8',
+            'mot_de_passe' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/'
+            ],
             'nom_entreprise' => 'nullable|string|max:255',
             'logo_entreprise' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'terms' => 'accepted'
         ]);
 
-        $existingUser = User::where('email', '=', $request->email);
+        $existingUser = Utilisateur::where('email', '=', $request->email);
 
         if ($existingUser) {
             if ($request->ajax()) {
@@ -64,7 +69,7 @@ class RegisterController extends Controller
                 'created_at' => now(),
             ];
 
-            $userId = User::create($userData);
+            $userId = Utilisateur::create($userData);
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
 

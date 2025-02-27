@@ -4,7 +4,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use App\Models\User;
+use App\Models\Utilisateur;
 
 class Authenticate
 {
@@ -19,7 +19,7 @@ class Authenticate
             $rememberToken = Cookie::get('remember_token');
 
             if ($rememberToken) {
-                $user = User::where('remember_token', $rememberToken)->first();
+                $user = Utilisateur::where('remember_token', $rememberToken)->first();
 
                 if ($user) {
                     session(['user_id' => $user->id, 'user' => $user]);
