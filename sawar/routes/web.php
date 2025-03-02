@@ -8,6 +8,7 @@ use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\UtilisateurController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\FichierController;
@@ -53,6 +54,14 @@ Route::prefix('fichiers')->controller(FichierController::class)->group(function 
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
+
+Route::prefix('contact')->controller(ContactController::class)->group(function () {
+    Route::get('/', 'show')->name('contact.show');
+    Route::post('/', 'sendEmail')->name('contact.send');
+});
+
+
+Route::get('demo', [DemoController::class, 'index'])->name('demo');
 
 // Routes accessibles aux invités
 Route::middleware([RedirectIfAuthenticated::class])->group(function () {
