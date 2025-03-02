@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Google\Cloud\Firestore\FirestoreClient;
+use Illuminate\Support\Facades\Log;
 
 abstract class FirestoreModel
 {
@@ -36,9 +37,21 @@ abstract class FirestoreModel
     public static function create(array $data)
     {
         self::initFirestore();
-        $docRef = self::$firestore->collection(static::$collection)->add($data);
-        return $docRef->id();
+    
+        try {
+            Log::info('Tentative d\'ajout dans Firestore :', $data);
+    
+            $docRef = self::$firestore->collection(static::$collection)->add($data);
+    
+            Log::info('Utilisateur ajouté avec ID : ' . $docRef->id());
+    
+            return $docRef->id();
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore : " . $e->getMessage());
+            return null;
+        }
     }
+    
 
     /**
      * Récupère un document par ID
@@ -108,4 +121,29 @@ abstract class FirestoreModel
 
         return $results;
     }
+
+    public static function paginate(int $limit, string $lastDocId = null)
+    {
+        self::initFirestore();
+        $query = self::$firestore->collection(static::$collection)->limit($limit);
+
+        if ($lastDocId) {
+            $lastDocSnapshot = self::$firestore->collection(static::$collection)->document($lastDocId)->snapshot();
+            if ($lastDocSnapshot->exists()) {
+                $query = $query->startAfter($lastDocSnapshot);
+            }
+        }
+
+        $documents = $query->documents();
+        $results = [];
+
+        foreach ($documents as $doc) {
+            if ($doc->exists()) {
+                $results[] = array_merge(['id' => $doc->id()], $doc->data());
+            }
+        }
+
+        return $results;
+    }
+
 }
