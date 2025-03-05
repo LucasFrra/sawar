@@ -37,7 +37,7 @@
                             <input type="checkbox" name="remember" class="form-check-input">
                             <label class="form-check-label">Se souvenir de moi</label>
                         </div>
-                        <a href="#" class="text-primary">Mot de passe oublié ?</a>
+                        <a href="{{ route('password.request') }}" class="text-primary">Mot de passe oublié ?</a>
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">Se connecter</button>
