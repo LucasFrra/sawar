@@ -9,6 +9,7 @@ abstract class FirestoreModel
 {
     protected static $collection;
     protected static $firestore;
+    protected static $query;
 
     protected static function initFirestore()
     {
@@ -43,7 +44,7 @@ abstract class FirestoreModel
     
             $docRef = self::$firestore->collection(static::$collection)->add($data);
     
-            Log::info('Utilisateur ajouté avec ID : ' . $docRef->id());
+            Log::info('Document ajouté avec ID : ' . $docRef->id());
     
             return $docRef->id();
         } catch (\Exception $e) {
@@ -51,7 +52,6 @@ abstract class FirestoreModel
             return null;
         }
     }
-    
 
     /**
      * Récupère un document par ID
@@ -107,19 +107,16 @@ abstract class FirestoreModel
     public static function where(string $field, string $operator, $value)
     {
         self::initFirestore();
-        $documents = self::$firestore->collection(static::$collection)
-            ->where($field, $operator, $value)
-            ->documents();
 
-        $results = [];
-
-        foreach ($documents as $doc) {
-            if ($doc->exists()) {
-                $results[] = array_merge(['id' => $doc->id()], $doc->data());
-            }
+        // Vérifier si la requête Firestore est déjà construite
+        if (!isset(self::$query)) {
+            self::$query = self::$firestore->collection(static::$collection);
         }
 
-        return $results;
+        // Ajouter la condition WHERE
+        self::$query = self::$query->where($field, $operator, $value);
+
+        return new static(); // Retourne une instance de la classe pour le chaînage
     }
 
     public static function paginate(int $limit, string $lastDocId = null)
@@ -142,6 +139,28 @@ abstract class FirestoreModel
                 $results[] = array_merge(['id' => $doc->id()], $doc->data());
             }
         }
+
+        return $results;
+    }
+
+    public static function getResults()
+    {
+        self::initFirestore();
+
+        // Vérifier si une requête existe, sinon charger tous les documents
+        $query = self::$query ?? self::$firestore->collection(static::$collection);
+        
+        $documents = $query->documents(); // Exécuter la requête
+        $results = [];
+
+        foreach ($documents as $doc) {
+            if ($doc->exists()) {
+                $results[] = array_merge(['id' => $doc->id()], $doc->data());
+            }
+        }
+
+        // Réinitialiser la requête pour éviter qu'elle ne persiste
+        self::$query = null;
 
         return $results;
     }
