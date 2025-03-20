@@ -18,6 +18,7 @@ use App\Http\Controllers\ProjetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\SubscriptionController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -105,3 +106,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 });
+
+Route::post('/subscribe', [SubscriptionController::class, 'subscribe'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);

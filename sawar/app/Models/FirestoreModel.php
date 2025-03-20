@@ -9,7 +9,11 @@ abstract class FirestoreModel
 {
     protected static $collection;
     protected static $firestore;
+    protected static $query;
 
+    /**
+     * Initialise Firestore si ce n'est pas encore fait.
+     */
     protected static function initFirestore()
     {
         if (!isset(self::$firestore)) {
@@ -32,29 +36,24 @@ abstract class FirestoreModel
     }
 
     /**
-     * Crée un nouveau document
+     * Crée un nouveau document.
      */
     public static function create(array $data)
     {
         self::initFirestore();
-    
         try {
-            Log::info('Tentative d\'ajout dans Firestore :', $data);
-    
+            Log::info('Création de document Firestore :', $data);
             $docRef = self::$firestore->collection(static::$collection)->add($data);
-    
-            Log::info('Utilisateur ajouté avec ID : ' . $docRef->id());
-    
+            Log::info('Document ajouté avec ID : ' . $docRef->id());
             return $docRef->id();
         } catch (\Exception $e) {
-            Log::error("Erreur Firestore : " . $e->getMessage());
+            Log::error("Erreur Firestore (Create) : " . $e->getMessage());
             return null;
         }
     }
-    
 
     /**
-     * Récupère un document par ID
+     * Récupère un document par ID.
      */
     public static function find(string $id)
     {
@@ -64,74 +63,104 @@ abstract class FirestoreModel
     }
 
     /**
-     * Met à jour un document
+     * Met à jour un document.
      */
     public static function update(string $id, array $data)
     {
         self::initFirestore();
-        self::$firestore->collection(static::$collection)->document($id)->set($data, ['merge' => true]);
-        return true;
+        try {
+            self::$firestore->collection(static::$collection)->document($id)->set($data, ['merge' => true]);
+            return true;
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (Update) : " . $e->getMessage());
+            return false;
+        }
     }
 
     /**
-     * Supprime un document
+     * Supprime un document.
      */
     public static function delete(string $id)
     {
         self::initFirestore();
-        self::$firestore->collection(static::$collection)->document($id)->delete();
-        return true;
+        try {
+            self::$firestore->collection(static::$collection)->document($id)->delete();
+            return true;
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (Delete) : " . $e->getMessage());
+            return false;
+        }
     }
 
     /**
-     * Récupère tous les documents d'une collection
+     * Récupère tous les documents d'une collection.
      */
     public static function all()
     {
         self::initFirestore();
-        $documents = self::$firestore->collection(static::$collection)->documents();
-        $results = [];
-
-        foreach ($documents as $doc) {
-            if ($doc->exists()) {
-                $results[] = array_merge(['id' => $doc->id()], $doc->data());
-            }
-        }
-
-        return $results;
+        return self::executeQuery(self::$firestore->collection(static::$collection));
     }
 
     /**
-     * Requête conditionnelle (équivalent where d'Eloquent)
+     * Construit une requête conditionnelle (équivalent where d'Eloquent).
      */
     public static function where(string $field, string $operator, $value)
     {
         self::initFirestore();
-        $documents = self::$firestore->collection(static::$collection)
-            ->where($field, $operator, $value)
-            ->documents();
 
-        $results = [];
-
-        foreach ($documents as $doc) {
-            if ($doc->exists()) {
-                $results[] = array_merge(['id' => $doc->id()], $doc->data());
-            }
+        if (!isset(self::$query)) {
+            self::$query = self::$firestore->collection(static::$collection);
         }
 
-        return $results;
+        self::$query = self::$query->where($field, $operator, $value);
+        return new static(); // Permet le chaînage des requêtes
     }
 
+    /**
+     * Récupère un seul document correspondant à la requête.
+     */
+    public static function first()
+    {
+        self::initFirestore();
+        return self::executeQuery(self::$query ?? self::$firestore->collection(static::$collection), 1);
+    }
+
+    /**
+     * Récupère tous les résultats de la requête en cours.
+     */
+    public static function getResults()
+    {
+        self::initFirestore();
+        return self::executeQuery(self::$query ?? self::$firestore->collection(static::$collection));
+    }
+
+    /**
+     * Paginate les résultats d'une requête.
+     */
     public static function paginate(int $limit, string $lastDocId = null)
     {
         self::initFirestore();
-        $query = self::$firestore->collection(static::$collection)->limit($limit);
+
+        $query = self::$query ?? self::$firestore->collection(static::$collection);
+        $query = $query->limit($limit);
 
         if ($lastDocId) {
             $lastDocSnapshot = self::$firestore->collection(static::$collection)->document($lastDocId)->snapshot();
             if ($lastDocSnapshot->exists()) {
                 $query = $query->startAfter($lastDocSnapshot);
             }
+        }
+
+        return self::executeQuery($query);
+    }
+
+    /**
+     * Exécute une requête Firestore et retourne les résultats.
+     */
+    protected static function executeQuery($query, int $limit = null)
+    {
+        if ($limit) {
+            $query = $query->limit($limit);
         }
 
         $documents = $query->documents();
@@ -143,7 +172,9 @@ abstract class FirestoreModel
             }
         }
 
-        return $results;
-    }
+        // Réinitialiser la requête après exécution
+        self::$query = null;
 
+        return $limit === 1 ? ($results[0] ?? null) : $results;
+    }
 }
