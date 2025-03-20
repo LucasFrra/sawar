@@ -19,6 +19,7 @@ class SubscriptionController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         $userId = session('user_id');
+        $userId = $request->input('user_id');
         $email = $request->input('email');
         $subscriptionTypeId = $request->input('types_abonnement_id');
         $autoRenew = $request->input('auto_renew', false);
@@ -71,6 +72,7 @@ class SubscriptionController extends Controller
     public function unsubscribe(Request $request): JsonResponse
     {
         $userId = session('user_id');
+        $userId = $request->input('user_id');
 
         if (!$userId) {
             return response()->json(['success' => false, 'message' => 'Utilisateur non spécifié.'], 400);
@@ -78,14 +80,14 @@ class SubscriptionController extends Controller
 
         $subscription = Subscription::where('user_id', '==', $userId)
                                     ->where('est_actif', '==', true)
-                                    ->getResults();
+                                    ->first();
 
         if (!$subscription) {
             return response()->json(['success' => false, 'message' => 'Aucun abonnement actif trouvé.'], 404);
         }
 
         // Désactiver l'abonnement
-        Subscription::update($subscription[0]['id'], ['est_actif' => false, 'auto_renew' => false]);
+        Subscription::update($subscription['id'], ['est_actif' => false, 'auto_renew' => false]);
 
         return response()->json(['success' => true, 'message' => 'Abonnement annulé.'], 200);
     }
