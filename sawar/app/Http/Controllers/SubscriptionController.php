@@ -19,7 +19,6 @@ class SubscriptionController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         $userId = session('user_id');
-        $userId = $request->input('user_id');
         $email = $request->input('email');
         $subscriptionTypeId = $request->input('types_abonnement_id');
         $autoRenew = $request->input('auto_renew', false);
@@ -72,7 +71,6 @@ class SubscriptionController extends Controller
     public function unsubscribe(Request $request): JsonResponse
     {
         $userId = session('user_id');
-        $userId = $request->input('user_id');
 
         if (!$userId) {
             return response()->json(['success' => false, 'message' => 'Utilisateur non spécifié.'], 400);

@@ -107,6 +107,6 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 });
 
-Route::post('/subscribe', [SubscriptionController::class, 'subscribe'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
-Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
+Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
