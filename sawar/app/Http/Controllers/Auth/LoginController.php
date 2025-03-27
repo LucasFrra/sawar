@@ -140,4 +140,36 @@ class LoginController extends Controller
         return redirect()->route('login');
     }
 
+    /**
+     * Changement de mot de passe utilisateur
+     */
+    public function updatePassword(Request $request)
+    {
+        $userId = session('user_id');
+        $user = Utilisateur::find($userId);
+
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Utilisateur introuvable.'], 404);
+        }
+
+        $request->validate([
+            'current_password' => 'required|string',
+            'new_password' => 'required|string|min:8|confirmed'
+        ]);
+
+        if (!Hash::check($request->input('current_password'), $user['mot_de_passe'])) {
+            return response()->json(['success' => false, 'message' => 'Mot de passe actuel incorrect.'], 422);
+        }
+
+        $updated = Utilisateur::update($userId, [
+            'mot_de_passe' => Hash::make($request->input('new_password'))
+        ]);
+
+        if (!$updated) {
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la mise à jour.'], 500);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Mot de passe mis à jour avec succès.']);
+    }
+
 }
