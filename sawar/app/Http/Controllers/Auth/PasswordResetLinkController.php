@@ -24,7 +24,7 @@ class PasswordResetLinkController extends Controller
         ]);
 
         // Check if email is linked to a user
-        $users = Utilisateur::where('email', '=', $request->input('email'));
+        $users = Utilisateur::where('email', '=', $request->input('email'))->getResults();
 
         // If yes, send email with reset link
         if (!empty($users)) {

@@ -13,7 +13,7 @@ class NewPasswordController extends Controller
 {
     public function create($token)
     {
-        $users = Utilisateur::where('authentication_token', '=', $token);
+        $users = Utilisateur::where('authentication_token', '=', $token)->getResults();
 
         if (!empty($users)) {
             $user = reset($users);
@@ -39,7 +39,7 @@ class NewPasswordController extends Controller
             ]);
 
             // Retrieve the user associated with the provided token and email
-            $users = Utilisateur::where('email', '=', $request->input('email'));
+            $users = Utilisateur::where('email', '=', $request->input('email'))->getResults();
 
             if (!empty($users)) {
                 $user = reset($users);

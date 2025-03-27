@@ -15,13 +15,11 @@ class ResendVerificationController extends Controller
      */
     public function resend(Request $request)
     {
-        $users = Utilisateur::where('email', '=', $request->email);
+        $user = Utilisateur::where('email', '=', $request->email)->first();
 
-        if (empty($users)) {
+        if (empty($user)) {
             return back()->withErrors(['email' => 'Aucun compte trouvé avec cet email.']);
         }
-
-        $user = $users[0];
 
         if ($user['is_verified']) {
             return back()->withErrors(['email' => 'Cet email est déjà vérifié.']);
