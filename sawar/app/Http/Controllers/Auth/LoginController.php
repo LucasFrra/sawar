@@ -70,7 +70,7 @@ class LoginController extends Controller
     public function attempt(array $credentials, bool $remember = false)
     {
         // 🔥 Récupérer les utilisateurs correspondant à l'email
-        $users = Utilisateur::where('email', '=', $credentials['email']);
+        $users = Utilisateur::where('email', '=', $credentials['email'])->getResults();
 
         if (!is_array($users) || empty($users)) {
             Log::warning("Aucun utilisateur trouvé avec l'email : " . $credentials['email']);
@@ -115,7 +115,7 @@ class LoginController extends Controller
         }
 
         if ($rememberToken = Cookie::get('remember_token')) {
-            $users = Utilisateur::where('remember_token', '=', $rememberToken); // Firestore retourne un tableau
+            $users = Utilisateur::where('remember_token', '=', $rememberToken)->getResults(); // Firestore retourne un tableau
 
             if (is_array($users) && !empty($users)) {
                 return reset($users); // Récupère le premier utilisateur trouvé

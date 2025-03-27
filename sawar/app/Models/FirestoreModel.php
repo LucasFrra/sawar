@@ -98,7 +98,16 @@ abstract class FirestoreModel
     public static function all()
     {
         self::initFirestore();
-        return self::executeQuery(self::$firestore->collection(static::$collection));
+        $documents = self::$firestore->collection(static::$collection)->documents();
+        $results = [];
+
+        foreach ($documents as $doc) {
+            if ($doc->exists()) {
+                $results[] = array_merge(['id' => $doc->id()], $doc->data());
+            }
+        }
+
+        return $results;
     }
 
     /**

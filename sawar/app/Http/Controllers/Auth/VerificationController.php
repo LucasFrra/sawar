@@ -38,13 +38,11 @@ class VerificationController extends Controller
         }
 
         // Rechercher l'utilisateur
-        $users = Utilisateur::where('email', '=', $email);
+        $user = Utilisateur::where('email', '=', $email)->first();
 
-        if (empty($users)) {
+        if (empty($user)) {
             return redirect()->route('login')->withErrors(['error' => 'Aucun compte trouvé.']);
         }
-
-        $user = $users[0];
 
         if ($user['verification_code'] != $request->code) {
             return back()->withErrors(['code' => 'Code incorrect.']);
@@ -70,13 +68,12 @@ class VerificationController extends Controller
             return redirect()->route('login')->withErrors(['error' => 'Session expirée, veuillez vous reconnecter.']);
         }
 
-        $users = Utilisateur::where('email', '=', $email);
+        $user = Utilisateur::where('email', '=', $email)->first();
 
-        if (empty($users)) {
+        if (empty($user)) {
             return back()->withErrors(['email' => 'Aucun compte trouvé avec cet email.']);
         }
 
-        $user = $users[0];
         $newCode = random_int(100000, 999999);
 
         Utilisateur::update($user['id'], ['verification_code' => $newCode]);

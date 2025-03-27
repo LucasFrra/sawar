@@ -33,7 +33,7 @@ class RegisterController extends Controller
             'terms' => 'accepted'
         ]);
 
-        $existingUser = Utilisateur::where('email', '=', $request->email);
+        $existingUser = Utilisateur::where('email', '=', $request->email)->first();
 
         if ($existingUser) {
             if ($request->ajax()) {
