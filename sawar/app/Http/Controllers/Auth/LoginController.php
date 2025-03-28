@@ -50,7 +50,7 @@ class LoginController extends Controller
         if ($request->ajax()) {
             return response()->json([
                 'success' => true,
-                'redirect' => route('demo')
+                'redirect' => route('dashboard')
             ]);
         }
     }

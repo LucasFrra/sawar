@@ -5,7 +5,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
-use App\Http\Controllers\DemoController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +29,7 @@ Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(f
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
+    Route::get('/current-subscription', 'getCurrentSubscription');
 });
 
 Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {
@@ -64,7 +65,7 @@ Route::prefix('contact')->controller(ContactController::class)->group(function (
 });
 
 
-Route::get('demo', [DemoController::class, 'index'])->name('demo');
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // Routes accessibles aux invités
 Route::middleware([RedirectIfAuthenticated::class])->group(function () {
@@ -98,7 +99,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
         return view('pages.dashboard');
     })->name('home');
 
-    Route::get('/demo', [DemoController::class, 'index'])->name('demo');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/users', [UtilisateurController::class, 'store']);
     Route::get('/users/{id}', [UtilisateurController::class, 'show']);
     Route::put('/users/{id}', [UtilisateurController::class, 'update']);
@@ -107,6 +108,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 });
 
+Route::post('/update-password', [LoginController::class, 'updatePassword']);
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);

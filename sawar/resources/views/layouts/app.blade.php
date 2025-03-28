@@ -20,7 +20,7 @@
     <nav class="navbar navbar-expand-lg bg-body-tertiary">
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="{{ route('demo') }}">Accueil</a>
+                    <a class="nav-link active" aria-current="page" href="{{ route('dashboard') }}">Accueil</a>
                 </li>
                 <li class="nav-item">
                     <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
