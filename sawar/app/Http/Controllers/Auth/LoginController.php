@@ -172,4 +172,36 @@ class LoginController extends Controller
         return response()->json(['success' => true, 'message' => 'Mot de passe mis à jour avec succès.']);
     }
 
+    /**
+     * Supprimer définitivement le compte utilisateur connecté
+     */
+    public function deleteAccount(Request $request)
+    {
+        $email = $request->input('email');
+        $userId = session('user_id');
+
+        if (!$email) {
+            $user = Utilisateur::where('email', '=', $request->email)->first();
+
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Utilisateur non connecté.'], 401);
+            }
+
+            $userId = $user['id'];
+        }
+
+
+
+        $deleted = Utilisateur::delete($userId);
+
+        if (!$deleted) {
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la suppression.'], 500);
+        }
+
+        // Nettoyer session + cookie
+        session()->flush();
+        \Cookie::queue(\Cookie::forget('remember_token'));
+
+        return response()->json(['success' => true, 'message' => 'Compte supprimé avec succès.']);
+    }
 }

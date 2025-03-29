@@ -27,7 +27,7 @@ Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(f
     Route::get('/', 'index');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
-    Route::delete('{id}', 'destroy');
+    Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
     Route::post('/search/{field}', 'search');
 });
 
@@ -39,6 +39,7 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
 });
+
 Route::prefix('projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'index');
