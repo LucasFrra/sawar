@@ -25,11 +25,11 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'index');
+    Route::get('/current-subscription', 'getCurrentSubscription');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
-    Route::get('/current-subscription', 'getCurrentSubscription');
 });
 
 Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {

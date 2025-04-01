@@ -15,15 +15,9 @@
 
         <div class="row g-4">
 
-            {{-- Abonnement actif --}}
-            <div class="col-md-4">
-                <div class="card shadow-sm" id="subscribtion_card">
-                    <div class="card-body text-center">
-                        <i class="bi bi-shield-check display-4 text-success mb-3"></i>
-                        <h5 class="card-title">Abonnement actif</h5>
-                        <p class="card-text">Vous êtes abonné au service Sawar depuis le <strong>19 décembre 2024</strong>.</p>
-                    </div>
-                </div>
+            {{-- Abonnement --}}
+            <div class="col-md-4" id="subscription_container">
+                <!-- Chargement dynamique de la carte d’abonnement -->
             </div>
 
             {{-- Liste des utilisateurs --}}
@@ -55,6 +49,6 @@
         </div>
     </div>
     @push('scripts')
-        @vite('resources/js/pages/dashboard.js')
+        @vite('resources/js/pages/dashboard/dashboard.js')
     @endpush
 @endsection

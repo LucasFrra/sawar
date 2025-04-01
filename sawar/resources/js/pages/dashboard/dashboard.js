@@ -2,10 +2,12 @@ import "datatables.net-bs5";
 import Chart from 'chart.js/auto';
 import Swal from "sweetalert2";
 
+import { createSubscriptionCard, createSubscriptionSkeleton } from './block-components.js';
+
 let table;
 
 export function initDashboard() {
-    initSubscribtion();
+    initSubscription();
     initDataTables();
     // applyListeners();
 }
@@ -15,16 +17,23 @@ function initDataTables() {
     initProjectsList();
 }
 
-function initSubscribtion() {
+function initSubscription() {
+    const container = document.querySelector("#subscription_container");
+    container.appendChild(createSubscriptionSkeleton());
+
     $.ajax({
         url:"utilisateurs/current-subscription",
         type: "GET"
     })
-    // .then(data => {
-    //     alert('oui');
-    // }).catch(err => {
-    //     alert(JSON.stringify(err));
-    // })
+    .then(data => {
+        alert(JSON.stringify(data));
+        container.innerHTML = '';
+        container.appendChild(createSubscriptionCard(data));
+    }).catch(err => {
+        container.innerHTML = '';
+        container.appendChild(createSubscriptionSkeleton("Erreur lors du chargement de l'abonnement courant"));
+        alert(JSON.stringify(err));
+    })
 }
 
 function initUsersList() {
