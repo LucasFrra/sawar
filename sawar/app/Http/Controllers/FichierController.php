@@ -5,111 +5,98 @@ namespace App\Http\Controllers;
 use App\Models\Fichier;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
-use ZipArchive;
 
 class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
     /**
-     * Upload d'un fichier 3D vers Firebase Storage après compression
+     * Upload d'un fichier 3D vers Firebase Storage après réduction de taille
      */
     public function upload(Request $request)
     {
-        Log::info("Upload de fichier lancé...");
+        Log::info("Début du processus d'upload...");
 
         try {
-            // Capture toutes les erreurs
+            // Activer la capture de toutes les erreurs PHP pour les convertir en exceptions
             set_error_handler(function ($severity, $message, $file, $line) {
                 throw new \ErrorException($message, 0, $severity, $file, $line);
             });
 
-            // Vérification de la réception du fichier
+            // Vérification de la présence d'un fichier dans la requête
             if (!$request->hasFile('file')) {
-                Log::error("Aucun fichier reçu !");
+                Log::error("Aucun fichier détecté dans la requête.");
                 return response()->json(['error' => 'Aucun fichier reçu.'], 400);
             }
 
+            // Récupérer le fichier depuis la requête
             $file = $request->file('file');
-            Log::info("Fichier détecté : " . $file->getClientOriginalName());
+            $originalFileName = $file->getClientOriginalName();  // Nom du fichier d'origine
+            $originalExtension = $file->getClientOriginalExtension();  // Extension du fichier
+            Log::info("Fichier reçu : " . $originalFileName);
 
-            // Vérification du type MIME
+            // Vérifier le type MIME pour des raisons de sécurité
             $mimeType = $file->getMimeType();
-            Log::info("Type MIME détecté : " . $mimeType);
+            Log::info("Type MIME : " . $mimeType);
 
-            // Vérification de la taille du fichier
+            // Vérifier la taille du fichier pour éviter les surcharges
             $fileSize = $file->getSize();
             Log::info("Taille du fichier : " . $fileSize . " octets");
 
-            // Vérification des droits d'accès sur le fichier
-            if (!is_readable($file->getPathname())) {
-                Log::error("Fichier non lisible : " . $file->getPathname());
-                return response()->json(['error' => 'Fichier non lisible.'], 400);
-            }
-
-            // Compression du fichier
-            $originalFileName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-            $originalExtension = $file->getClientOriginalExtension();
-            $tempPath = storage_path('app/temp/' . $originalFileName . '.' . $originalExtension);
-            $file->move(storage_path('app/temp/'), $originalFileName . '.' . $originalExtension);
-
-            $zipPath = storage_path('app/temp/' . $originalFileName . '.zip');
-            Log::info("Compression en cours : " . $zipPath);
-
-            $zip = new \ZipArchive();
-            if ($zip->open($zipPath, \ZipArchive::CREATE) === TRUE) {
-                $zip->addFile($tempPath, $originalFileName . '.' . $originalExtension);
-                $zip->close();
-                Log::info("Compression réussie.");
-            } else {
+            // Compression du fichier en utilisant gzcompress
+            $compressedContent = gzcompress(file_get_contents($file->getPathname()), 9);
+            if (!$compressedContent) {
                 Log::error("Erreur lors de la compression du fichier.");
-                return response()->json(['error' => 'Erreur lors de la compression du fichier'], 500);
+                return response()->json(['error' => 'Erreur de compression.'], 500);
             }
+            Log::info("Compression réussie.");
 
-            // Connexion à Firebase Storage
+            // Connexion à Firebase Storage avec les informations du projet
             try {
                 $storage = new StorageClient([
                     'projectId' => config('firebase.project_id'),
                     'keyFilePath' => config('firebase.credentials'),
                 ]);
                 $bucketName = config('firebase.storage_bucket');
-                Log::info("Bucket utilisé : " . $bucketName);
+                Log::info("Bucket Firebase : " . $bucketName);
 
+                // Accéder au bucket de stockage
                 $bucket = $storage->bucket($bucketName);
                 Log::info("Connexion au bucket réussie.");
             } catch (\Exception $e) {
-                Log::error("Erreur de connexion à Firebase Storage : " . $e->getMessage());
-                return response()->json(['error' => 'Erreur de connexion à Firebase Storage'], 500);
+                Log::error("Erreur lors de la connexion au bucket : " . $e->getMessage());
+                return response()->json(['error' => 'Problème de connexion à Firebase.'], 500);
             }
 
-            // Upload du fichier compressé
-            try {
-                $fileName = 'uploads/' . Str::random(20) . '.zip';
-                Log::info("Nom du fichier à envoyer : " . $fileName);
+            // Utiliser le nom de fichier d'origine pour l'upload (sans randomisation)
+            $fileName = 'uploads/' . pathinfo($originalFileName, PATHINFO_FILENAME) . $originalExtension;
+            Log::info("Nom du fichier pour l'upload : " . $fileName);
 
+            // Upload du fichier compressé vers Firebase Storage
+            try {
                 $object = $bucket->upload(
-                    file_get_contents($zipPath),
+                    $compressedContent,
                     [
                         'name' => $fileName,
-                        'predefinedAcl' => 'publicRead',
+                        'predefinedAcl' => 'publicRead',  // Permet l'accès public
                     ]
                 );
-
-                Log::info("Upload réussi du fichier compressé.");
+                Log::info("Upload réussi : " . $fileName);
             } catch (\Exception $e) {
-                Log::error("Erreur lors de l'upload vers Firebase : " . $e->getMessage());
-                return response()->json(['error' => 'Erreur lors de l\'upload vers Firebase', 'details' => $e->getMessage()], 500);
+                Log::error("Erreur lors de l'upload : " . $e->getMessage());
+                return response()->json(['error' => 'Erreur lors de l\'upload vers Firebase.'], 500);
             }
 
-            return response()->json(['message' => 'Fichier compressé et uploadé avec succès !'], 201);
+            // Retourner une réponse positive avec le nom du fichier
+            return response()->json(['message' => 'Fichier compressé et uploadé avec succès !', 'file_name' => $fileName], 201);
         } catch (\Throwable $e) {
-            Log::error("Erreur capturée : " . $e->getMessage());
+            // Capturer toutes les erreurs inattendues
+            Log::error("Erreur inattendue capturée : " . $e->getMessage());
             return response()->json(['error' => 'Erreur inattendue', 'details' => $e->getMessage()], 500);
         } finally {
+            // Restaurer le gestionnaire d'erreurs par défaut
             restore_error_handler();
         }
     }
-
 }
