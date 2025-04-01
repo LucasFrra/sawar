@@ -51,6 +51,8 @@ Route::prefix('fichiers')->controller(FichierController::class)->group(function 
     Route::get('{id}', 'show');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
+
+    Route::post('/upload', [FichierController::class, 'upload'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
