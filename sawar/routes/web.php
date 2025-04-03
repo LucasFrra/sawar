@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
@@ -16,6 +18,7 @@ use App\Http\Controllers\ProjetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\DownloadController;
 
 Route::get('/download/{fileName}', [DownloadController::class, 'download']);
@@ -27,7 +30,7 @@ Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(f
     Route::get('/', 'index');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
-    Route::delete('{id}', 'destroy');
+    Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
     Route::post('/search/{field}', 'search');
 });
 
@@ -39,6 +42,7 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
 });
+
 Route::prefix('projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'index');
@@ -76,6 +80,18 @@ Route::middleware([RedirectIfAuthenticated::class])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
 
+    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->name('password.request');
+
+    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->name('password.email');
+
+    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->name('password.reset');
+
+    Route::post('reset-password', [NewPasswordController::class, 'store'])
+        ->name('password.store');
+
     Route::get('/verify-code', [VerificationController::class, 'showVerifyCodeForm'])->name('verify.code');
     Route::post('/verify-code', [VerificationController::class, 'verifyCode']);
     Route::post('/resend-code', [VerificationController::class, 'resendCode'])->name('resend.code');
@@ -95,4 +111,12 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+<<<<<<< HEAD
 });
+=======
+});
+
+Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
+Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
+Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+>>>>>>> develop
