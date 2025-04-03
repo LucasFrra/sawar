@@ -6,64 +6,143 @@ use App\Models\Fichier;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
 use Illuminate\Support\Facades\Log;
-use App\Jobs\ConvertAndUploadFile;
+use Symfony\Component\Process\Process;
 
 class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
     /**
-     * Upload d'un fichier 3D vers Firebase Storage avec traitement asynchrone
+     * Upload d'un fichier 3D vers Firebase Storage
      */
     public function upload(Request $request)
     {
         Log::info("Début de l'upload...");
 
         try {
-            // Validation du fichier et du nom
-            $request->validate([
-                'file' => 'required|file|max:100000',
-                'file_name' => 'required|string|max:255',
-            ]);
-
+            $this->validateUpload($request);
             $file = $request->file('file');
-            $userFileName = $request->input('file_name'); // Récupération du nom du fichier depuis le formulaire
+            $userFileName = $request->input('file_name');
             $originalExtension = strtolower($file->getClientOriginalExtension());
-            Log::info("Fichier reçu : " . $file->getClientOriginalName());
-            Log::info("Nom du fichier défini par l'utilisateur : " . $userFileName);
+            $tempPath = $this->storeTempFile($file, $userFileName, $originalExtension);
 
-            $allowedExtensions = ['ifc', 'obj', 'stl', 'fbx', 'glb', 'gltf'];
-            if (!in_array($originalExtension, $allowedExtensions)) {
-                Log::error("Extension non autorisée : " . $originalExtension);
-                return response()->json(['error' => 'Type de fichier non autorisé.'], 400);
+            // Vérification du format et traitement
+            if ($originalExtension !== 'ifc') {
+                $ifcPath = $this->convertToIfc($tempPath, $userFileName);
+            } else {
+                $ifcPath = $tempPath;
             }
 
-            // Stockage temporaire avec le nom défini par l'utilisateur
-            $tempPath = storage_path('app/temp/' . $userFileName . '.' . $originalExtension);
-            $file->move(storage_path('app/temp/'), $userFileName . '.' . $originalExtension);
+            // Compression du fichier IFC
+            $compressedContent = $this->compressFile($ifcPath);
 
-            // Déléguer tout le traitement au job avec le nom personnalisé
-            dispatch(new ConvertAndUploadFile($tempPath, $userFileName . '.' . $originalExtension));
+            // Upload du fichier vers Firebase
+            $compressedFileName = 'uploads/' . $userFileName . '.ifc';
+            $this->uploadToFirebase($compressedContent, $compressedFileName);
 
-            try {
-                // Enregistrer dans la base Firestore
-                Fichier::create([
-                'chemin_acces' => 'gs://bucket/fichiers/' . $userFileName . '.ifc',
-                'format' => strtoupper($originalExtension),
-                'nom' => $userFileName,
-                'projet' => '3cylvIr4dXez03GxH5kIP',
-                ]);
-                Log::info("Enregistrement en base réussi.");
-            } catch (\Throwable $th) {
-                Log::error("Erreur lors de l'enregistrement en base : " . $th->getMessage());
-                return response()->json(['error' => 'Erreur lors de l\'enregistrement en base.'], 500);
-            }
+            // Enregistrement en base
+            $this->saveToDatabase($compressedFileName, $userFileName);
 
-            return response()->json(['message' => 'Fichier uploadé avec succès, traitement en arrière-plan.', 'file_name' => $userFileName], 202);
+            return response()->json(['message' => 'Fichier compressé et uploadé avec succès !', 'file_name' => $compressedFileName], 201);
         } catch (\Throwable $e) {
             Log::error("Erreur inattendue : " . $e->getMessage());
             return response()->json(['error' => 'Erreur inattendue', 'details' => $e->getMessage()], 500);
         }
     }
 
+    /**
+     * Validation de l'upload
+     */
+    private function validateUpload(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|max:100000',
+            'file_name' => 'required|string|max:255',
+        ]);
+    }
+
+    /**
+     * Enregistrement temporaire du fichier
+     */
+    private function storeTempFile($file, $userFileName, $extension)
+    {
+        $tempPath = storage_path('app/temp/' . $userFileName . '.' . $extension);
+        $file->move(storage_path('app/temp/'), $userFileName . '.' . $extension);
+        Log::info("Fichier temporaire enregistré : " . $tempPath);
+        return $tempPath;
+    }
+
+    /**
+     * Conversion en fichier IFC
+     */
+    private function convertToIfc($filePath, $userFileName)
+    {
+        Log::info("Conversion en IFC...");
+        $ifcPath = str_replace(pathinfo($filePath, PATHINFO_EXTENSION), 'ifc', $filePath);
+        $process = new Process(['python3', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new \Exception("Erreur de conversion : " . $process->getErrorOutput());
+        }
+
+        Log::info("Conversion en IFC réussie : " . $ifcPath);
+        return $ifcPath;
+    }
+
+    /**
+     * Compression du fichier
+     */
+    private function compressFile($filePath)
+    {
+        Log::info("Compression du fichier...");
+        $compressedContent = gzencode(file_get_contents($filePath), 5);
+        if (!$compressedContent) {
+            throw new \Exception("Erreur de compression.");
+        }
+        Log::info("Compression réussie.");
+        return $compressedContent;
+    }
+
+    /**
+     * Upload du fichier vers Firebase
+     */
+    private function uploadToFirebase($content, $fileName)
+    {
+        try {
+            $storage = new StorageClient([
+                'projectId' => config('firebase.project_id'),
+                'keyFilePath' => config('firebase.credentials'),
+            ]);
+            $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+            $bucket->upload($content, [
+                'name' => $fileName,
+                'predefinedAcl' => 'publicRead',
+                'metadata' => [
+                    'contentType' => 'application/octet-stream',
+                ],
+            ]);
+            Log::info("Upload réussi : " . $fileName);
+        } catch (\Exception $e) {
+            throw new \Exception("Erreur d'upload vers Firebase : " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Enregistrement en base de données
+     */
+    private function saveToDatabase($fileName, $userFileName)
+    {
+        try {
+            Fichier::create([
+                'chemin_acces' => 'gs://bucket/fichiers/' . $fileName,
+                'nom' => $userFileName,
+                'projet' => '3cylvIr4dXez03GxH5kIP',
+            ]);
+            Log::info("Enregistrement en base réussi.");
+        } catch (\Exception $e) {
+            throw new \Exception("Erreur lors de l'enregistrement en base : " . $e->getMessage());
+        }
+    }
 }
