@@ -135,6 +135,8 @@ class FichierController extends BaseController
     private function saveToDatabase($fileName, $userFileName)
     {
         try {
+            // TODO: Changer le chemin d'acces en fonction du slug de l'entreprise
+            // Et changer le projet avec le slug de l'entreprise
             Fichier::create([
                 'chemin_acces' => 'gs://bucket/fichiers/' . $fileName,
                 'nom' => $userFileName,
