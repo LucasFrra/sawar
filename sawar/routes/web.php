@@ -111,12 +111,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
-<<<<<<< HEAD
-});
-=======
 });
 
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
->>>>>>> develop
