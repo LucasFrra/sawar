@@ -19,6 +19,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\DownloadController;
+
+Route::get('/download/{fileName}', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -55,6 +58,8 @@ Route::prefix('fichiers')->controller(FichierController::class)->group(function 
     Route::get('{id}', 'show');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
+
+    Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
