@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fichier;
+use App\Models\fichierUtilisateur;
+use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Process;
 
