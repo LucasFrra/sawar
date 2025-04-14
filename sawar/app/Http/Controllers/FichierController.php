@@ -50,7 +50,7 @@ class FichierController extends BaseController
         if(!$canReadFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
         } else {
-            $fichier = Fichier::find("0Wsqmogch1FZLoXI4jc9");
+            $fichier = Fichier::find($id);
 
             if ($fichier) {
                 return response()->json($fichier);

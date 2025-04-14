@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\FichierUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\UtilisateurController;
@@ -115,6 +117,11 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+
+    Route::prefix('fichierUtilisateur')->group(function () {
+        Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
+        Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
+    });
 });
 
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
