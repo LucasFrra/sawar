@@ -3,14 +3,112 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fichier;
+use App\Models\fichierUtilisateur;
+use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Process;
 
 class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
+
+    public function listFiles($projectId)
+    {
+        $user = session('user');
+
+        $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
+        $droits = fichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
+
+        // Convertir les droits en un tableau associatif pour un accès rapide
+        $droitsParFichier = [];
+        foreach ($droits as $droit) {
+            $droitsParFichier[$droit['fichier']] = $droit['droit'];
+        }
+
+        // Filtrer les fichiers que l'utilisateur a le droit de lire (droit de lecture = 4)
+        $fichiersAccessibles = array_filter($fichiers, function($fichier) use ($droitsParFichier) {
+            return isset($droitsParFichier[$fichier['id']]) && ($droitsParFichier[$fichier['id']] & 4) === 4;
+        });
+
+        return response()->json(array_values($fichiersAccessibles));
+    }
+
+    public function show($id)
+    {
+        $user = session('user');
+
+        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+            ->where("fichier", "==", $id)
+            ->first();
+
+        // vérifier que l'utilisateur le droit de lire (droit de lecture = 4)
+        $canReadFile = isset($droit) && ($droit['droit'] & 4) === 4;
+
+        if(!$canReadFile) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        } else {
+            $fichier = Fichier::find($id);
+
+            if ($fichier) {
+                return response()->json($fichier);
+            } else {
+                return response()->json(['error' => 'File not found'], 404);
+            }
+        }
+    }
+
+    public function destroy($id)
+    {
+        $user = session('user');
+
+        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+            ->where("fichier", "==", $id)
+            ->first();
+
+        // vérifier que l'utilisateur le droit de lire (droit de suppression = 8)
+        $canDeleteFile = isset($droit) && ($droit['droit'] & 8) === 8;
+
+        if(!$canDeleteFile) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        } else {
+            $fichier = Fichier::find($id);
+
+            if ($fichier) {
+                Fichier::delete($id);
+                return response()->json(['message' => 'File deleted successfully']);
+            } else {
+                return response()->json(['error' => 'File not found'], 404);
+            }
+        }
+    }
+
+    public function update(Request $request, $id) {
+
+        $user = session('user');
+
+        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+            ->where("fichier", "==", $id)
+            ->first();
+
+        // vérifier que l'utilisateur le droit de lire (droit de modif = 1)
+        $canUpdateFile = isset($droit) && ($droit['droit'] & 1) === 1;
+
+        if(!$canUpdateFile) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        } else {
+            $fichier = Fichier::find($id);
+
+            if ($fichier) {
+                parent::update($id, $request->all());
+                return response()->json(['message' => 'File updated successfully']);
+            } else {
+                return response()->json(['error' => 'File not found'], 404);
+            }
+        }
+    }
 
     /**
      * Upload d'un fichier 3D vers Firebase Storage

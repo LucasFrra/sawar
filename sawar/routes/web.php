@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\FichierUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\UtilisateurController;
@@ -52,14 +54,18 @@ Route::prefix('projets')->controller(ProjetController::class)->group(function ()
     Route::post('/search/{field}', 'search');
 });
 
-Route::prefix('fichiers')->controller(FichierController::class)->group(function () {
-    Route::post('/', 'store');
-    Route::get('/', 'index');
-    Route::get('{id}', 'show');
-    Route::delete('{id}', 'destroy');
-    Route::post('/search/{field}', 'search');
+Route::middleware([Authenticate::class, CheckRememberedUser::class])
+    ->prefix('fichiers')
+    ->controller(FichierController::class)
+    ->group(function () {
+        Route::post('/', 'store');
+        Route::get('/list/{projectId}', 'listFiles');
+        Route::get('{id}', 'show');
+        Route::delete('{id}', 'destroy');
+        Route::put('/{id}', 'update');
+        Route::post('/search/{field}', 'search');
 
-    Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+        Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
@@ -111,6 +117,11 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+
+    Route::prefix('fichierUtilisateur')->group(function () {
+        Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
+        Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
+    });
 });
 
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
