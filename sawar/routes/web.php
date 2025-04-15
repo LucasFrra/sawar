@@ -52,6 +52,7 @@ Route::prefix('projets')->controller(ProjetController::class)->group(function ()
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
+    Route::post('{id}/manager/{newManagerId}', 'updateManager');
 });
 
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
