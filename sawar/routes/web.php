@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\FichierUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\UtilisateurController;
@@ -19,6 +21,9 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\DownloadController;
+
+Route::get('/download/{fileName}', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -29,7 +34,7 @@ Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(f
     Route::get('/current-infos', 'getCurrentInfos');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
-    Route::delete('{id}', 'destroy');
+    Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
     Route::post('/search/{field}', 'search');
 });
 
@@ -41,6 +46,7 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
 });
+
 Route::prefix('projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'getCurrentProjects');
@@ -50,12 +56,18 @@ Route::prefix('projets')->controller(ProjetController::class)->group(function ()
     Route::post('/search/{field}', 'search');
 });
 
-Route::prefix('fichiers')->controller(FichierController::class)->group(function () {
-    Route::post('/', 'store');
-    Route::get('/', 'index');
-    Route::get('{id}', 'show');
-    Route::delete('{id}', 'destroy');
-    Route::post('/search/{field}', 'search');
+Route::middleware([Authenticate::class, CheckRememberedUser::class])
+    ->prefix('fichiers')
+    ->controller(FichierController::class)
+    ->group(function () {
+        Route::post('/', 'store');
+        Route::get('/list/{projectId}', 'listFiles');
+        Route::get('{id}', 'show');
+        Route::delete('{id}', 'destroy');
+        Route::put('/{id}', 'update');
+        Route::post('/search/{field}', 'search');
+
+        Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
@@ -107,6 +119,11 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+
+    Route::prefix('fichierUtilisateur')->group(function () {
+        Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
+        Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
+    });
 });
 
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
