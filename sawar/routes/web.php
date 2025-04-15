@@ -24,8 +24,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
-    Route::get('/', 'index');
+    Route::get('/', 'getCurrentCompanyUsers');
     Route::get('/current-subscription', 'getCurrentSubscription');
+    Route::get('/current-infos', 'getCurrentInfos');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
@@ -42,7 +43,7 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
 });
 Route::prefix('projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'store');
-    Route::get('/', 'index');
+    Route::get('/', 'getCurrentProjects');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{id}', 'destroy');
@@ -108,7 +109,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 });
 
-Route::post('/update-password', [LoginController::class, 'updatePassword']);
+Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);

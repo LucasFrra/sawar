@@ -2,6 +2,7 @@ import Swal from "sweetalert2";
 
 export function initLogin() {
     console.log("✅ Page de connexion chargée !");
+    $('#logged_section').addClass('d-none');
 
     /**
      * Fonction pour afficher ou masquer le mot de passe

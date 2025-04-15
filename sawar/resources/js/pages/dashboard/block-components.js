@@ -5,26 +5,63 @@
  */
 export function createSubscriptionCard(subscription) {
     const div = document.createElement('div');
-
     div.className = 'card shadow-sm';
     div.id = 'subscription_card';
 
-    const text = subscription.est_actif ? 'Vous êtes abonné au service Sawar depuis le ' : 'Votre abonnement au service Sawar est expiré depuis le ';
-    const date = subscription.est_actif ? subscription.date_debut : subscription.date_fin;
+    // Convertit Firestore timestamp (en ms ou sec) en Date JS
+    const timestamp = typeof subscription.date === 'number' && subscription.date < 1e12
+        ? subscription.date * 1000
+        : subscription.date;
 
-    const icon = subscription.est_actif ? '<i class="bi bi-shield-check display-4 text-success mb-3"></i>' : '<i class="bi bi-shield-exclamation display-4 text-warning mb-3"></i>';
+    const startDate = new Date(timestamp);
+    const today = new Date();
+    let is_active = false;
+    let date_fin = null;
+
+    // Calcule date de fin selon la période
+    if (subscription.periode === 'mensuel') {
+        date_fin = new Date(startDate);
+        date_fin.setMonth(date_fin.getMonth() + 1);
+    } else if (subscription.periode === 'annuel') {
+        date_fin = new Date(startDate);
+        date_fin.setFullYear(date_fin.getFullYear() + 1);
+    }
+
+    // Vérifie si l'abonnement est toujours actif
+    is_active = date_fin > today;
+
+    // Format JJ/MM/YYYY
+    const formatDate = (date) => {
+        const d = new Date(date);
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        return `${day}/${month}/${year}`;
+    };
+
+    const text = is_active
+        ? 'Vous êtes abonné au service Sawar depuis le '
+        : 'Votre abonnement au service Sawar est expiré depuis le ';
+
+    const displayDate = is_active ? formatDate(startDate) : formatDate(date_fin);
+    const icon = is_active
+        ? '<i class="bi bi-shield-check display-4 text-success mb-3"></i>'
+        : '<i class="bi bi-shield-exclamation display-4 text-warning mb-3"></i>';
+
     div.innerHTML = `
         <div class="card-body text-center">
             ${icon}
-            <h5 class="card-title" id="subscription_card_title">Abonnement ${subscription.est_actif ? "actif" : "expiré"}</h5>
+            <h5 class="card-title" id="subscription_card_title">Abonnement ${is_active ? "actif" : "expiré"}</h5>
             <p class="card-text" id="subscription_card_text">
                 ${text}
-                <strong id="subscription_card_date">${date}</strong>.
+                <strong id="subscription_card_date">${displayDate}</strong>.
             </p>
         </div>
     `;
+
     return div;
 }
+
 
 /**
  * Génère la card de type skeleton (chargement)

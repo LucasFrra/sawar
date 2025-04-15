@@ -164,6 +164,33 @@ abstract class FirestoreModel
     }
 
     /**
+     * Récupère la valeur maximale d'un champ, avec prise en compte des filtres where() éventuels.
+     */
+    public static function max(string $field)
+    {
+        self::initFirestore();
+
+        try {
+            $query = self::$query ?? self::$firestore->collection(static::$collection);
+            $query = $query->orderBy($field, 'DESC')->limit(1);
+
+            $documents = $query->documents();
+            self::$query = null; // reset pour pas polluer les requêtes suivantes
+
+            foreach ($documents as $doc) {
+                if ($doc->exists()) {
+                    return $doc[$field] ?? null;
+                }
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (Max) : " . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Exécute une requête Firestore et retourne les résultats.
      */
     protected static function executeQuery($query, int $limit = null)
@@ -185,5 +212,42 @@ abstract class FirestoreModel
         self::$query = null;
 
         return $limit === 1 ? ($results[0] ?? null) : $results;
+    }
+
+    /**
+     * Met à jour un document existant ou en crée un nouveau.
+     *
+     * @param array $conditions Conditions de recherche (ex : ['user_id' => 123])
+     * @param array $data Données à mettre à jour ou créer
+     * @return array|null Le document créé ou mis à jour (avec ID)
+     */
+    public static function updateOrCreate(array $conditions, array $data)
+    {
+        self::initFirestore();
+
+        try {
+            // Appliquer les conditions (équivalent where)
+            $query = self::$firestore->collection(static::$collection);
+            foreach ($conditions as $field => $value) {
+                $query = $query->where($field, '=', $value);
+            }
+
+            $documents = $query->documents();
+
+            // Si un document existe, on le met à jour
+            foreach ($documents as $doc) {
+                if ($doc->exists()) {
+                    self::update($doc->id(), $data);
+                    return array_merge(['id' => $doc->id()], $doc->data(), $data);
+                }
+            }
+
+            // Sinon, on crée un nouveau document avec les conditions + data
+            $docId = self::create(array_merge($conditions, $data));
+            return array_merge(['id' => $docId], $conditions, $data);
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (updateOrCreate) : " . $e->getMessage());
+            return null;
+        }
     }
 }

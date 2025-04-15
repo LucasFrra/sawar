@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['hideSidebar' => true])
 
 @section('title', 'Contact')
 

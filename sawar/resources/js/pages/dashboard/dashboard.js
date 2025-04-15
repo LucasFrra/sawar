@@ -4,12 +4,17 @@ import Swal from "sweetalert2";
 
 import { createSubscriptionCard, createSubscriptionSkeleton } from './block-components.js';
 
-let table;
+let usersTable, projectsTable;
 
 export function initDashboard() {
+    $('#header_item_home').addClass('fw-semibold');
+    $('#header_item_home').removeClass('text-muted');
+    $('#sidebar_item_dashboard').addClass('bg-primary');
+    $('#sidebar_item_dashboard').addClass('rounded');
+    $('#sidebar_item_dashboard').addClass('text-white');
     initSubscription();
     initDataTables();
-    // applyListeners();
+    applyListeners();
 }
 
 function initDataTables() {
@@ -26,39 +31,50 @@ function initSubscription() {
         type: "GET"
     })
     .then(data => {
-        alert(JSON.stringify(data));
+        // alert(JSON.stringify(data))
         container.innerHTML = '';
         container.appendChild(createSubscriptionCard(data));
     }).catch(err => {
+        // alert(JSON.stringify(err))
         container.innerHTML = '';
         container.appendChild(createSubscriptionSkeleton("Erreur lors du chargement de l'abonnement courant"));
-        alert(JSON.stringify(err));
     })
 }
 
 function initUsersList() {
-    table = $('#users_list').DataTable({
+    usersTable = $('#users_list').DataTable({
+        createdRow: function (row, data, dataIndex) {
+        $(row).addClass('align-middle');
+        },
+        headerCallback: function(thead) {
+        $(thead).addClass('table-light');
+        },
         ajax: {
             url: "utilisateurs",
             type: "GET",
             dataSrc: ""
         },
+        responsive: true,
         lengthChange: false,
+        pagingType: 'simple_numbers',
         language: {
             url: 'translations/datatable/fr-FR.json'
         },
         columns: [
-            { data: "nom", title: "Nom" },
-            { data: "prenom", title: "Prénom" },
-            { data: "email", title: "Mail" },
             {
-                data: "id",
-                title: "Actions",
+                data: null,
+                title: "Utilisateurs",
                 render: function(data) {
                     return `
-                        <button class="btn btn-danger btn-sm delete-user" data-id="${data}">
-                            <i class="fas fa-trash"></i> Supprimer
-                        </button>`;
+                        <div class="d-flex align-items-center">
+                            <div class="me-2">
+                                <!-- <img src="${data.url_image}"> -->
+                                <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">${data.nom} ${data.prenom}</div>
+                            </div>
+                        </div>`;
                 }
             }
         ]
@@ -66,13 +82,21 @@ function initUsersList() {
 }
 
 function initProjectsList() {
-    table = $('#projects_list').DataTable({
+    projectsTable = $('#projects_list').DataTable({
+        createdRow: function (row, data, dataIndex) {
+        $(row).addClass('align-middle');
+        },
+        headerCallback: function(thead) {
+        $(thead).addClass('table-light');
+        },
         ajax: {
             url: "projets",
             type: "GET",
             dataSrc: ""
         },
+        responsive: true,
         lengthChange: false,
+        pagingType: 'simple_numbers',
         language: {
             url: 'translations/datatable/fr-FR.json'
         },
@@ -107,71 +131,7 @@ function initProjectsList() {
  * Applique tous les écouteurs d'événements sur les boutons
  */
 function applyListeners() {
-    var modalToggle = document.getElementById('add-user-btn') // relatedTarget
 
-    // Soumission du formulaire d'ajout d'utilisateur
-    $('#user-form').on('submit', function(event) {
-        event.preventDefault();
-        let user = {
-            nom: $('#utilisateur-nom').val(),
-            prenom: $('#utilisateur-prenom').val(),
-            email: $('#utilisateur-email').val()
-        };
-
-        addUser(user);
-    });
-
-    // Suppression d'un utilisateur
-    $('#dataTable tbody').on('click', '.delete-user', function() {
-        let userId = $(this).data('id');
-        deleteUser(userId);
-    });
-
-    // Test SweetAlert
-    $('#alert-btn').on('click', function() {
-        Swal.fire('Démo', 'Cette alerte est un test', 'info');
-    });
-}
-
-function addUser(user) {
-    $.ajax({
-        url: "users",
-        type: "POST",
-        contentType: "application/json",
-        data: JSON.stringify(user),
-        success: function(response) {
-            Swal.fire("Ajouté!", "L'utilisateur a été ajouté.", "success");
-            table.ajax.reload();
-        },
-        error: function() {
-            Swal.fire("Erreur", "Impossible d'ajouter l'utilisateur.", "error");
-        }
-    });
-}
-
-function deleteUser(userId) {
-    Swal.fire({
-        title: "Supprimer cet utilisateur ?",
-        text: "Cette action est irréversible.",
-        icon: "warning",
-        showCancelButton: true,
-        confirmButtonText: "Oui, supprimer",
-        cancelButtonText: "Annuler"
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: `users/${userId}`,
-                type: "DELETE",
-                success: function() {
-                    Swal.fire("Supprimé!", "L'utilisateur a été supprimé.", "success");
-                    table.ajax.reload();
-                },
-                error: function() {
-                    Swal.fire("Erreur", "Impossible de supprimer l'utilisateur.", "error");
-                }
-            });
-        }
-    });
 }
 
 document.addEventListener("DOMContentLoaded", function () {

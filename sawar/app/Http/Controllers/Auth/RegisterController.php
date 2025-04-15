@@ -11,11 +11,17 @@ use Illuminate\Support\Facades\Log;
 
 class RegisterController extends Controller
 {
+    /**
+     * Affiche le formulaire d'inscription
+     */
     public function showRegistrationForm()
     {
         return view('pages.auth.register');
     }
 
+    /**
+     * Gère l'inscription d'un nouvel utilisateur
+     */
     public function register(Request $request)
     {
         $request->validate([
@@ -28,8 +34,6 @@ class RegisterController extends Controller
                 'min:8',
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/'
             ],
-            'nom_entreprise' => 'nullable|string|max:255',
-            'logo_entreprise' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'terms' => 'accepted'
         ]);
 
@@ -62,14 +66,16 @@ class RegisterController extends Controller
                 'nom' => $request->nom,
                 'email' => $request->email,
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
-                'nom_entreprise' => $request->nom_entreprise,
-                'logo_entreprise' => $logoUrl,
+                'est_actif' => true,
+                'id_abonnement' => "4", // valeur par défaut
+                'id_role' => "4",       // valeur par défaut
+                'id_organisation' => uniqid(), // génère un ID unique comme dans l'image
                 'is_verified' => false,
                 'verification_code' => $verificationCode,
                 'created_at' => now(),
             ];
 
-            $userId = Utilisateur::create($userData);
+            $user = Utilisateur::create($userData);
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
 
