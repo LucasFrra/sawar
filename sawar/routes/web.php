@@ -118,6 +118,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 
+    Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
+
     Route::prefix('fichierUtilisateur')->group(function () {
         Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
         Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
@@ -127,3 +129,5 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+
+

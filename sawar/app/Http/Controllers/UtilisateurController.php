@@ -2,9 +2,129 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\UserCreationMail;
+use App\Models\Role;
 use App\Models\Utilisateur;
+use App\Services\AuthenticationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class UtilisateurController extends BaseController
 {
     protected string $model = Utilisateur::class;
+
+    public function createUser(Request $request)
+    {
+        $user = session('user');
+
+        $request->validate([
+            'nom' => 'required|string|max:255',
+            'prenom' => 'required|string|max:255',
+            'email' => 'required|email',
+            'estChef' => 'required|bool',
+        ]);
+
+        if ($this->isEmailAlreadyUsed($request['email'])) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cet email est déjà utilisé.'
+                ]);
+            }
+            return back()->withErrors(['email' => 'Cet email est déjà utilisé.']);
+        }
+
+        $role = Role::where('intitule', '==', 'chargé d’affaire')->first();
+
+        if ($user['role'] != $role['id']) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Seul le chargé d\'affaire peut créer un compte.'
+                ]);
+            }
+            return back()->withErrors(['Unauthorized' => 'Seul le chargé d\'affaire peut créer un compte.']);
+        }
+
+        $verificationCode = random_int(100000, 999999);
+
+        if($request['estChef'])  {
+            $role = Role::where('intitule', '==', 'chef de chantier')->first();
+        } else {
+            $role = Role::where('intitule', '==', 'technicien')->first();
+        }
+
+        try {
+            $userData = [
+                'prenom' => $request['prenom'],
+                'nom' => $request['nom'],
+                'email' => $request['email'],
+                'mot_de_passe' => Hash::make($this->generateRandomPassword()),
+                'role' => $role['id'],
+                'nom_entreprise' => $user['nom_entreprise'],
+                'logo_entreprise' => $user['logo_entreprise'],
+                'url_image' => $user['url_image'],
+                'is_verified' => false,
+                'verification_code' => $verificationCode,
+                'created_at' => now(),
+            ];
+
+            $userId = Utilisateur::create($userData);
+            $newUser = Utilisateur::find($userId);
+
+            $data = [
+                'code' => $verificationCode,
+                'validationLink' => route('verify.code', [
+                    'email' => $newUser['email'],
+                ]),
+            ];
+
+            Mail::to($request['email'])->send(new UserCreationMail($data));
+
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors de la création de compte. Veuillez réessayer.'
+                ]);
+            }
+
+            return back()->withErrors(['error' => 'Erreur lors de la création de compte.']);
+        }
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Un email avec les instructions a été envoyé à l\'adresse fournie.'
+            ]);
+        }
+
+        return back()->with('success', 'Un email avec les instructions a été envoyé à l\'adresse fournie.');
+    }
+
+    private function isEmailAlreadyUsed($email): bool
+    {
+        $userExists = Utilisateur::where('email', '==', $email)->first();
+        if (!$userExists) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function generateRandomPassword() {
+        $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $charactersLength = strlen($characters);
+        $randomString = '';
+
+        for ($i = 0; $i < 15; $i++) {
+            $randomString .= $characters[random_int(0, $charactersLength - 1)];
+        }
+
+        return $randomString;
+    }
+
 }
