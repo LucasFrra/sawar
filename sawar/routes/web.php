@@ -22,6 +22,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\PaiementController;
 
 Route::get('/download/{fileName}', [DownloadController::class, 'download']);
 
@@ -130,5 +131,10 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+
+Route::prefix('paiement')->controller(PaiementController::class)->group(function () {
+    Route::post('/create', 'createPaiement')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+});
+
 
 
