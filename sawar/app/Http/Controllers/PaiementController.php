@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
 use App\Models\Utilisateur;
+use App\Models\AbonnementPaiement;
 use Illuminate\Http\Request;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
 use Illuminate\Support\Facades\Log;
+use Stripe\Webhook;
 
 class PaiementController extends Controller
 {
@@ -70,5 +72,46 @@ class PaiementController extends Controller
             Log::error('[PaiementController] Stripe session failed: ' . $e->getMessage());
             return response()->json(['error' => 'Erreur lors de la création du paiement'], 500);
         }
+    }
+
+    public function webhook(Request $request){
+        $payload = $request->getContent();
+        $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
+        $endpointSecret = env('STRIPE_WEBHOOK_SECRET');
+
+        try {
+            $event = Webhook::constructEvent(
+                $payload, $sigHeader, $endpointSecret
+            );
+        } catch (\UnexpectedValueException $e) {
+            return response()->json(['error' => 'Invalid payload'], 400);
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
+        if ($event->type === 'checkout.session.completed') {
+            $session = $event->data->object;
+
+            $utilisateurId = $session->metadata->utilisateur_id ?? null;
+            $abonnementId = $session->metadata->abonnement_id ?? null;
+            $paiementId = $session->payment_intent ?? null;
+
+            if ($utilisateurId && $abonnementId && $paiementId) {
+                // Update utilisateur
+                Utilisateur::update($utilisateurId, ['abonnement' => $abonnementId]);
+
+                // Créer le document abonnement_paiement
+                AbonnementPaiement::create([
+                    'utilisateur' => $utilisateurId,
+                    'abonnement' => $abonnementId,
+                    'paiement' => $paiementId,
+                    'date' => now()
+                ]);
+
+                Log::info("Paiement Stripe complété pour l’utilisateur $utilisateurId");
+            }
+        }
+
+        return response()->json(['status' => 'success']);
     }
 }
