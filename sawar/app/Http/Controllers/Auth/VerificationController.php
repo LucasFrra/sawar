@@ -14,9 +14,14 @@ class VerificationController extends Controller
     /**
      * Afficher la page de saisie du code
      */
-    public function showVerifyCodeForm()
+    public function showVerifyCodeForm(Request $request)
     {
-        $email = session('verification_email');
+        if (session('verification_email')) {
+            $email = session('verification_email');
+        } else {
+            session(['verification_email' =>  $request->query('email')]);
+            $email = session('verification_email');
+        }
 
         if (!$email) {
             return redirect()->route('login')->with('error', 'Aucune vérification en attente.');
