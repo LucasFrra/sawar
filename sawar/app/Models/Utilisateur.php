@@ -130,4 +130,59 @@ class Utilisateur extends FirestoreModel
         
         return $collection->where('utilisateur', '=', $userId)->documents()->size();
     }
+
+        /**
+     * Liste les utilisateurs (hors utilisateur courant) associés à un projet donné.
+     *
+     * @param string $projectId ID du projet
+     * @param string $currentUserId ID de l'utilisateur connecté
+     * @return array Liste des utilisateurs du projet
+     */
+    public static function getUsersByProject(string $projectId, string $currentUserId): array
+    {
+        self::initFirestore();
+
+        try {
+            $firestore = self::$firestore;
+            $result = [];
+
+            // --- Récupère tous les liens utilisateur-projet pour ce projet ---
+            $liens = $firestore->collection('projet_utilisateur')
+                ->where('projet', '=', $projectId)
+                ->documents();
+
+            foreach ($liens as $doc) {
+                $data = $doc->data();
+                $uid = $data['utilisateur'];
+
+                if ($uid === $currentUserId) continue;
+
+                // Évite doublons
+                if (isset($result[$uid])) continue;
+
+                $userSnap = $firestore->collection('utilisateurs')->document($uid)->snapshot();
+                if (!$userSnap->exists()) continue;
+
+                $user = $userSnap->data();
+
+                // Récupère le rôle de l'utilisateur
+                $roleSnap = $firestore->collection('roles')->document($user['role'])->snapshot();
+                $role = $roleSnap->exists() ? $roleSnap->data() : [];
+
+                $result[$uid] = [
+                    "id" => $uid,
+                    "nom" => $user['nom'],
+                    "prenom" => $user['prenom'],
+                    "email" => $user['email'],
+                    "role" => $role['intitule'] ?? null,
+                    "url_image" => $user['url_image']
+                ];
+            }
+
+            return array_values($result);
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (Users by project) : " . $e->getMessage());
+            return [];
+        }
+    }
 }

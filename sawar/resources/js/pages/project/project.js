@@ -1,31 +1,109 @@
 import "datatables.net-bs5";
-
 import Swal from "sweetalert2";
-
-import { createSubscriptionCard, createSubscriptionSkeleton } from './block-components.js';
+import { createProjectCard, createProjectSkeleton } from './block-components.js';
 
 let projectsTable;
+let usersTable;
+let CURRENT_PROJECT_ID;
+let CURRENT_PROJECT_MANAGER;
 
+/**
+ * Initialise la vue projet (UI + chargement des données)
+ */
 export function initProject() {
-    $('#header_item_home').addClass('fw-semibold');
-    $('#header_item_home').removeClass('text-muted');
-    $('#sidebar_item_projects').addClass('bg-primary');
-    $('#sidebar_item_projects').addClass('rounded');
-    $('#sidebar_item_projects').addClass('text-white');
-    $('#count_projects').addClass('text-white');
-    $('#count_projects').removeClass('text-muted');
-    initDataTables();
-    applyListeners();
+    $('#header_item_home').addClass('fw-semibold').removeClass('text-muted');
+    $('#sidebar_item_projects').addClass('bg-primary rounded text-white');
+    $('#count_projects').addClass('text-white').removeClass('text-muted');
+
+    initCurrentProject().then(() => {
+        initDataTables();
+        applyListeners();
+    });
 }
 
+/**
+ * Initialise les tableaux (DataTables)
+ */
 function initDataTables() {
-    initProjectsList();
+    initUsersList();
+    initFilesList();
 }
 
-function initProjectsList() {
-    projectsTable = $('#projects_list').DataTable({
+/**
+ * Initialise le tableau des utilisateurs associés au projet
+ */
+function initUsersList() {
+    usersTable = $('#users_list').DataTable({
+        createdRow: (row) => $(row).addClass('align-middle'),
+        headerCallback: (thead) => $(thead).addClass('table-light'),
         ajax: {
-            url: "api/projets",
+            url: `/api/utilisateurs/project/${CURRENT_PROJECT_ID}`,
+            type: "GET",
+            dataSrc: ""
+        },
+        responsive: true,
+        lengthChange: false,
+        pagingType: 'simple_numbers',
+        language: { url: '/translations/datatable/fr-FR.json' },
+        columns: [
+            {
+                data: null,
+                title: "Utilisateurs",
+                render: (data) => `
+                    <div class="d-flex align-items-center">
+                        <div class="me-2">
+                            <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">${data.nom} ${data.prenom}</div>
+                        </div>
+                    </div>`
+            },
+            {
+                data: null,
+                title: "Role",
+                render: (data) =>
+                    data.id === CURRENT_PROJECT_MANAGER
+                        ? '<span class="badge bg-primary">Manager</span>'
+                        : '<span class="badge bg-warning">Technicien</span>'
+            }
+        ]
+    });
+}
+
+/**
+ * Charge les infos du projet courant et met à jour l'UI
+ */
+function initCurrentProject() {
+    const container = document.querySelector("#current_project_container");
+    container.appendChild(createProjectSkeleton());
+
+    return $.ajax({
+        url: "/api/projets",
+        type: "GET"
+    })
+    .then(data => {
+        if (!data.length) throw new Error("Aucun projet trouvé");
+
+        CURRENT_PROJECT_ID = data[0].id;
+        CURRENT_PROJECT_MANAGER = data[0].manager;
+
+        container.innerHTML = '';
+        container.appendChild(createProjectCard(data[0]));
+    })
+    .catch(() => {
+        container.innerHTML = '';
+        container.appendChild(createProjectSkeleton("Erreur lors du chargement de l'abonnement courant"));
+    });
+}
+
+/**
+ * Initialise le tableau des fichiers du projet
+ */
+function initFilesList() {
+    projectsTable = $('#files_list').DataTable({
+        ajax: {
+            url: `/api/fichiers/list/${CURRENT_PROJECT_ID}`,
             type: "GET",
             dataSrc: ""
         },
@@ -33,50 +111,37 @@ function initProjectsList() {
         lengthChange: false,
         pagingType: 'simple_numbers',
         language: {
-            url: 'translations/datatable/fr-FR.json'
+            url: '/translations/datatable/fr-FR.json'
         },
         columns: [
             { data: "nom", title: "Nom" },
-            { data: "description", title: "Description" },
-            { data: "count_files", title: "Fichiers" },
-            { data: "count_users", title: "Utilisateurs" },
             {
-                data: "date",
+                data: "date_creation",
+                // data: null,
                 title: "Date",
-                render: function(data) {
-                    return `${formatDate(data)}`;
-                }
-            },
-            {
-                data: "est_actif",
-                title: "Statut",
-                render: function(data) {
-                    return data ?
-                        `<span class="badge bg-warning">En cours</span>`
-                        :
-                        `<span class="badge bg-success">Terminé</span>`;
-                }
+                render: (data) => `${formatDate(data)}`
             },
             {
                 data: "id",
                 title: "Actions",
-                render: function(data) {
-                    return `
-                            <button class="btn btn-success btn-sm see-project" data-id="${data}">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            <button class="btn btn-secondary btn-sm see-project" data-id="${data}">
-                                <i class="fas fa-pen-to-square"></i>
-                            </button>
-                            <button class="btn btn-danger btn-sm delete-project" data-id="${data}">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        `;
-                }
+                render: (data) => `
+                    <button class="btn btn-success btn-sm download-file" data-id="${data}">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                    <button class="btn btn-secondary btn-sm edit-file" data-id="${data}">
+                        <i class="fas fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-danger btn-sm delete-file" data-id="${data}">
+                        <i class="fas fa-trash"></i>
+                    </button>`
             }
         ]
     });
 }
+
+/**
+ * Formate une date en format DD/MM/YYYY
+ */
 const formatDate = (date) => {
     const d = new Date(date);
     const day = String(d.getDate()).padStart(2, '0');
@@ -85,23 +150,16 @@ const formatDate = (date) => {
     return `${day}/${month}/${year}`;
 };
 
+/**
+ * Applique les listeners (clics sur les boutons)
+ */
 function applyListeners() {
-    $(document).on('click', '.see-project', function () {
-        const id = $(this).data('id');
-
-        $.ajax({
-            url: `api/projets/${id}`,
-            type: "GET",
-        }).then((data) => {
-            console.log(data);
-        });
-    });
-
-    $(document).on('click', '.delete-project', function () {
+    // Suppression projet
+    $(document).on('click', '.delete-file', function () {
         const id = $(this).data('id');
 
         Swal.fire({
-            title: 'Supprimer ce projet ?',
+            title: 'Supprimer ce fichier ?',
             text: "Cette action est irréversible.",
             icon: 'warning',
             showCancelButton: true,
@@ -112,18 +170,16 @@ function applyListeners() {
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    url: `api/projets/${id}`,
-                    type: "DELETE",
+                    url: `/api/fichiers/${id}`,
+                    type: "DELETE"
                 }).then(() => {
-                    projectsTable.ajax.reload(null, false); // refresh table
-                    Swal.fire('Supprimé !', 'Le projet a été supprimé.', 'success');
+                    projectsTable.ajax.reload(null, false);
+                    Swal.fire('Supprimé !', 'Le fichier a été supprimé.', 'success');
                 });
             }
         });
     });
 }
 
-
-document.addEventListener("DOMContentLoaded", function () {
-    initProject();
-});
+// Lance tout au chargement
+document.addEventListener("DOMContentLoaded", initProject);

@@ -13,7 +13,7 @@
         </div>
 
         <div class="d-flex align-items-center mb-4">
-            <h1 class="h6 text-muted mb-0">Tableau de bord</h1>
+            <a href="/dashboard" class="h6 text-muted mb-0 link-underline link-underline-opacity-0">Tableau de bord</a>
             <i class="fas fa-caret-right mx-2"></i>
             <h1 class="h6 text-primary fw-semibold mb-0">Projets</h1>
         </div>
@@ -76,6 +76,6 @@
     </div>
 
     @push('scripts')
-        @vite('resources/js/pages/project/project.js')
+        @vite('resources/js/pages/project/projects.js')
     @endpush
 @endsection

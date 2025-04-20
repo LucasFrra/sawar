@@ -38,5 +38,13 @@ class UtilisateurController extends BaseController
         ];
         return response()->json($data);
 
+    }    
+
+    public function getProjectUsers($projectId) {
+        $userId = session('user_id');
+
+        $users = Utilisateur::getUsersByProject($projectId, $userId);
+
+        return response()->json($users);
     }
 }

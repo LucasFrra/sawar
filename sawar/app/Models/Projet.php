@@ -53,7 +53,9 @@ class Projet extends FirestoreModel
                         'est_actif' => $data['est_actif'],
                         'date' => $data['date_creation'],
                         'count_files' => $countFiles,
-                        'count_users' => $countUsers
+                        'count_users' => $countUsers,
+                        'url_logo' => $data['url_logo'],
+                        'manager' => $data['manager']
                     ];
                 }
             }

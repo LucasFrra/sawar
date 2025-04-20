@@ -15,23 +15,40 @@ class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
-    public function listFiles($projectId)
+    /**
+     * Liste les fichiers d’un projet accessibles à l’utilisateur avec leur date de création
+     *
+     * @param string $projectId ID du projet
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function listFiles($projectId) 
     {
         $user = session('user');
 
+        // Récupère les fichiers liés au projet
         $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
+
+        // Récupère les droits de l'utilisateur
         $droits = fichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
 
-        // Convertir les droits en un tableau associatif pour un accès rapide
+        // Indexe les droits par ID de fichier
         $droitsParFichier = [];
         foreach ($droits as $droit) {
-            $droitsParFichier[$droit['fichier']] = $droit['droit'];
+            $droitsParFichier[$droit['fichier']] = [
+                'droit' => $droit['droit'],
+                'date_creation' => $droit['date_creation']
+            ];
         }
 
-        // Filtrer les fichiers que l'utilisateur a le droit de lire (droit de lecture = 4)
+        // Filtre les fichiers accessibles (lecture = 4)
         $fichiersAccessibles = array_filter($fichiers, function($fichier) use ($droitsParFichier) {
-            return isset($droitsParFichier[$fichier['id']]) && ($droitsParFichier[$fichier['id']] & 4) === 4;
+            return isset($droitsParFichier[$fichier['id']]) && ($droitsParFichier[$fichier['id']]['droit'] & 4) === 4;
         });
+
+        // Ajoute la date de création à chaque fichier
+        foreach ($fichiersAccessibles as &$fichier) {
+            $fichier['date_creation'] = $droitsParFichier[$fichier['id']]['date_creation'] ?? null;
+        }
 
         return response()->json(array_values($fichiersAccessibles));
     }

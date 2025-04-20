@@ -112,18 +112,12 @@ function initProjectsList() {
                         :
                         `<span class="badge bg-success">Terminé</span>`;
                 }
-            },
-            {
-                data: "id",
-                title: "Actions",
-                render: function(data) {
-                    return `
-                        <button class="btn btn-primary btn-sm see-project" data-id="${data}">
-                            <i class="fas fa-eye"></i> Voir
-                        </button>`;
-                }
             }
-        ]
+        ],
+        rowCallback: function(row, data) {
+            $(row).addClass('clickable-project-row');
+            $(row).data('id', data.id);
+        }
     });
 }
 
@@ -131,7 +125,10 @@ function initProjectsList() {
  * Applique tous les écouteurs d'événements sur les boutons
  */
 function applyListeners() {
-
+    $(document).on('click', '.clickable-project-row', function () {
+        const id = $(this).data('id');
+        window.location.href = `/projets/${id}`;
+    });
 }
 
 document.addEventListener("DOMContentLoaded", function () {

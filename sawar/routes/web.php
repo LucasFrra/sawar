@@ -31,6 +31,7 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::post('/', 'store');
     Route::get('/', 'getCurrentCompanyUsers');
     Route::get('/current-subscription', 'getCurrentSubscription');
+    Route::get('/project/{id}', 'getProjectUsers');
     Route::get('/current-infos', 'getCurrentInfos');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
@@ -57,7 +58,7 @@ Route::prefix('api/projets')->controller(ProjetController::class)->group(functio
 });
 
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
-    ->prefix('fichiers')
+    ->prefix('api/fichiers')
     ->controller(FichierController::class)
     ->group(function () {
         Route::post('/', 'store');
@@ -114,6 +115,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
+    Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
 
     Route::post('/users', [UtilisateurController::class, 'store']);
     Route::get('/users/{id}', [UtilisateurController::class, 'show']);
