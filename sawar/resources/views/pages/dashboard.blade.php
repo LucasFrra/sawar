@@ -12,6 +12,10 @@
             <h1 class="h3">Tableau de bord</h1>
         </div>
 
+        <div class="d-flex align-items-center mb-4">
+            <h1 class="h6 text-primary fw-semibold mb-0">Tableau de bord</h1>
+        </div>
+
         <div class="row g-4">
 
             {{-- Abonnement --}}
@@ -25,7 +29,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs</h5>
-                            <a href="#" class="text-primary">Voir tout <i class="bi bi-arrow-up-right"></i></a>
+                            <a href="/utilisateurs" class="text-primary">Voir tout <i class="bi bi-arrow-up-right"></i></a>
                         </div>
                         <div class="table-responsive">
                             <table id="users_list" class="table table-hover border"></table>
@@ -40,7 +44,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Projets en cours</h5>
-                            <a href="#" class="text-primary">Voir tout <i class="bi bi-arrow-up-right"></i></a>
+                            <a href="/projets" class="text-primary">Voir tout <i class="bi bi-arrow-up-right"></i></a>
                         </div>
                         <div class="table-responsive">
                             <table id="projects_list" class="table table-hover border"></table>

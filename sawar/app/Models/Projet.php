@@ -34,10 +34,26 @@ class Projet extends FirestoreModel
 
                 if ($projetSnap->exists()) {
                     $data = $projetSnap->data();
+
+                    $fichiers = self::$firestore->collection('fichier_utilisateur')
+                        ->where('utilisateur', '=', $userId)
+                        ->documents();
+                    $countFiles = $fichiers->size();
+
+                    // Comptage utilisateurs
+                    $users = self::$firestore->collection('projet_utilisateur')
+                        ->where('projet', '=', $projetId)
+                        ->documents();
+                    $countUsers = $users->size();
+
                     $result[] = [
+                        'id' => $projetId,
                         'nom' => $data['nom'],
                         'description' => $data['description'],
-                        'est_actif' => $data['est_actif']
+                        'est_actif' => $data['est_actif'],
+                        'date' => $data['date_creation'],
+                        'count_files' => $countFiles,
+                        'count_users' => $countUsers
                     ];
                 }
             }

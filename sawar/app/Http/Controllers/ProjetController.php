@@ -8,6 +8,11 @@ class ProjetController extends BaseController
 {
     protected string $model = Projet::class;
 
+    public function index()
+    {    
+        return view('pages.project');
+    }
+
     public function getCurrentProjects() {
         $userId = session('user_id');
 

@@ -27,7 +27,7 @@ Route::get('/download/{fileName}', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(function () {
+Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'getCurrentCompanyUsers');
     Route::get('/current-subscription', 'getCurrentSubscription');
@@ -47,7 +47,7 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
     Route::post('/search/{field}', 'search');
 });
 
-Route::prefix('projets')->controller(ProjetController::class)->group(function () {
+Route::prefix('api/projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'store');
     Route::get('/', 'getCurrentProjects');
     Route::get('{id}', 'show');
@@ -113,6 +113,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     })->name('home');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('projets', [ProjetController::class, 'index'])->name('projets');
+
     Route::post('/users', [UtilisateurController::class, 'store']);
     Route::get('/users/{id}', [UtilisateurController::class, 'show']);
     Route::put('/users/{id}', [UtilisateurController::class, 'update']);

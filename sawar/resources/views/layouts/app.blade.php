@@ -71,12 +71,12 @@
                 <small class="text-muted text-uppercase mb-2 d-block">Général</small>
                 <ul class="nav flex-column">
                     <li class="nav-item mb-2">
-                        <a href="#" class="nav-link text-dark px-3 py-2" id="sidebar_item_dashboard">
+                        <a href="/dashboard" class="nav-link text-dark px-3 py-2" id="sidebar_item_dashboard">
                             <i class="bi bi-speedometer2 me-2"></i> Tableau de bord
                         </a>
                     </li>
                     <li class="nav-item mb-2">
-                        <a href="#" class="nav-link text-dark px-3 py-2" id="sidebar_item_projects">
+                        <a href="/projets" class="nav-link text-dark px-3 py-2" id="sidebar_item_projects">
                             <i class="bi bi-folder2-open me-2"></i> Projets <span class="text-muted" id="count_projects"></span>
                         </a>
                     </li>
@@ -91,7 +91,7 @@
         @endif
 
         <!-- MAIN CONTENT -->
-        <main class="flex-grow-1">
+        <main class="flex-grow-1 d-flex flex-column">
             @yield('content')
         </main>
     </div>

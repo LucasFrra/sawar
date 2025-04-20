@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if ($('#sidebar').length) {
         $.ajax({
-            url:"utilisateurs/current-infos",
+            url:"api/utilisateurs/current-infos",
             type: "GET"
         }).then(data => {
             $('#organisation_image').attr('src', (data.organisation_image));
