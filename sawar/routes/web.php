@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\FichierUtilisateurController;
+use App\Http\Controllers\ProjetUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
@@ -125,6 +126,9 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
         Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
         Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
     });
+
+    Route::post('/projet-utilisateur', [ProjetUtilisateurController::class, 'store'])
+        ->name('projet.utilisateur.store');
 });
 
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
