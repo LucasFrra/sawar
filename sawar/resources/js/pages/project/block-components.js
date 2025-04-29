@@ -250,12 +250,12 @@ export function modalAddFileForm() {
         <form id="addFileForm">
             <div class="mb-3">
                 <label for="fileName" class="form-label">Nom du fichier</label>
-                <input type="text" class="form-control" id="fileName" name="nom" required>
+                <input type="text" class="form-control" id="fileName" name="file_name" required>
             </div>
             
             <div class="mb-3">
                 <label for="fileInput" class="form-label">Fichier</label>
-                <input type="file" class="form-control" id="fileInput" name="nom" required>
+                <input type="file" class="form-control" id="fileInput" name="file" required>
             </div>
 
             <div class="text-end">

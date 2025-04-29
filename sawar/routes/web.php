@@ -55,7 +55,7 @@ Route::prefix('api/projets')->controller(ProjetController::class)->group(functio
     Route::get('/', 'getCurrentProjects');
     Route::get('{id}', 'showProject');
     Route::put('{id}', 'updateProjet');
-    Route::delete('{id}', 'destroy');
+    Route::delete('{id}', 'destroyProject');
     Route::post('/search/{field}', 'search');
     Route::post('/user/{id}', 'addUser');
     Route::post('{id}/manager/{newManagerId}', 'updateManager');
@@ -65,14 +65,14 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])
     ->prefix('api/fichiers')
     ->controller(FichierController::class)
     ->group(function () {
-        Route::post('/', 'store');
+        Route::post('/{id}', 'upload');
         Route::get('/list/{projectId}', 'listFiles');
         Route::get('{id}', 'show');
         Route::delete('{id}', 'destroy');
-        Route::put('/{id}', 'update');
+        // Route::put('/{id}', 'upload');
         Route::post('/search/{field}', 'search');
 
-        Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+        // Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);

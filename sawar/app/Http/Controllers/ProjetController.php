@@ -139,6 +139,45 @@ class ProjetController extends BaseController
         return response()->json($resource);
     }
 
+    public function destroyProject($id)
+    {
+        try {
+            // Vérifie que le projet existe
+            $project = Projet::find($id);
+            if (!$project) {
+                return response()->json(['success' => false, 'message' => 'Projet introuvable'], 404);
+            }
+
+            // Supprime tous les fichiers liés au projet
+            $fichiers = \App\Models\Fichier::where('projet', '=', $id)->getResults();
+            foreach ($fichiers as $fichier) {
+                // Supprime les accès liés au fichier
+                \App\Models\FichierUtilisateur::where('fichier', '=', $fichier['id'])->getResults();
+                foreach (\App\Models\FichierUtilisateur::getResults() as $access) {
+                    \App\Models\FichierUtilisateur::delete($access['id']);
+                }
+
+                // Supprime le fichier
+                \App\Models\Fichier::delete($fichier['id']);
+            }
+
+            // Supprime tous les liens projet-utilisateur
+            $liens = ProjetUtilisateur::where('projet', '=', $id)->getResults();
+            foreach ($liens as $lien) {
+                ProjetUtilisateur::delete($lien['id']);
+            }
+
+            // Supprime le projet
+            Projet::delete($id);
+
+            return response()->json(['success' => true, 'message' => 'Projet supprimé avec succès.']);
+
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la suppression du projet : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur serveur.'], 500);
+        }
+    }
+
     public function addUser(Request $request, $projectId)
     {
         try {
@@ -153,6 +192,7 @@ class ProjetController extends BaseController
             return response()->json(['success' => false, 'message' => 'Erreur lors de l\'ajout.'], 500);
         }
     }
+    
     public function updateManager(Request $request, $projetId, $newManagerId)
     {
         // Get the project

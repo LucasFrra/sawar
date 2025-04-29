@@ -307,14 +307,14 @@ function applyListeners() {
         const formData = new FormData(form);
     
         $.ajax({
-            url: '/api/fichiers',
+            url: `/api/fichiers/${CURRENT_PROJECT_ID}`,
             type: 'POST',
             data: formData,
             processData: false,
             contentType: false
         }).then(() => {
-            $('#modal').modal('hide');
-            Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
+            $("#btn-close-modal").trigger("click");
+            Swal.fire('Succès', 'Fichier ajouté avec succès.', 'success');
             projectsTable.ajax.reload(null, false);
         }).catch((xhr) => {
             Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');

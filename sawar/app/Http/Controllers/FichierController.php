@@ -130,7 +130,7 @@ class FichierController extends BaseController
     /**
      * Upload d'un fichier 3D vers Firebase Storage
      */
-    public function upload(Request $request)
+    public function upload(Request $request, $projectId)
     {
         Log::info("Début de l'upload...");
 
@@ -156,7 +156,7 @@ class FichierController extends BaseController
             $this->uploadToFirebase($compressedContent, $compressedFileName);
 
             // Enregistrement en base
-            $this->saveToDatabase($compressedFileName, $userFileName);
+            $this->saveToDatabase($compressedFileName, $userFileName, $projectId);
 
             return response()->json(['message' => 'Fichier compressé et uploadé avec succès !', 'file_name' => $compressedFileName], 201);
         } catch (\Throwable $e) {
@@ -194,7 +194,7 @@ class FichierController extends BaseController
     {
         Log::info("Conversion en IFC...");
         $ifcPath = str_replace(pathinfo($filePath, PATHINFO_EXTENSION), 'ifc', $filePath);
-        $process = new Process(['python3', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
+        $process = new Process(['python', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
         $process->run();
 
         if (!$process->isSuccessful()) {
@@ -247,15 +247,22 @@ class FichierController extends BaseController
     /**
      * Enregistrement en base de données
      */
-    private function saveToDatabase($fileName, $userFileName)
+    private function saveToDatabase($fileName, $userFileName, $projectId)
     {
         try {
-            // TODO: Changer le chemin d'acces en fonction du slug de l'entreprise
-            // Et changer le projet avec le slug de l'entreprise
-            Fichier::create([
+            $userId = session('user_id');
+
+            $fileId = Fichier::create([
                 'chemin_acces' => 'gs://bucket/fichiers/' . $fileName,
                 'nom' => $userFileName,
-                'projet' => '3cylvIr4dXez03GxH5kIP',
+                'projet' => $projectId
+            ]);
+
+            FichierUtilisateur::create([
+                'fichier' => $fileId,
+                'utilisateur' => $userId,
+                'droit' => 8,
+                'date_creation' => now()->toDateTimeString()
             ]);
             Log::info("Enregistrement en base réussi.");
         } catch (\Exception $e) {
