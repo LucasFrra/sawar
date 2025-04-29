@@ -330,6 +330,10 @@ function applyListeners() {
         const id = $(this).data('id');
         window.location.href = `/fichier/${id}/droits`;
     });
+
+    $(document).on('click', '.edit-file, .delete-file', function (e) {
+        e.stopPropagation();
+    });
 }
 
 // Lance tout au chargement
