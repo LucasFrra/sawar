@@ -119,6 +119,7 @@ function initProjectsList() {
         ],
         rowCallback: function(row, data) {
             $(row).addClass('clickable-project-row');
+            $(row).css('cursor', 'pointer');
             $(row).data('id', data.id);
         }
     });
