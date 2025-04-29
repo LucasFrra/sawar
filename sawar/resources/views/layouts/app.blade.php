@@ -20,6 +20,7 @@
 
 <body>
     <!-- HEADER -->
+    @if (!isset($hideHeader) || !$hideHeader)
     <header class="bg-white border-bottom py-2">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center">
@@ -52,6 +53,7 @@
             </div>
         </div>
     </header>
+    @endif
 
     <!-- CONTENU PRINCIPAL -->
     <div class="d-flex">
@@ -98,6 +100,7 @@
     </div>
 
     <!-- FOOTER -->
+    @if (!isset($hideFooter) || !$hideFooter)
     <footer class="bg-dark text-white py-3 mt-auto">
         <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap my-3">
@@ -121,6 +124,7 @@
             </div>
         </div>
     </footer>
+    @endif
 
     <!-- Scripts supplémentaires -->
     @vite(['resources/js/app.js'])
