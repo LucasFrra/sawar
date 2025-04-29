@@ -227,21 +227,11 @@ function applyListeners() {
                 select.append(new Option(`${user.prenom} ${user.nom}`, user.id));
             });
 
-            // var myModal = new bootstrap.Modal(document.getElementById('myModal'))
-            // myModal.hide()
             select.select2({
                 placeholder: "Choisir un manager",
                 width: "100%",
             });
         });
-
-        //     $('#select-managers').select2({
-        //         ajax: {
-        //             url: '/api/utilisateurs',
-        //             type: 'GET',
-        //             dataType: 'json'
-        //         }
-        //     });
     });
 
     $("#new-file-modal-opener").on("click", function () {

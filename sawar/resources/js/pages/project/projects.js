@@ -197,7 +197,7 @@ function applyListeners() {
             processData: false,
             contentType: false
         }).then(() => {
-            $('#modal').modal('hide');
+            $("#btn-close-modal").trigger("click");
             Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
             projectsTable.ajax.reload(null, false);
         }).catch((xhr) => {
@@ -220,7 +220,7 @@ function applyListeners() {
             processData: false,
             contentType: false
         }).then(() => {
-            $('#modal').modal('hide');
+            $("#btn-close-modal").trigger("click");
             Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
             projectsTable.ajax.reload(null, false);
         }).catch((xhr) => {
