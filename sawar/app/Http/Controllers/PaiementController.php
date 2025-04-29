@@ -144,6 +144,24 @@ class PaiementController extends Controller
                         } else {
                             Log::warning("⚠️ invoice.paid → Aucun utilisateur trouvé pour subscription_id : $subscription");
                         }
+                        $invoiceId = $event->data->object->id ?? null;
+
+                        if ($invoiceId) {
+                            try {
+                                $invoice = \Stripe\Invoice::retrieve($invoiceId);
+
+                                $pdfUrl = $invoice->invoice_pdf;
+                                $hostedUrl = $invoice->hosted_invoice_url;
+
+                                Log::info("🧾 Facture Stripe pour l'utilisateur {$user['id']} :");
+                                Log::info("📄 PDF direct : $pdfUrl");
+                                Log::info("🌐 Page Stripe (téléchargement facture + reçu) : $hostedUrl");
+                            } catch (\Exception $e) {
+                                Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
+                            }
+                        }
+
+
                     } catch (\Exception $e) {
                         Log::error("❌ invoice.paid ERROR : " . $e->getMessage());
                     }
