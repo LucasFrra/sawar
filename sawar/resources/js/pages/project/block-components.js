@@ -97,8 +97,8 @@ export function createProjectCard(project) {
 
     div.innerHTML = `
         <div class="card-body text-start">
-            <img src="${project.url_logo} " alt="Logo entreprise" height="60" class="me-2" id="organisation_image">
-            <h5 class="card-title py-3" id="project_card_title">Abonnement ${project.nom}</h5>
+            <img src="${project.url_logo} " alt="Logo projet" height="60" class="me-2" id="organisation_image">
+            <h5 class="card-title py-3" id="project_card_title">Projet ${project.nom}</h5>
             <p class="card-description" id="project_card_description">
                 ${project.description}
             </p>

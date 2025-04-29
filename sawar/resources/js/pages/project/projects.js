@@ -221,7 +221,7 @@ function applyListeners() {
             contentType: false
         }).then(() => {
             $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
+            Swal.fire('Succès', 'Projet modifié avec succès.', 'success');
             projectsTable.ajax.reload(null, false);
         }).catch((xhr) => {
             Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
