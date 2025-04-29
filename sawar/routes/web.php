@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\UtilisateurController;
 use App\Http\Controllers\ContactController;
@@ -49,12 +50,13 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
 });
 
 Route::prefix('api/projets')->controller(ProjetController::class)->group(function () {
-    Route::post('/', 'store');
+    Route::post('/', 'storeProject');
     Route::get('/', 'getCurrentProjects');
-    Route::get('{id}', 'show');
-    Route::put('{id}', 'update');
+    Route::get('{id}', 'showProject');
+    Route::put('{id}', 'updateProjet');
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
+    Route::post('/user/{id}', 'addUser');
 });
 
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
@@ -134,3 +136,7 @@ Route::post('/update-password', [LoginController::class, 'updatePassword'])->wit
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+
+Route::get('/test-modal', function () {
+    return view('test-modal');
+});

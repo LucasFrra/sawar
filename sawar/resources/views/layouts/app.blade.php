@@ -12,8 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
 
-    <!-- Styles & Scripts compilés -->
-    @vite(['resources/css/app.css', 'resources/css/register.css', 'resources/js/app.js', 'resources/scss/app.scss'])
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    @vite(['resources/css/app.css', 'resources/css/register.css', 'resources/scss/app.scss'])
+
     @stack('styles')
 </head>
 
@@ -122,6 +123,8 @@
     </footer>
 
     <!-- Scripts supplémentaires -->
+    @vite(['resources/js/app.js'])
+    {{-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.full.min.js"></script> --}}
     @stack('scripts')
 </body>
 </html>

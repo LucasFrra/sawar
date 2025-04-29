@@ -30,3 +30,39 @@
 .clickable-row:hover {
     background-color: #f5f5f5;
 }
+
+*{
+    font-family: 'Montserrat', sans-serif;
+}
+
+html, body {
+    height: 100%;
+}
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+.object-position-top{
+    object-position: top;
+}
+
+main {
+    flex: 1;
+}
+
+.dot-1, .dot-2, .dot-3 {
+    animation: blink 1.5s infinite;
+}
+.dot-2 {
+    animation-delay: 0.2s;
+}
+.dot-3 {
+    animation-delay: 0.4s;
+}
+
+@keyframes blink {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+}

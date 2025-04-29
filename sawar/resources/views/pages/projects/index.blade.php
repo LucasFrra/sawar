@@ -19,15 +19,12 @@
         </div>
 
         <div class="row g-4">
-
-            {{-- Projets en cours --}}
             <div class="col-12">
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Projets en cours</h5>
-                            <!-- Bouton d'ouverture de la modale -->
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newProjectModal" id="new-project-modal-opener">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-project-modal-opener">
                                 <i class="fas fa-plus me-1"></i> Nouveau projet
                             </button>
                         </div>
@@ -37,45 +34,29 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div>        
     </div>
 
-    <!-- Modal Nouveau Projet -->
-    <div class="modal fade" id="newProjectModal" tabindex="-1" aria-labelledby="newProjectModalLabel" aria-hidden="true">
+    <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true"> 
         <div class="modal-dialog">
             <div class="modal-content">
-
                 <div class="modal-header">
-                    <h5 class="modal-title" id="newProjectModalLabel">Ajouter un projet</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <h5 class="modal-title" id="modalLabel">Chargement<span class="dot-1">.</span><span class="dot-2">.</span><span class="dot-3">.</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer" id="btn-close-modal"></button>
                 </div>
-
                 <div class="modal-body">
-                    <form id="newProjectForm" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="projectName" class="form-label">Nom du projet <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="projectName" name="nom" placeholder="Entrez le nom du projet" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="projectDescription" class="form-label">Description</label>
-                            <textarea class="form-control" id="projectDescription" name="description" placeholder="Entrez une description"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label for="projectImage" class="form-label">Image du projet</label>
-                            <input class="form-control" type="file" id="projectImage" name="image">
-                        </div>
-                    </form>
+                    <!-- Skeleton loader -->
+                    <div class="placeholder-glow">
+                        <span class="placeholder col-12 mb-2"></span>
+                        <span class="placeholder col-10 mb-2"></span>
+                        <span class="placeholder col-8 mb-2"></span>
+                    </div>
                 </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    <button type="submit" class="btn btn-primary" form="newProjectForm">Créer un projet</button>
             </div>
-
         </div>
     </div>
 
     @push('scripts')
-        @vite('resources/js/pages/project/projects.js')
+        @vite(['resources/js/pages/project/projects.js'])
     @endpush
 @endsection

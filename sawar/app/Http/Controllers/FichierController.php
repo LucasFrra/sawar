@@ -119,7 +119,7 @@ class FichierController extends BaseController
             $fichier = Fichier::find($id);
 
             if ($fichier) {
-                parent::update($id, $request->all());
+                parent::update($request, $id);
                 return response()->json(['message' => 'File updated successfully']);
             } else {
                 return response()->json(['error' => 'File not found'], 404);

@@ -1,12 +1,12 @@
-import "datatables.net-bs5";
+import '../../app.js';
 
-import Swal from "sweetalert2";
-
-import { createSubscriptionCard, createSubscriptionSkeleton } from './block-components.js';
+import { formatDate } from '../../utils/utils.js';
+import { modalAddProjectForm, modalEditProjectForm } from "./block-components.js"
 
 let projectsTable;
+let formId;
 
-export function initProject() {
+export function initProjects() {
     $('#header_item_home').addClass('fw-semibold');
     $('#header_item_home').removeClass('text-muted');
     $('#sidebar_item_projects').addClass('bg-primary');
@@ -24,6 +24,12 @@ function initDataTables() {
 
 function initProjectsList() {
     projectsTable = $('#projects_list').DataTable({
+        createdRow: function (row, data, dataIndex) {
+        $(row).addClass('align-middle');
+        },
+        headerCallback: function(thead) {
+        $(thead).addClass('table-light');
+        },
         ajax: {
             url: "api/projets",
             type: "GET",
@@ -62,7 +68,7 @@ function initProjectsList() {
                 title: "Actions",
                 render: function(data) {
                     return `
-                            <button class="btn btn-secondary btn-sm edit-project" data-id="${data}">
+                            <button class="btn btn-secondary btn-sm edit-project" data-bs-toggle="modal" data-bs-target="#modal" data-id="${data}">
                                 <i class="fas fa-pen-to-square"></i>
                             </button>
                             <button class="btn btn-danger btn-sm delete-project" data-id="${data}">
@@ -74,17 +80,13 @@ function initProjectsList() {
         ],
         rowCallback: function(row, data) {
             $(row).addClass('clickable-project-row');
-            $(row).data('id', data.id);
+            $(row).css('cursor', 'pointer');
+            $(row).attr('data-id', data.id);    
+            console.log(row);
+                    
         }
     });
 }
-const formatDate = (date) => {
-    const d = new Date(date);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
-};
 
 function applyListeners() {
     $(document).on('click', '.delete-project', function () {
@@ -113,12 +115,123 @@ function applyListeners() {
     });
 
     $(document).on('click', '.clickable-project-row', function () {
-        const id = $(this).data('id');
+        const id = $(this).attr('data-id');
         window.location.href = `/projets/${id}`;
     });
+
+    $('#new-project-modal-opener').on('click', function () {
+        const modalBody = $(modal).find('.modal-body');
+        const modalTitle = $(modal).find('.modal-title');
+        modalTitle.text("Ajouter un projet");
+        modalBody.html(modalAddProjectForm());
+
+        $.ajax({
+            url: '/api/utilisateurs',
+            type: 'GET'
+        }).then(users => {
+            const $select = $('#select-manager');
+            users.forEach(user => {
+                $select.append(new Option(user.nom, user.id));
+            });
+        
+            // Init Select2
+            $select.select2({
+                placeholder: 'Choisir un manager',
+                width: '100%'
+            });
+        });
+        
+
+    //     $('#select-managers').select2({
+    //         ajax: {
+    //             url: '/api/utilisateurs',
+    //             type: 'GET',
+    //             dataType: 'json'
+    //         }
+    //     });
+    });    
+
+    $(document).on('click', '.edit-project', function () {
+        formId = $(this).data('id');
+        $.ajax({
+            url: `api/projets/${formId}`,
+            type: "GET",
+        }).then((data) => {
+            const modal = $('#modal');
+            modal.find('.modal-title').text('Modifier le projet');
+            modal.find('.modal-body').html(modalEditProjectForm(data));
+    
+            $.ajax({
+                url: '/api/utilisateurs',
+                type: 'GET'
+            }).then(users => {
+                const $select = $('#select-manager');
+                users.forEach(user => {
+                    const option = new Option(user.nom, user.id, false, user.id === data.manager);
+                    $select.append(option);
+                });
+    
+                // Init Select2
+                $select.select2({
+                    placeholder: 'Choisir un manager',
+                    width: '100%'
+                });
+            });
+        });
+    });
+    
+
+    $(document).on('click', '.edit-project, .delete-project', function (e) {
+        e.stopPropagation();
+    });
+
+    $(document).on('submit', '#addProjectForm', function (e) {
+        e.preventDefault();
+    
+        const form = $(this)[0];
+        const formData = new FormData(form);
+    
+        $.ajax({
+            url: '/api/projets',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
+        }).then(() => {
+            $('#modal').modal('hide');
+            Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
+            projectsTable.ajax.reload(null, false);
+        }).catch((xhr) => {
+            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
+        });
+    });
+
+    $(document).on('submit', '#editProjectForm', function (e) {
+        e.preventDefault();
+    
+        const form = $(this)[0];
+        const formData = new FormData(form);
+
+        formData.append('_method', 'PUT');
+
+        $.ajax({
+            url: `/api/projets/${formId}`,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false
+        }).then(() => {
+            $('#modal').modal('hide');
+            Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
+            projectsTable.ajax.reload(null, false);
+        }).catch((xhr) => {
+            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
+        });
+    });
+    
 }
 
 
 document.addEventListener("DOMContentLoaded", function () {
-    initProject();
+    initProjects();
 });

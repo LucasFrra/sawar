@@ -1,3 +1,5 @@
+import { formatDate } from "../../utils/utils";
+
 /**
  * Génère la card d'abonnement avec les données réelles
  * @param {Object} subscription - Info sur l'abonnement
@@ -29,15 +31,6 @@ export function createSubscriptionCard(subscription) {
 
     // Vérifie si l'abonnement est toujours actif
     is_active = date_fin > today;
-
-    // Format JJ/MM/YYYY
-    const formatDate = (date) => {
-        const d = new Date(date);
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear();
-        return `${day}/${month}/${year}`;
-    };
 
     const text = is_active
         ? 'Vous êtes abonné au service Sawar depuis le '
@@ -100,23 +93,7 @@ export function createProjectCard(project) {
     div.className = 'card shadow-sm';
     div.id = 'project_card';
 
-    // Convertit Firestore timestamp (en ms ou sec) en Date JS
-    const timestamp = typeof project.date === 'number' && project.date < 1e12
-        ? project.date * 1000
-        : project.date;
-
-    const projectDate = new Date(timestamp);
-
-    // Format JJ/MM/YYYY
-    const formatDate = (date) => {
-        const d = new Date(date);
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear();
-        return `${day}/${month}/${year}`;
-    };
-
-    const displayDate = formatDate(projectDate);
+    const displayDate = formatDate(project.date);
 
     div.innerHTML = `
         <div class="card-body text-start">
@@ -126,7 +103,7 @@ export function createProjectCard(project) {
                 ${project.description}
             </p>
             <p class="card-text" id="project_card_text">
-                Ce projet est actif depuis ${displayDate} et contient ${project.count_files} fichier${project.count_files ? '' : 's'}
+                Ce projet est actif depuis ${displayDate} et contient ${project.count_files} fichier${project.count_files > 1 ? 's' : ''}
             </p>
         </div>
     `;
@@ -161,3 +138,130 @@ export function createProjectSkeleton(message = "Chargement...") {
     `;
     return div;
 }
+
+/**
+ * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
+ * @returns {string} - Template HTML du formulaire
+ */
+export function modalAddProjectForm() {
+    return `
+        <form id="addProjectForm">
+            <div class="mb-3">
+                <label for="projectName" class="form-label">Nom du projet</label>
+                <input type="text" class="form-control" id="projectName" name="nom" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="projectDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="projectDescription" name="description" rows="3" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="select-manager" class="form-label">Manager</label>
+                <select id="select-manager" name="manager" class="form-control" required></select>
+            </div>
+
+            <div class="mb-3">
+                <label for="projectLogo" class="form-label">URL du logo</label>
+                <input type="file" class="form-control" id="projectLogo" name="url_logo">
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    `;
+}
+
+/**
+ * Génère un formulaire HTML pré-rempli pour éditer un projet
+ * @param {Object} project - Données du projet à éditer
+ * @returns {string} - Formulaire HTML
+ */
+export function modalEditProjectForm(project) {
+    return `
+        <form id="editProjectForm" data-id="${project.id}" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="projectName" class="form-label">Nom du projet</label>
+                <input type="text" class="form-control" id="projectName" name="nom" value="${project.nom}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="projectDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="projectDescription" name="description" rows="3" required>${project.description}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="select-manager" class="form-label">Manager</label>
+                <select id="select-manager" name="manager" class="form-control" required>
+                    <!-- Les options doivent être injectées dynamiquement avec JS -->
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="projectLogo" class="form-label">URL du logo</label>
+                <input type="url" class="form-control" id="projectLogo" name="url_logo" value="${project.url_logo || ''}">
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        </form>
+    `;
+}
+
+
+
+/**
+ * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
+ * @returns {string} - Template HTML du formulaire
+ */
+export function modalAddUserForm() {
+    return `
+        <form id="addUserForm">
+
+            <div class="mb-3">
+                <label for="select-user" class="form-label">Selectionner un utilisateur</label>
+                <select id="select-user" name="user" class="form-control" required></select>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="" id="isManager">
+                    <label class="form-check-label" for="isManager">
+                        Nommer manager de l'équipe
+                    </label>
+                </div>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    `;
+}
+
+/**
+ * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
+ * @returns {string} - Template HTML du formulaire
+ */
+export function modalAddFileForm() {
+    return `
+        <form id="addFileForm">
+            <div class="mb-3">
+                <label for="fileName" class="form-label">Nom du fichier</label>
+                <input type="text" class="form-control" id="fileName" name="nom" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="fileInput" class="form-label">Fichier</label>
+                <input type="file" class="form-control" id="fileInput" name="nom" required>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        </form>
+    `;
+}
+

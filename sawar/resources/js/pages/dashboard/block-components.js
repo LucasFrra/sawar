@@ -1,3 +1,4 @@
+import { formatDate } from "../../utils/utils";
 /**
  * Génère la card d'abonnement avec les données réelles
  * @param {Object} subscription - Info sur l'abonnement
@@ -29,15 +30,6 @@ export function createSubscriptionCard(subscription) {
 
     // Vérifie si l'abonnement est toujours actif
     is_active = date_fin > today;
-
-    // Format JJ/MM/YYYY
-    const formatDate = (date) => {
-        const d = new Date(date);
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear();
-        return `${day}/${month}/${year}`;
-    };
 
     const text = is_active
         ? 'Vous êtes abonné au service Sawar depuis le '

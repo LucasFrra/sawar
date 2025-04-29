@@ -35,8 +35,8 @@ class Projet extends FirestoreModel
                 if ($projetSnap->exists()) {
                     $data = $projetSnap->data();
 
-                    $fichiers = self::$firestore->collection('fichier_utilisateur')
-                        ->where('utilisateur', '=', $userId)
+                    $fichiers = self::$firestore->collection('fichiers')
+                        ->where('projet', '=', $projetId)
                         ->documents();
                     $countFiles = $fichiers->size();
 
@@ -68,4 +68,64 @@ class Projet extends FirestoreModel
         }
     }
 
+     /**
+     * Récupère un projet spécifique lié à un utilisateur donné.
+     *
+     * @param string $userId ID de l'utilisateur
+     * @param string $projectId ID du projet
+     * @return array|null Détails du projet ou null si non trouvé
+     */
+    public static function getProjectsForUserById(string $userId, string $projectId)
+    {
+        self::initFirestore();
+
+        try {
+            // Cherche si le lien utilisateur-projet existe
+            $link = self::$firestore->collection('projet_utilisateur')
+                ->where('utilisateur', '=', $userId)
+                ->where('projet', '=', $projectId)
+                ->documents();
+
+            if ($link->isEmpty()) {
+                return null;
+            }
+
+            // Récupère le projet
+            $projet = self::$firestore->collection('projets')->document($projectId)->snapshot();
+
+            if (!$projet->exists()) {
+                return null;
+            }
+
+            $data = $projet->data();
+
+            // Récupère le nombre de fichiers liés au projet
+            $files = self::$firestore->collection('fichiers')
+                ->where('projet', '=', $projectId)
+                ->documents();
+            $fileCount = $files->size();
+
+            // Récupère le nombre d'utilisateurs liés au projet
+            $users = self::$firestore->collection('projet_utilisateur')
+                ->where('projet', '=', $projectId)
+                ->documents();
+            $userCount = $users->size();
+
+            return [
+                'id' => $projectId,
+                'nom' => $data['nom'],
+                'description' => $data['description'],
+                'est_actif' => $data['est_actif'],
+                'date' => $data['date_creation'],
+                'count_files' => $fileCount,
+                'count_users' => $userCount,
+                'url_logo' => $data['url_logo'],
+                'manager' => $data['manager']
+            ];
+
+        } catch (\Exception $e) {
+            Log::error("Erreur Firestore (getProjectsForUserById) : " . $e->getMessage());
+            return null;
+        }
+    }
 }

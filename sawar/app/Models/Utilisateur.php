@@ -54,6 +54,7 @@ class Utilisateur extends FirestoreModel
                 "abonnement" => $user['abonnement'],
                 "role" => $role['intitule'] ?? null,
                 "organisation" => [
+                    "id" => $user['organisation'],
                     "nom" => $organisation['nom'] ?? null,
                     "siret" => $organisation['siret'] ?? null,
                     "url_logo" => $organisation['url_logo'] ?? null
@@ -101,6 +102,7 @@ class Utilisateur extends FirestoreModel
                 $role = $roleSnap->exists() ? $roleSnap->data() : [];
 
                 $result[] = [
+                    "id" => $doc->id(),
                     "nom" => $user['nom'],
                     "prenom" => $user['prenom'],
                     "email" => $user['email'],
@@ -131,7 +133,7 @@ class Utilisateur extends FirestoreModel
         return $collection->where('utilisateur', '=', $userId)->documents()->size();
     }
 
-        /**
+    /**
      * Liste les utilisateurs (hors utilisateur courant) associés à un projet donné.
      *
      * @param string $projectId ID du projet
@@ -154,8 +156,6 @@ class Utilisateur extends FirestoreModel
             foreach ($liens as $doc) {
                 $data = $doc->data();
                 $uid = $data['utilisateur'];
-
-                if ($uid === $currentUserId) continue;
 
                 // Évite doublons
                 if (isset($result[$uid])) continue;

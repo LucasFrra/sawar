@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 use App\Models\Projet;
+use App\Models\ProjetUtilisateur;
+use App\Models\Utilisateur;
 
 class ProjetController extends BaseController
 {
@@ -13,12 +17,12 @@ class ProjetController extends BaseController
         return view('pages.projects.index');
     }
 
-    public function projectIndex()
+    public function projectIndex($id)
     {
         $userId = session('user_id');
 
-        $data = Projet::getProjectsForUser($userId);
-
+        $data = Projet::getProjectsForUserById($userId, $id);
+        // dd($data);
         return view('pages.projects.project', ["data" => $data]);
     }
 
@@ -28,5 +32,131 @@ class ProjetController extends BaseController
         $projects = Projet::getProjectsForUser($userId);
 
         return response()->json($projects);
+    }
+
+    public function storeProject(Request $request)
+    {
+        $userId = session('user_id');
+
+        if (!$userId) {
+            return response()->json(['success' => false, 'message' => 'Utilisateur non authentifié.'], 401);
+        }
+
+        $request->validate([
+            'nom' => 'required|string',
+            'description' => 'required|string',
+            'url_logo' => 'nullable|file|image|max:2048',
+            'manager' => 'required|string'
+        ]);
+
+        try {
+            // Upload du logo dans Firebase Storage
+            $logoUrl = '';
+            if ($request->hasFile('url_logo')) {
+                $file = $request->file('url_logo');
+                $path = $file->store('logos', 'firebase'); // utilise disk firebase
+                $logoUrl = Storage::disk('firebase')->url($path);
+            }
+
+            $data = [
+                'nom' => $request->nom,
+                'description' => $request->description,
+                'est_actif' => true,
+                'date_creation' => now()->toDateTimeString(),
+                'url_logo' => $logoUrl,
+                'organisation' => session('user')['organisation']['id'],
+                'manager' => $request->manager
+            ];
+
+            $projectId = Projet::create($data);
+
+            ProjetUtilisateur::create([
+                'utilisateur' => $request->manager,
+                'projet' => $projectId
+            ]);
+
+            if ($userId != $request->manager) {
+                ProjetUtilisateur::create([
+                    'utilisateur' => $userId,
+                    'projet' => $projectId
+                ]);
+            }
+
+            return response()->json(['success' => true, 'message' => 'Projet créé', 'id' => $projectId]);
+
+        } catch (\Exception $e) {
+            \Log::error('Erreur création projet : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la création.'], 500);
+        }
+    }
+
+    /**
+     * Met à jour un projet existant
+     *
+     * @param \Illuminate\Http\Request $request
+     * @param string $id ID du projet
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function updateProjet(Request $request, string $id)
+    {
+        // return response()->json(['test' => $request]);
+        $request->validate([
+            'nom' => 'required|string',
+            'description' => 'required|string',
+            'manager' => 'required|string',
+            'url_logo' => 'nullable|url'
+        ]);
+
+        try {
+            $projet = Projet::find($id);
+
+            if (!$projet) {
+                return response()->json(['message' => 'Projet introuvable'], 404);
+            }
+
+            $data = $request->except(['_token', '_method']);
+
+            Log::info("Mise à jour du projet ID: $id", $data);
+
+            $success = Projet::update($id, $data);
+
+            if (!$success) {
+                Log::error("Échec de la mise à jour du projet ID: $id");
+                return response()->json(['message' => 'Erreur lors de la mise à jour'], 500);
+            }
+
+            return response()->json(['message' => 'Projet mis à jour avec succès']);
+
+        } catch (\Exception $e) {
+            Log::error("Exception lors de la mise à jour du projet ID: $id — " . $e->getMessage());
+            return response()->json(['message' => 'Erreur serveur'], 500);
+        }
+    }
+
+    public function showProject($id)
+    {
+        $userId = session('user_id');
+        $resource = $this->model::getProjectsForUserById($userId, $id);
+
+        if (!$resource) {
+            return response()->json(['message' => class_basename($this->model) . ' introuvable'], 404);
+        }
+
+        return response()->json($resource);
+    }
+
+    public function addUser(Request $request, $projectId)
+    {
+        try {
+            ProjetUtilisateur::create([
+                'utilisateur' => $request->user,
+                'projet' => $projectId
+            ]);
+
+            return response()->json(['success' => true, 'message' => 'Utilisateur ajouté au projet', 'id' => $projectId]);
+        } catch (\Exception $e) {
+            \Log::error('Erreur ajout utilisateur à un projet : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de l\'ajout.'], 500);
+        }
     }
 }

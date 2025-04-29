@@ -1,6 +1,4 @@
-import "datatables.net-bs5";
 import Chart from 'chart.js/auto';
-import Swal from "sweetalert2";
 
 import { createSubscriptionCard, createSubscriptionSkeleton } from './block-components.js';
 
@@ -66,18 +64,23 @@ function initUsersList() {
                 title: "Utilisateurs",
                 render: function(data) {
                     return `
-                        <div class="d-flex align-items-center">
-                            <div class="me-2">
-                                <!-- <img src="${data.url_image}"> -->
-                                <i class="bi bi-person-circle fs-3 text-secondary"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold">${data.nom} ${data.prenom}</div>
-                            </div>
-                        </div>`;
+                    <div class="d-flex align-items-center">
+                        <div class="mx-4">
+                            <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                        </div>
+                        <div class="d-flex flex-column">
+                            ${data.email}
+                            <div class="fw-semibold">${data.nom} ${data.prenom}</div>
+                        </div>
+                    </div>`;
                 }
             }
-        ]
+        ],
+        rowCallback: function(row, data) {
+            $(row).addClass('clickable-user-row');
+            $(row).css('cursor', 'pointer');
+            $(row).attr('data-id', data.id);
+        }
     });
 }
 
@@ -128,6 +131,11 @@ function applyListeners() {
     $(document).on('click', '.clickable-project-row', function () {
         const id = $(this).data('id');
         window.location.href = `/projets/${id}`;
+    });
+
+    $(document).on('click', '.clickable-user-row', function () {
+        const id = $(this).data('id');
+        window.location.href = `/utilisateurs/${id}`;
     });
 }
 
