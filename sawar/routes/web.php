@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\FichierUtilisateurController;
+use App\Http\Controllers\ProjetUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
@@ -57,6 +58,7 @@ Route::prefix('api/projets')->controller(ProjetController::class)->group(functio
     Route::delete('{id}', 'destroy');
     Route::post('/search/{field}', 'search');
     Route::post('/user/{id}', 'addUser');
+    Route::post('{id}/manager/{newManagerId}', 'updateManager');
 });
 
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
@@ -126,17 +128,18 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 
+    Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
+
     Route::prefix('fichierUtilisateur')->group(function () {
         Route::post('/addRight', [FichierUtilisateurController::class, 'addRight']);
         Route::post('/removeRight', [FichierUtilisateurController::class, 'removeRight']);
     });
+
+    Route::post('/projet-utilisateur', [ProjetUtilisateurController::class, 'store'])
+        ->name('projet.utilisateur.store');
 });
 
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
-
-Route::get('/test-modal', function () {
-    return view('test-modal');
-});

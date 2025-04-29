@@ -82,8 +82,6 @@ function initProjectsList() {
             $(row).addClass('clickable-project-row');
             $(row).css('cursor', 'pointer');
             $(row).attr('data-id', data.id);    
-            console.log(row);
-                    
         }
     });
 }
