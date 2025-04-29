@@ -83,7 +83,9 @@ class ProjetController extends BaseController
                 ]);
             }
 
-            return response()->json(['success' => true, 'message' => 'Projet créé', 'id' => $projectId]);
+            $count_projects = Utilisateur::countUserProjects(session('user_id'));
+
+            return response()->json(['success' => true, 'message' => 'Projet créé', 'count_projects' => $count_projects]);
 
         } catch (\Exception $e) {
             \Log::error('Erreur création projet : ' . $e->getMessage());

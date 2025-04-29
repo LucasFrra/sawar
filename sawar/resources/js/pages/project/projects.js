@@ -196,7 +196,8 @@ function applyListeners() {
             data: formData,
             processData: false,
             contentType: false
-        }).then(() => {
+        }).then((data) => {
+            $('#count_projects').html(`(${data.count_projects} en cours)`);
             $("#btn-close-modal").trigger("click");
             Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
             projectsTable.ajax.reload(null, false);
