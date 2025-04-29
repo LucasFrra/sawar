@@ -28,6 +28,7 @@ class RegisterController extends Controller
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
+            'nom_entreprise' => 'required|string|max:255',
             'mot_de_passe' => [
                 'required',
                 'string',
@@ -67,15 +68,18 @@ class RegisterController extends Controller
                 'email' => $request->email,
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
                 'est_actif' => true,
-                'id_abonnement' => "4", // valeur par défaut
-                'id_role' => "4",       // valeur par défaut
-                'id_organisation' => uniqid(), // génère un ID unique comme dans l'image
-                'is_verified' => false,
+                'abonnement' => "null", // valeur par défaut
+                'role' => "w4QTJ5T0nvJjOwPbvidy",       // valeur par défaut
+                'organisation' => uniqid(), // génère un ID unique comme dans l'image
+                'est_verifie' => false,
                 'verification_code' => $verificationCode,
                 'created_at' => now(),
+                'url_image' => $logoUrl,
             ];
 
             $user = Utilisateur::create($userData);
+            Log::info('Utilisateur créé : ' . $user);
+
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
 

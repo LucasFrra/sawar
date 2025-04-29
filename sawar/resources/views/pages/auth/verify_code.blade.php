@@ -17,42 +17,17 @@
             <button type="submit" class="btn btn-primary w-100">Valider</button>
         </form>
 
-        <form id="resendForm" method="POST" action="{{ route('resend.code') }}" class="mt-3">
-            @csrf
-            <button type="submit" class="btn btn-link">Renvoyer le code</button>
+        <form id="resendForm" class="mt-3">
+            <button type="submit" class="btn btn-link" id="resendButton">Renvoyer le code</button>
         </form>
+
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-    document.getElementById('verifyForm').addEventListener('submit', function(event) {
-        event.preventDefault();
 
-        let code = document.querySelector('input[name="code"]').value;
-
-        if (!code || code.length !== 6) {
-            Swal.fire('Erreur', 'Le code doit être composé de 6 chiffres.', 'error');
-            return;
-        }
-
-        Swal.fire({
-            title: 'Vérification en cours...',
-            text: 'Merci de patienter',
-            icon: 'info',
-            showConfirmButton: false,
-            timer: 2000
-        });
-
-        this.submit();
-    });
-
-    @if(session('message'))
-        Swal.fire('Succès', '{{ session("message") }}', 'success');
-    @endif
-
-    @if ($errors->any())
-        Swal.fire('Erreur', '{{ $errors->first() }}', 'error');
-    @endif
-</script>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/pages/auth/verify.js')
+@endpush
+
