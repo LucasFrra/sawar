@@ -104,7 +104,8 @@ function applyListeners() {
                 $.ajax({
                     url: `api/projets/${id}`,
                     type: "DELETE",
-                }).then(() => {
+                }).then((data) => {
+                    $('#count_projects').html(`(${data.count_projects} en cours)`);
                     projectsTable.ajax.reload(null, false); // refresh table
                     Swal.fire('Supprimé !', 'Le projet a été supprimé.', 'success');
                 });

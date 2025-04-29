@@ -170,7 +170,10 @@ class ProjetController extends BaseController
             // Supprime le projet
             Projet::delete($id);
 
-            return response()->json(['success' => true, 'message' => 'Projet supprimé avec succès.']);
+            $count_projects = Utilisateur::countUserProjects(session('user_id'));
+
+
+            return response()->json(['success' => true, 'message' => 'Projet supprimé avec succès.', 'count_projects' => $count_projects]);
 
         } catch (\Exception $e) {
             Log::error('Erreur lors de la suppression du projet : ' . $e->getMessage());
