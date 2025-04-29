@@ -34,6 +34,7 @@ class LoginController extends Controller
 
         $user = $this->attempt($validated, $request->has('remember'));
 
+
         if (!$user) {
             Log::warning('Échec de connexion pour : ' . $request->email);
             return $this->sendErrorResponse($request, 'Email ou mot de passe incorrect.');
