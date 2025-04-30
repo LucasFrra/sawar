@@ -52,7 +52,8 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
 
 Route::prefix('api/projets')->controller(ProjetController::class)->group(function () {
     Route::post('/', 'storeProject');
-    Route::get('/', 'getCurrentProjects');
+    Route::get('/', 'getAllCurrentProjects');
+    Route::get('/active', 'getCurrentProjects');
     Route::get('{id}', 'showProject');
     Route::put('{id}', 'updateProjet');
     Route::delete('{id}', 'destroyProject');

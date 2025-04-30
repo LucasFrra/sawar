@@ -30,6 +30,14 @@ class ProjetController extends BaseController
     public function getCurrentProjects() {
         $userId = session('user_id');
 
+        $projects = Projet::getActiveProjectsForUser($userId);
+
+        return response()->json($projects);
+    }
+
+    public function getAllCurrentProjects() {
+        $userId = session('user_id');
+
         $projects = Projet::getProjectsForUser($userId);
 
         return response()->json($projects);

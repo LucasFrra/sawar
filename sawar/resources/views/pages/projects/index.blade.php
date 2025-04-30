@@ -23,7 +23,7 @@
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
-                            <h5 class="card-title mb-0">Projets en cours</h5>
+                            <h5 class="card-title mb-0">Liste des projets</h5>
                             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-project-modal-opener">
                                 <i class="fas fa-plus me-1"></i> Nouveau projet
                             </button>

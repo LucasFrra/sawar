@@ -130,7 +130,7 @@ function applyListeners() {
         }).then(users => {
             const $select = $('#select-manager');
             users.forEach(user => {
-                $select.append(new Option(user.nom, user.id));
+                $select.append(new Option(`${user.prenom} ${user.nom}`, user.id));
             });
         
             // Init Select2
@@ -166,7 +166,7 @@ function applyListeners() {
             }).then(users => {
                 const $select = $('#select-manager');
                 users.forEach(user => {
-                    const option = new Option(user.nom, user.id, false, user.id === data.manager);
+                    const option = new Option(`${user.prenom} ${user.nom}`, user.id, false, user.id === data.manager);
                     $select.append(option);
                 });
     

@@ -93,7 +93,7 @@ function initProjectsList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/projets",
+            url: "api/projets/active",
             type: "GET",
             dataSrc: ""
         },
