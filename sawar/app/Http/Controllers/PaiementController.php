@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Utilisateur;
 use App\Models\Abonnement;
+use App\Models\Paiement;
 use Illuminate\Http\Request;
 use Stripe\Stripe;
 use Stripe\Exception\SignatureVerificationException;
@@ -115,9 +116,6 @@ class PaiementController extends Controller
                     Utilisateur::update($userId, [
                         'subscription_id' => $subscriptionId,
                         'customer_id' => $customerId,
-                        'expire_le' => $expireAt->toDateTimeString(),
-                        'est_actif' => true,
-                        'abonnement' => $abonnementId
                     ]);
 
                     Log::info("✅ Abonnement créé pour $userId, $abonnementId jusqu'au $expireAt");
@@ -125,7 +123,6 @@ class PaiementController extends Controller
                 break;
 
             case 'invoice.paid':
-                Log::debug('📥 invoice.paid reçu', (array) $event->data->object);
                 $lines = $event->data->object->lines->data ?? [];
                 $subscription = $lines[0]->parent['subscription_item_details']['subscription'] ?? null;
 
@@ -136,32 +133,48 @@ class PaiementController extends Controller
 
                         $user = Utilisateur::where('subscription_id', '==', $subscription)->first();
                         if ($user) {
-                            Utilisateur::update($user['id'], [
-                                'expire_le' => $expireAt->toDateTimeString(),
-                                'est_actif' => true,
-                            ]);
-                            Log::info("✅ Paiement reçu pour user {$user['id']} - prolongé jusqu'à $expireAt");
+                            $invoiceId = $event->data->object->id ?? null;
+
+                            if ($invoiceId) {
+                                try {
+                                    $invoice = \Stripe\Invoice::retrieve($invoiceId);
+
+                                    Paiement::create([
+                                        'utilisateur_id' => $user['id'],
+                                        'subscription_id' => $subscription,
+                                        'invoice_id' => $invoice->id,
+                                        'stripe_payment_intent_id' => $invoice->payment_intent ?? null,
+                                        'somme' => $invoice->amount_paid,
+                                        'monnaie' => $invoice->currency,
+                                        'status' => $invoice->status,
+                                        'paid_at' => Carbon::createFromTimestamp($invoice->status_transitions->paid_at),
+                                        'invoice_pdf_url' => $invoice->invoice_pdf,
+                                        'hosted_invoice_url' => $invoice->hosted_invoice_url,
+                                        'mode' => 'subscription',
+                                    ]);
+
+                                    $priceId = $invoice->lines->data[0]->price->id ?? null;
+                                    $abonnementId = null;
+                                    $abonnements = Abonnement::all();
+
+                                    foreach ($abonnements as $abonnement) {
+                                        if (($abonnement['stripe_price_id'] ?? null) === $priceId) {
+                                            $abonnementId = $abonnement['id'];
+                                        }
+                                    }
+                                    Utilisateur::update($user['id'], [
+                                        'expire_le' => $expireAt->toDateTimeString(),
+                                        'est_actif' => true,
+                                        'abonnement' => $abonnementId,
+                                    ]);
+
+                                } catch (\Exception $e) {
+                                    Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
+                                }
+                            }
                         } else {
                             Log::warning("⚠️ invoice.paid → Aucun utilisateur trouvé pour subscription_id : $subscription");
                         }
-                        $invoiceId = $event->data->object->id ?? null;
-
-                        if ($invoiceId) {
-                            try {
-                                $invoice = \Stripe\Invoice::retrieve($invoiceId);
-
-                                $pdfUrl = $invoice->invoice_pdf;
-                                $hostedUrl = $invoice->hosted_invoice_url;
-
-                                Log::info("🧾 Facture Stripe pour l'utilisateur {$user['id']} :");
-                                Log::info("📄 PDF direct : $pdfUrl");
-                                Log::info("🌐 Page Stripe (téléchargement facture + reçu) : $hostedUrl");
-                            } catch (\Exception $e) {
-                                Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
-                            }
-                        }
-
-
                     } catch (\Exception $e) {
                         Log::error("❌ invoice.paid ERROR : " . $e->getMessage());
                     }
@@ -174,10 +187,33 @@ class PaiementController extends Controller
                 $subscription = $event->data->object->lines->data[0]->parent->subscription_item_details->subscription;
                 if ($subscription) {
                     $user = Utilisateur::where('subscription_id', '==', $subscription)->first();
-
                     if ($user) {
-                        Log::warning("⚠️ Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
-                        // Optionnel : envoie un email ou affiche un message dans le front
+                        $invoiceId = $event->data->object->id ?? null;
+
+                        if ($invoiceId) {
+                            try {
+                                $invoice = \Stripe\Invoice::retrieve($invoiceId);
+                                Paiement::create([
+                                    'utilisateur_id' => $user['id'],
+                                    'subscription_id' => $subscription,
+                                    'invoice_id' => $invoice->id,
+                                    'stripe_payment_intent_id' => $invoice->payment_intent ?? null,
+                                    'somme' => $invoice->amount_due,
+                                    'monnaie' => $invoice->currency,
+                                    'status' => 'failed',
+                                    'paid_at' => now(),
+                                    'invoice_pdf_url' => $invoice->invoice_pdf,
+                                    'hosted_invoice_url' => $invoice->hosted_invoice_url,
+                                    'mode' => 'subscription',
+                                ]);
+                                Log::warning("⚠️ Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
+                            } catch (\Exception $e) {
+                                \Log::warning("⚠️ Erreur récupération invoice : " . $e->getMessage());
+                            }
+                            Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
+                        } else{
+                            Log::warning("⚠️ invoice.payment_failed → invoice_id manquant dans l’event");
+                        }
                     } else {
                         Log::warning("⚠️ Paiement échoué mais aucun user lié à $subscription");
                     }
@@ -186,11 +222,15 @@ class PaiementController extends Controller
 
             case 'customer.subscription.deleted':
                 $subscriptionId = $event->data->object->id ?? null;
-
                 if ($subscriptionId) {
                     $user = Utilisateur::where('subscription_id', '==', $subscriptionId)->first();
                     if ($user) {
-                        Utilisateur::update($user['id'], ['est_actif' => false]);
+                        Utilisateur::update($user['id'], [
+                            'subscription_id' => null,
+                            'customer_id' => null,
+                            'expire_le' => null,
+                            'est_actif' => false,
+                        ]);
                         Log::warning("❌ Abonnement supprimé pour user {$user['id']} - accès coupé après {$user['expire_le']}");
                     } else {
                         Log::warning("❌ Subscription deleted mais aucun user trouvé pour $subscriptionId");
