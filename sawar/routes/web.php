@@ -25,7 +25,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\DownloadController;
 
-Route::get('/download/{fileName}', [DownloadController::class, 'download']);
+Route::post('/download', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 

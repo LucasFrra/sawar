@@ -95,7 +95,7 @@ function initCurrentProject() {
     })
         .then((data) => {
             if (!data || !data.id) throw new Error("Aucun projet trouvé");
-            
+
             // CURRENT_PROJECT_ID = data[0].id;
             CURRENT_PROJECT_MANAGER = data.manager;
 
@@ -196,6 +196,22 @@ function applyListeners() {
         });
     });
 
+    $(document).on("click", ".download-file", function () {
+        const id = $(this).data("id");
+
+        $.ajax({
+            url: `/download`,
+            type: "POST",
+            data: { id: id, projet_id: CURRENT_PROJECT_ID },
+        }).then(() => {
+            Swal.fire(
+                "Téléchargé !",
+                "Le fichier a été téléchargé.",
+                "success"
+            );
+        });
+    });
+
     $(document).on("click", ".edit-file", function () {
         const id = $(this).data("id");
         $.ajax({
@@ -265,37 +281,44 @@ function applyListeners() {
         //     });
     });
 
-    
+
 
     $(document).on('submit', '#addUserForm', function (e) {
         e.preventDefault();
-    
+
         const form = $(this)[0];
         const formData = new FormData(form);
-    
+
+        // Add project ID to form data if not already included
+        if (!formData.has('projet_id')) {
+            formData.append('projet_id', CURRENT_PROJECT_ID);
+        }
+
+        formData.append('utilisateur_id', $("#select-user").val());
+
         $.ajax({
-            url: `/api/projets/user/${CURRENT_PROJECT_ID}`,
+            url: '/projet-utilisateur',
             type: 'POST',
             data: formData,
             processData: false,
             contentType: false
         }).then(() => {
             $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Projet ajouté avec succès.', 'success');
-            projectsTable.ajax.reload(null, false);
+            Swal.fire('Succès', 'Utilisateur ajouté avec succès.', 'success');
+            usersTable.ajax.reload(null, false);  // Reload users table instead of projects table
         }).catch((xhr) => {
             Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
         });
     });
 
-    
+
 
     $(document).on('submit', '#addFileForm', function (e) {
         e.preventDefault();
-    
+
         const form = $(this)[0];
         const formData = new FormData(form);
-    
+
         $.ajax({
             url: `/api/fichiers/${CURRENT_PROJECT_ID}`,
             type: 'POST',
@@ -321,7 +344,7 @@ function applyListeners() {
         window.location.href = `/fichier/${id}/droits`;
     });
 
-    $(document).on('click', '.edit-file, .delete-file', function (e) {
+    $(document).on('click', '.edit-file, .delete-file, .download-file', function (e) {
         e.stopPropagation();
     });
 }
