@@ -199,17 +199,30 @@ function applyListeners() {
     $(document).on("click", ".download-file", function () {
         const id = $(this).data("id");
 
-        $.ajax({
-            url: `/download`,
-            type: "POST",
-            data: { id: id, projet_id: CURRENT_PROJECT_ID },
-        }).then(() => {
-            Swal.fire(
-                "Téléchargé !",
-                "Le fichier a été téléchargé.",
-                "success"
-            );
-        });
+        fetch('/download?id=' + id, {
+            method: 'GET',
+        })
+            .then(response => {
+                const disposition = response.headers.get("Content-Disposition");
+                const match = /filename="(.+)"/.exec(disposition);
+                const filename = match ? match[1] : "fichier.ifc";
+                return response.blob().then(blob => ({ blob, filename }));
+            })
+            .then(({ blob, filename }) => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+
+                Swal.fire("Téléchargé !", "Le fichier a été téléchargé.", "success");
+            })
+            .catch(() => {
+                Swal.fire("Erreur", "Impossible de télécharger le fichier.", "error");
+            });
     });
 
     $(document).on("click", ".edit-file", function () {
