@@ -125,7 +125,7 @@ function applyListeners() {
         modalBody.html(modalAddProjectForm());
 
         $.ajax({
-            url: '/api/utilisateurs',
+            url: `/api/utilisateurs/project/${id}`,
             type: 'GET'
         }).then(users => {
             const $select = $('#select-manager');
