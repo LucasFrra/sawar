@@ -125,7 +125,7 @@ function applyListeners() {
         modalBody.html(modalAddProjectForm());
 
         $.ajax({
-            url: `/api/utilisateurs/project/${id}`,
+            url: '/api/utilisateurs',
             type: 'GET'
         }).then(users => {
             const $select = $('#select-manager');
@@ -161,7 +161,7 @@ function applyListeners() {
             modal.find('.modal-body').html(modalEditProjectForm(data));
     
             $.ajax({
-                url: '/api/utilisateurs',
+                url: `/api/utilisateurs/project/${formId}`,
                 type: 'GET'
             }).then(users => {
                 const $select = $('#select-manager');
