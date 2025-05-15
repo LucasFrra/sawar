@@ -56,7 +56,7 @@ class Projet extends FirestoreModel
                         'count_files' => $countFiles,
                         'count_users' => $countUsers,
                         'url_logo' => $data['url_logo'],
-                        'manager' => $data['manager']
+                        'is_manager' => $data['manager'] === $userId
                     ];
                 }
             }
@@ -181,6 +181,7 @@ class Projet extends FirestoreModel
                 'count_files' => $fileCount,
                 'count_users' => $userCount,
                 'url_logo' => $data['url_logo'],
+                'is_manager' => $data['manager'] === $userId,
                 'manager' => $data['manager']
             ];
 

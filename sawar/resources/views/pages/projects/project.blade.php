@@ -33,9 +33,11 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs du projet</h5>
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-user-modal-opener">
-                                <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
-                            </button>
+                            @if ($is_manager)
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-user-modal-opener">
+                                    <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
+                                </button>
+                            @endif
                         </div>
                         <div class="table-responsive">
                             <table id="users_list" class="table table-hover border"></table>
@@ -50,9 +52,11 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des fichiers</h5>
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-file-modal-opener">
-                                <i class="fas fa-plus me-1"></i> Nouveau fichier
-                            </button>
+                            @if ($is_manager)                                
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-file-modal-opener">
+                                    <i class="fas fa-plus me-1"></i> Nouveau fichier
+                                </button>
+                            @endif
                         </div>
                         <div class="table-responsive">
                             <table id="files_list" class="table table-hover border"></table>

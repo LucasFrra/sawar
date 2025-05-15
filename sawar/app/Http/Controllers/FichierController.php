@@ -48,6 +48,7 @@ class FichierController extends BaseController
         // Ajoute la date de création à chaque fichier
         foreach ($fichiersAccessibles as &$fichier) {
             $fichier['date_creation'] = $droitsParFichier[$fichier['id']]['date_creation'] ?? null;
+            $fichier['droit'] = $droitsParFichier[$fichier['id']]['droit'] ?? null;
         }
 
         return response()->json(array_values($fichiersAccessibles));
@@ -261,7 +262,7 @@ class FichierController extends BaseController
             FichierUtilisateur::create([
                 'fichier' => $fileId,
                 'utilisateur' => $userId,
-                'droit' => 8,
+                'droit' => 4,
                 'date_creation' => now()->toDateTimeString()
             ]);
             Log::info("Enregistrement en base réussi.");

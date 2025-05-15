@@ -36,11 +36,12 @@
             </nav>
             <div>
                 <div class="d-flex align-items-center gap-3" id="logged_section">
-                    <i class="bi bi-search"></i>
+                    {{-- <i class="bi bi-search"></i>
                     <i class="bi bi-chat-dots"></i>
                     <i class="bi bi-person-circle"></i>
-    
+     --}}
                     <!-- Déconnexion -->
+                    @if (session('user'))
                     <div class="nav-item" id="logout_section">
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                             @csrf
@@ -49,6 +50,15 @@
                             Déconnexion
                         </a>
                     </div>
+                    @else
+                    <a class="nav-link text-muted" href="login">
+                        Se connecter
+                    </a>
+                    |
+                    <a class="nav-link text-muted" href="register">
+                        S'inscrire
+                    </a>
+                    @endif
                 </div>
             </div>
         </div>

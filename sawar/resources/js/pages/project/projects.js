@@ -66,22 +66,31 @@ function initProjectsList() {
             {
                 data: "id",
                 title: "Actions",
-                render: function(data) {
-                    return `
-                            <button class="btn btn-secondary btn-sm edit-project" data-bs-toggle="modal" data-bs-target="#modal" data-id="${data}">
-                                <i class="fas fa-pen-to-square"></i>
-                            </button>
-                            <button class="btn btn-danger btn-sm delete-project" data-id="${data}">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        `;
+                render: function(data, type, row) {
+                    return row.est_actif ?
+                        `
+                        <button class="btn btn-secondary btn-sm edit-project" data-bs-toggle="modal" data-bs-target="#modal" data-id="${row.id}">
+                            <i class="fas fa-pen-to-square"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm delete-project" data-id="${row.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        `
+                        :
+                        `<i class="bi bi-ban text-muted"></i>`;
                 }
             }
         ],
         rowCallback: function(row, data) {
-            $(row).addClass('clickable-project-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);    
+            if(data.est_actif) {
+                $(row).addClass('clickable-project-row');
+                $(row).css('cursor', 'pointer');
+                $(row).attr('data-id', data.id);    
+            }
+            else {
+                $(row).addClass('table-secondary');
+                $(row).css('opacity', '0.6');
+            }
         }
     });
 }

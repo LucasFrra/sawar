@@ -15,7 +15,7 @@ class ProjetController extends BaseController
 
     public function index()
     {    
-        return view('pages.projects.index');
+        return view('pages.projects.index', ["role" => session('user')['role']]);
     }
 
     public function projectIndex($id)
@@ -23,8 +23,7 @@ class ProjetController extends BaseController
         $userId = session('user_id');
 
         $data = Projet::getProjectsForUserById($userId, $id);
-        // dd($data);
-        return view('pages.projects.project', ["data" => $data]);
+        return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] === $userId]);
     }
 
     public function getCurrentProjects() {
