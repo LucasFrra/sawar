@@ -37,7 +37,7 @@ class FichierUtilisateurController extends BaseController
             return response()->json(['error' => 'User does not belong to the project'], 404);
         }
 
-        if (($data['droit'] & 8) === 8 && !$this->checkIfProjectManager($data['utilisateurId'], $fichier['projet'])) {
+        if (in_array('delete', $data['droit']) && !$this->checkIfProjectManager($data['utilisateurId'], $fichier['projet'])) {
             return response()->json(['error' => 'Unauthorized: Only project managers can have delete permission'], 403);
         }
 
@@ -113,7 +113,7 @@ class FichierUtilisateurController extends BaseController
         return $request->validate([
             'utilisateurId' => 'required|string',
             'fichierId' => 'required|string',
-            'droit' => ['required', 'integer', Rule::in([1, 2, 4, 8])],
+            'droit' => ['required', 'string', Rule::in(['update', 'create', 'read', 'delete'])],
         ]);
     }
 
