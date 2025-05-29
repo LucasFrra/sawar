@@ -18,7 +18,7 @@
     @stack('styles')
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
     <!-- HEADER -->
     @if (!isset($hideHeader) || !$hideHeader)
     <header class="bg-white border-bottom py-2">
@@ -66,7 +66,7 @@
     @endif
 
     <!-- CONTENU PRINCIPAL -->
-    <div class="d-flex">
+    <div class="d-flex flex-column flex-md-row flex-grow-1">
         <!-- SIDEBAR -->
         @if (!isset($hideSidebar) || !$hideSidebar)
         <aside class="bg-white border-end p-3 d-none d-md-block" style="width: 250px;" id="sidebar">
