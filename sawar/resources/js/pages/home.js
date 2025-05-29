@@ -1,6 +1,4 @@
-import "datatables.net-bs5";
 import Chart from 'chart.js/auto';
-import Swal from "sweetalert2";
 
 let table;
 

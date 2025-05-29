@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['hideSidebar' => true])
 @push('styles')
     @vite(['resources/css/home.css'])
 @endpush
@@ -96,9 +96,9 @@
                         <div
                             class="card text-center ps-4 pe-4 pb-4 shadow-lg d-flex flex-column align-items-center rounded-2 text-light bg-primary cart-abonnement">
                             <div class="bg-white text-dark px-4 py-2 ps-5 pe-5 rounded-bottom position-relative fs-4">
-                                {{ $abonnement['intitule'] }}
+                                {{ $abonnement['type'] }}
                             </div>
-                            <h3 class="fw-bold mt-3 fs-2">${{ $abonnement['prix'] }}</h3>
+                            <h3 class="fw-bold mt-3 fs-2">${{ $abonnement['tarif'] }}</h3>
                             <p
                                 class="text-light flex-grow-1 px-3 d-flex justify-content-center align-items-center fw-light text-start fs-5">
                                 {{ $abonnement['description'] }}
