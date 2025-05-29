@@ -40,18 +40,13 @@ class FichierController extends BaseController
             ];
         }
 
-        // Filtre les fichiers accessibles (lecture = 4)
-        $fichiersAccessibles = array_filter($fichiers, function($fichier) use ($droitsParFichier) {
-            return isset($droitsParFichier[$fichier['id']]) && ($droitsParFichier[$fichier['id']]['droit'] & 4) === 4;
-        });
-
         // Ajoute la date de création à chaque fichier
-        foreach ($fichiersAccessibles as &$fichier) {
+        foreach ($fichiers as &$fichier) {
             $fichier['date_creation'] = $droitsParFichier[$fichier['id']]['date_creation'] ?? null;
             $fichier['droit'] = $droitsParFichier[$fichier['id']]['droit'] ?? null;
         }
 
-        return response()->json(array_values($fichiersAccessibles));
+        return response()->json(array_values($fichiers));
     }
 
     public function show($id)
@@ -62,8 +57,8 @@ class FichierController extends BaseController
             ->where("fichier", "==", $id)
             ->first();
 
-        // vérifier que l'utilisateur le droit de lire (droit de lecture = 4)
-        $canReadFile = isset($droit) && ($droit['droit'] & 4) === 4;
+        // vérifier que l'utilisateur le droit de lire (droit de lecture = 'read')
+        $canReadFile = isset($droit) && in_array('read', $droit['droit']);
 
         if(!$canReadFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -86,8 +81,8 @@ class FichierController extends BaseController
             ->where("fichier", "==", $id)
             ->first();
 
-        // vérifier que l'utilisateur le droit de lire (droit de suppression = 8)
-        $canDeleteFile = isset($droit) && ($droit['droit'] & 8) === 8;
+        // vérifier que l'utilisateur le droit de lire (droit de suppression = 'delete')
+        $canDeleteFile = isset($droit) && in_array('delete', $droit['droit']);
 
         if(!$canDeleteFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -112,7 +107,7 @@ class FichierController extends BaseController
             ->first();
 
         // vérifier que l'utilisateur le droit de lire (droit de modif = 1)
-        $canUpdateFile = isset($droit) && ($droit['droit'] & 1) === 1;
+        $canUpdateFile = isset($droit) && in_array('update', $droit['droit']);
 
         if(!$canUpdateFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -262,7 +257,7 @@ class FichierController extends BaseController
             FichierUtilisateur::create([
                 'fichier' => $fileId,
                 'utilisateur' => $userId,
-                'droit' => 4,
+                'droit' => ['read', 'update', 'delete'],
                 'date_creation' => now()->toDateTimeString()
             ]);
             Log::info("Enregistrement en base réussi.");

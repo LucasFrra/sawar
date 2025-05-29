@@ -143,21 +143,38 @@ function initFilesList() {
                 render: (data) => `${formatDate(data)}`,
             },
             {
-                data: "id",
+                data: "droit",
                 title: "Actions",
-                render: (data) => `
-                    <button class="btn btn-success btn-sm download-file" data-id="${data}">
-                        <i class="fa-solid fa-download"></i>
-                    </button>
-                    <button class="btn btn-danger btn-sm delete-file" data-id="${data}">
-                        <i class="fas fa-trash"></i>
-                    </button>`,
+                render: (data) => {
+                    let buttons = '';
+                    if(data.includes('read')) {
+                        buttons += `
+                        <button class="btn btn-success btn-sm download-file">
+                            <i class="fa-solid fa-download"></i>
+                        </button>`;
+                    }
+
+                    if(data.includes('delete')) {
+                        buttons += `
+                        <button class="btn btn-danger btn-sm delete-file">
+                            <i class="fas fa-trash"></i>
+                        </button>`;
+                    }
+
+                    return data && data != [] ? buttons : `<i class="bi bi-ban text-muted"></i>`;
+                } 
             },
         ],
         rowCallback: function(row, data) {
-            $(row).addClass('clickable-file-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);
+            if(data.droit && data.droit.length > 0) {
+                $(row).addClass('clickable-file-row');
+                $(row).css('cursor', 'pointer');
+                $(row).attr('data-id', data.id);    
+            }
+            else {
+                $(row).addClass('table-secondary');
+                $(row).css('opacity', '0.6');
+            }
         }
     });
 }
@@ -197,7 +214,7 @@ function applyListeners() {
     });
 
     $(document).on("click", ".download-file", function () {
-        const id = $(this).data("id");
+        const id = $(this).closest(".clickable-file-row").data("id");
 
         fetch('/download?id=' + id, {
             method: 'GET',
@@ -226,7 +243,7 @@ function applyListeners() {
     });
 
     $(document).on("click", ".edit-file", function () {
-        const id = $(this).data("id");
+        const id = $(this).closest(".clickable-file-row").data("id");
         $.ajax({
             url: `/api/fichiers/${id}`,
             type: "GET",
