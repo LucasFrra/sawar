@@ -56,16 +56,21 @@ abstract class BaseController extends Controller
      */
     public function destroy($id)
     {
-        $resource = $this->model::find($id);
+        $found = $this->model::find($id);
 
-        if (!$resource) {
+        if (!$found) {
             return response()->json(['message' => class_basename($this->model) . ' introuvable'], 404);
         }
 
-        $resource->delete();
+        $success = $this->model::delete($id);
+
+        if (!$success) {
+            return response()->json(['message' => 'Erreur lors de la suppression'], 500);
+        }
 
         return response()->json(['message' => class_basename($this->model) . ' supprimé']);
     }
+
 
     /**
      * Récupérer toutes les documents

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['hideSidebar' => true, 'hideFooter' => true, 'hideHeader' => true])
 
 @section('content')
     <div class="container-fluid">

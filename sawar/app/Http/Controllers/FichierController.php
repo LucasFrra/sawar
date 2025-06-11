@@ -15,25 +15,38 @@ class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
-    public function listFiles($projectId)
+    /**
+     * Liste les fichiers d’un projet accessibles à l’utilisateur avec leur date de création
+     *
+     * @param string $projectId ID du projet
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function listFiles($projectId) 
     {
         $user = session('user');
 
+        // Récupère les fichiers liés au projet
         $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
+
+        // Récupère les droits de l'utilisateur
         $droits = fichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
 
-        // Convertir les droits en un tableau associatif pour un accès rapide
+        // Indexe les droits par ID de fichier
         $droitsParFichier = [];
         foreach ($droits as $droit) {
-            $droitsParFichier[$droit['fichier']] = $droit['droit'];
+            $droitsParFichier[$droit['fichier']] = [
+                'droit' => $droit['droit'],
+                'date_creation' => $droit['date_creation']
+            ];
         }
 
-        // Filtrer les fichiers que l'utilisateur a le droit de lire (droit de lecture = 4)
-        $fichiersAccessibles = array_filter($fichiers, function($fichier) use ($droitsParFichier) {
-            return isset($droitsParFichier[$fichier['id']]) && ($droitsParFichier[$fichier['id']] & 4) === 4;
-        });
+        // Ajoute la date de création à chaque fichier
+        foreach ($fichiers as &$fichier) {
+            $fichier['date_creation'] = $droitsParFichier[$fichier['id']]['date_creation'] ?? null;
+            $fichier['droit'] = $droitsParFichier[$fichier['id']]['droit'] ?? null;
+        }
 
-        return response()->json(array_values($fichiersAccessibles));
+        return response()->json(array_values($fichiers));
     }
 
     public function show($id)
@@ -44,8 +57,8 @@ class FichierController extends BaseController
             ->where("fichier", "==", $id)
             ->first();
 
-        // vérifier que l'utilisateur le droit de lire (droit de lecture = 4)
-        $canReadFile = isset($droit) && ($droit['droit'] & 4) === 4;
+        // vérifier que l'utilisateur le droit de lire (droit de lecture = 'read')
+        $canReadFile = isset($droit) && in_array('read', $droit['droit']);
 
         if(!$canReadFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -68,8 +81,8 @@ class FichierController extends BaseController
             ->where("fichier", "==", $id)
             ->first();
 
-        // vérifier que l'utilisateur le droit de lire (droit de suppression = 8)
-        $canDeleteFile = isset($droit) && ($droit['droit'] & 8) === 8;
+        // vérifier que l'utilisateur le droit de lire (droit de suppression = 'delete')
+        $canDeleteFile = isset($droit) && in_array('delete', $droit['droit']);
 
         if(!$canDeleteFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -94,7 +107,7 @@ class FichierController extends BaseController
             ->first();
 
         // vérifier que l'utilisateur le droit de lire (droit de modif = 1)
-        $canUpdateFile = isset($droit) && ($droit['droit'] & 1) === 1;
+        $canUpdateFile = isset($droit) && in_array('update', $droit['droit']);
 
         if(!$canUpdateFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
@@ -102,7 +115,7 @@ class FichierController extends BaseController
             $fichier = Fichier::find($id);
 
             if ($fichier) {
-                parent::update($id, $request->all());
+                parent::update($request, $id);
                 return response()->json(['message' => 'File updated successfully']);
             } else {
                 return response()->json(['error' => 'File not found'], 404);
@@ -113,7 +126,7 @@ class FichierController extends BaseController
     /**
      * Upload d'un fichier 3D vers Firebase Storage
      */
-    public function upload(Request $request)
+    public function upload(Request $request, $projectId)
     {
         Log::info("Début de l'upload...");
 
@@ -139,7 +152,7 @@ class FichierController extends BaseController
             $this->uploadToFirebase($compressedContent, $compressedFileName);
 
             // Enregistrement en base
-            $this->saveToDatabase($compressedFileName, $userFileName);
+            $this->saveToDatabase($compressedFileName, $userFileName, $projectId);
 
             return response()->json(['message' => 'Fichier compressé et uploadé avec succès !', 'file_name' => $compressedFileName], 201);
         } catch (\Throwable $e) {
@@ -177,7 +190,7 @@ class FichierController extends BaseController
     {
         Log::info("Conversion en IFC...");
         $ifcPath = str_replace(pathinfo($filePath, PATHINFO_EXTENSION), 'ifc', $filePath);
-        $process = new Process(['python3', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
+        $process = new Process(['python', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
         $process->run();
 
         if (!$process->isSuccessful()) {
@@ -230,15 +243,22 @@ class FichierController extends BaseController
     /**
      * Enregistrement en base de données
      */
-    private function saveToDatabase($fileName, $userFileName)
+    private function saveToDatabase($fileName, $userFileName, $projectId)
     {
         try {
-            // TODO: Changer le chemin d'acces en fonction du slug de l'entreprise
-            // Et changer le projet avec le slug de l'entreprise
-            Fichier::create([
+            $userId = session('user_id');
+
+            $fileId = Fichier::create([
                 'chemin_acces' => 'gs://bucket/fichiers/' . $fileName,
                 'nom' => $userFileName,
-                'projet' => '3cylvIr4dXez03GxH5kIP',
+                'projet' => $projectId
+            ]);
+
+            FichierUtilisateur::create([
+                'fichier' => $fileId,
+                'utilisateur' => $userId,
+                'droit' => ['read', 'update', 'delete'],
+                'date_creation' => now()->toDateTimeString()
             ]);
             Log::info("Enregistrement en base réussi.");
         } catch (\Exception $e) {

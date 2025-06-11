@@ -7,10 +7,11 @@ use App\Http\Controllers\ProjetUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
-use App\Http\Controllers\DemoController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\UtilisateurController;
 use App\Http\Controllers\ContactController;
@@ -25,13 +26,16 @@ use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\PaiementController;
 
-Route::get('/download/{fileName}', [DownloadController::class, 'download']);
+Route::post('/download', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::prefix('utilisateurs')->controller(UtilisateurController::class)->group(function () {
+Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
-    Route::get('/', 'index');
+    Route::get('/', 'getCurrentCompanyUsers');
+    Route::get('/current-subscription', 'getCurrentSubscription');
+    Route::get('/project/{id}', 'getProjectUsers');
+    Route::get('/current-infos', 'getCurrentInfos');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
@@ -47,28 +51,30 @@ Route::prefix('organisations')->controller(OrganisationController::class)->group
     Route::post('/search/{field}', 'search');
 });
 
-Route::prefix('projets')->controller(ProjetController::class)->group(function () {
-    Route::post('/', 'store');
-    Route::get('/', 'index');
-    Route::get('{id}', 'show');
-    Route::put('{id}', 'update');
-    Route::delete('{id}', 'destroy');
+Route::prefix('api/projets')->controller(ProjetController::class)->group(function () {
+    Route::post('/', 'storeProject');
+    Route::get('/', 'getAllCurrentProjects');
+    Route::get('/active', 'getCurrentProjects');
+    Route::get('{id}', 'showProject');
+    Route::put('{id}', 'updateProjet');
+    Route::delete('{id}', 'destroyProject');
     Route::post('/search/{field}', 'search');
+    Route::post('/user/{id}', 'addUser');
     Route::post('{id}/manager/{newManagerId}', 'updateManager');
 });
 
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
-    ->prefix('fichiers')
+    ->prefix('api/fichiers')
     ->controller(FichierController::class)
     ->group(function () {
-        Route::post('/', 'store');
+        Route::post('/{id}', 'upload');
         Route::get('/list/{projectId}', 'listFiles');
         Route::get('{id}', 'show');
         Route::delete('{id}', 'destroy');
-        Route::put('/{id}', 'update');
+        // Route::put('/{id}', 'upload');
         Route::post('/search/{field}', 'search');
 
-        Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+        // Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
 Route::get('/roles', [RoleController::class, 'index']);
@@ -79,7 +85,7 @@ Route::prefix('contact')->controller(ContactController::class)->group(function (
 });
 
 
-Route::get('demo', [DemoController::class, 'index'])->name('demo');
+Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 // Routes accessibles aux invités
 Route::middleware([RedirectIfAuthenticated::class])->group(function () {
@@ -113,7 +119,10 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
         return view('pages.dashboard');
     })->name('home');
 
-    Route::get('/demo', [DemoController::class, 'index'])->name('demo');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('projets', [ProjetController::class, 'index'])->name('projets');
+    Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
+
     Route::post('/users', [UtilisateurController::class, 'store']);
     Route::get('/users/{id}', [UtilisateurController::class, 'show']);
     Route::put('/users/{id}', [UtilisateurController::class, 'update']);
@@ -132,6 +141,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
         ->name('projet.utilisateur.store');
 });
 
+Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);

@@ -8,14 +8,13 @@ use App\Models\Abonnement;
 class HomeController extends Controller
 {
     public function index()
-{
-    $abonnements = Abonnement::all();
+    {
+        $abonnements = Abonnement::all();
 
-    $abonnements = array_filter($abonnements, function ($abonnement) {
-        return $abonnement['type'] !== 'Invité';
-    });
+        $abonnements = array_filter($abonnements, function ($abonnement) {
+            return $abonnement['type'] !== 'Invité';
+        });
 
-    return view('pages.home', compact('abonnements'));
-}
-
+        return view('pages.home', compact('abonnements'));
+    }
 }

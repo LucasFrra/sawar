@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['hideSidebar' => true])
 @push('styles')
     @vite(['resources/css/home.css'])
 @endpush

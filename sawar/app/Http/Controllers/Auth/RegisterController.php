@@ -11,25 +11,30 @@ use Illuminate\Support\Facades\Log;
 
 class RegisterController extends Controller
 {
+    /**
+     * Affiche le formulaire d'inscription
+     */
     public function showRegistrationForm()
     {
         return view('pages.auth.register');
     }
 
+    /**
+     * Gère l'inscription d'un nouvel utilisateur
+     */
     public function register(Request $request)
     {
         $request->validate([
             'prenom' => 'required|string|max:255',
             'nom' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
+            'nom_entreprise' => 'required|string|max:255',
             'mot_de_passe' => [
                 'required',
                 'string',
                 'min:8',
                 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/'
             ],
-            'nom_entreprise' => 'nullable|string|max:255',
-            'logo_entreprise' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'terms' => 'accepted'
         ]);
 
@@ -62,14 +67,19 @@ class RegisterController extends Controller
                 'nom' => $request->nom,
                 'email' => $request->email,
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
-                'nom_entreprise' => $request->nom_entreprise,
-                'logo_entreprise' => $logoUrl,
-                'is_verified' => false,
+                'est_actif' => true,
+                'abonnement' => "null", // valeur par défaut
+                'role' => "w4QTJ5T0nvJjOwPbvidy",       // valeur par défaut
+                'organisation' => uniqid(), // génère un ID unique comme dans l'image
+                'est_verifie' => false,
                 'verification_code' => $verificationCode,
                 'created_at' => now(),
+                'url_image' => $logoUrl,
             ];
 
-            $userId = Utilisateur::create($userData);
+            $user = Utilisateur::create($userData);
+            Log::info('Utilisateur créé : ' . $user);
+
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
 
