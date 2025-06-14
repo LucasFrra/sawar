@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\Organisation;
 use App\Models\Utilisateur;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 
@@ -29,6 +31,10 @@ class RegisterController extends Controller
             'nom' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
             'nom_entreprise' => 'required|string|max:255',
+            'adresse' => 'required|string|max:255',
+            'code_postal' => 'required|string|max:10',
+            'ville' => 'required|string|max:255',
+            'siret' => 'required|string|digits:14',
             'mot_de_passe' => [
                 'required',
                 'string',
@@ -50,6 +56,47 @@ class RegisterController extends Controller
             return back()->withErrors(['email' => 'Cet email est déjà utilisé.']);
         }
 
+        // SIRET Validation using INSEE API
+        $apiKey = env('API_SERENE_KEY');
+        if (!$apiKey) {
+            Log::error('API_SERENE_KEY not found in .env file.');
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur de configuration du serveur pour la validation SIRET.'
+                ]);
+            }
+            return back()->withErrors(['siret' => 'Erreur de configuration du serveur.']);
+        }
+
+        try {
+            $siretApiResponse = Http::withHeaders([
+                'X-INSEE-Api-Key-Integration' =>  $apiKey,
+            ])->get('https://api.insee.fr/api-sirene/3.11/siret/' . $request->siret);
+
+            if (!$siretApiResponse->successful() || !isset($siretApiResponse->json()['etablissement'])) {
+                Log::warning('SIRET validation failed for: ' . $request->siret . '. API Response: ' . $siretApiResponse->body());
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Le numéro SIRET fourni est invalide ou n\'a pas été trouvé.'
+                    ]);
+                }
+                return back()->withErrors(['siret' => 'Le numéro SIRET fourni est invalide ou n\'a pas été trouvé.'])->withInput();
+            }
+            Log::info('SIRET validation successful for: ' . $request->siret);
+
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            Log::error('SIRET API request error: ' . $e->getMessage());
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Erreur lors de la communication avec le service de validation SIRET.'
+                ]);
+            }
+            return back()->withErrors(['siret' => 'Erreur de communication avec le service de validation SIRET.']);
+        }
+
         $verificationCode = random_int(100000, 999999);
         Log::info('Code de vérification généré : ' . $verificationCode);
 
@@ -60,8 +107,19 @@ class RegisterController extends Controller
             Log::info('Logo uploadé : ' . $logoUrl);
         }
 
-        // Add user to Firestore using FirestoreModel
         try {
+            $OrgData = [
+                'nom' => $request->nom_entreprise,
+                'adresse' => $request->adresse,
+                'cp' => $request->code_postal,
+                'ville' => $request->ville,
+                'siret' => $request->siret,
+                'url_logo' => $logoUrl,
+                'est_actif' => false,
+            ];
+
+            $org = Organisation::create($OrgData);
+
             $userData = [
                 'prenom' => $request->prenom,
                 'nom' => $request->nom,
@@ -69,16 +127,15 @@ class RegisterController extends Controller
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
                 'est_actif' => true,
                 'abonnement' => "null", // valeur par défaut
-                'role' => "w4QTJ5T0nvJjOwPbvidy",       // valeur par défaut
-                'organisation' => uniqid(), // génère un ID unique comme dans l'image
+                'role' => "w4QTJ5T0nvJjOwPbvidy", // valeur par défaut
+                'organisation' => $org,
                 'est_verifie' => false,
                 'verification_code' => $verificationCode,
                 'created_at' => now(),
-                'url_image' => $logoUrl,
+                'url_image' => null,
             ];
 
-            $user = Utilisateur::create($userData);
-            Log::info('Utilisateur créé : ' . $user);
+            Utilisateur::create($userData);
 
         } catch (\Exception $e) {
             Log::error('Erreur lors de la création de l\'utilisateur : ' . $e->getMessage());
