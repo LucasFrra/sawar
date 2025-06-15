@@ -17,6 +17,11 @@ class UtilisateurController extends BaseController
 {
     protected string $model = Utilisateur::class;
 
+    public function index()
+    {    
+        return view('pages.users.index', ["role" => session('user')['role']]);
+    }
+
     public function getCurrentSubscription() {
         $subscriptionId = session('user')['abonnement'];
 

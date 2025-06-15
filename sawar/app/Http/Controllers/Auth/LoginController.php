@@ -191,4 +191,23 @@ class LoginController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Compte supprimé avec succès.']);
     }
+
+    public function deleteAccounts(Request $request)
+    {
+        $ids = $request->input('ids');
+
+        if (!is_array($ids) || empty($ids)) {
+            return response()->json(['success' => false, 'message' => 'Aucun ID fourni.'], 400);
+        }
+
+        $deletedCount = Utilisateur::deleteWhereIn($ids);
+
+        if ($deletedCount === 0) {
+            return response()->json(['success' => false, 'message' => 'Aucune suppression effectuée.'], 404);
+        }
+
+        return response()->json(['success' => true, 'message' => "$deletedCount comptes supprimés avec succès."]);
+    }
+
+
 }

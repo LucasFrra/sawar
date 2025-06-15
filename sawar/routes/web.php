@@ -39,6 +39,7 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
     Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
+    Route::delete('/', [LoginController::class, 'deleteAccounts'])->name('accounts.delete');
     Route::post('/search/{field}', 'search');
 });
 
@@ -71,13 +72,13 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])
         Route::get('/list/{projectId}', 'listFiles');
         Route::get('{id}', 'show');
         Route::delete('{id}', 'destroy');
-        // Route::put('/{id}', 'upload');
+        Route::put('/{id}', 'update');
         Route::post('/search/{field}', 'search');
 
         // Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 });
 
-Route::get('/roles', [RoleController::class, 'index']);
+Route::get('api/roles', [RoleController::class, 'index']);
 
 Route::prefix('contact')->controller(ContactController::class)->group(function () {
     Route::get('/', 'show')->name('contact.show');
@@ -122,6 +123,9 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
     Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
+    Route::get('fichier/{id}/droits', [FichierController::class, 'fileIndex'])->name('droits');
+
+    Route::get('utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs');
 
     Route::post('/users', [UtilisateurController::class, 'store']);
     Route::get('/users/{id}', [UtilisateurController::class, 'show']);
