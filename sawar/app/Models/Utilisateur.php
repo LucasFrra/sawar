@@ -107,7 +107,8 @@ class Utilisateur extends FirestoreModel
                     "prenom" => $user['prenom'],
                     "email" => $user['email'],
                     "role" => $role['intitule'] ?? null,
-                    "url_image" => $user['url_image']
+                    "url_image" => $user['url_image'],
+                    "est_verifie" => $user['est_verifie']
                 ];
             }
 
@@ -185,4 +186,27 @@ class Utilisateur extends FirestoreModel
             return [];
         }
     }
+
+        /**
+     * Supprime tous les utilisateurs dont les IDs sont dans la liste.
+     *
+     * @param array $ids
+     * @return int Nombre de suppressions
+     */
+    public static function deleteWhereIn(array $ids): int
+    {
+        $collection = self::$firestore->collection(self::$collection);
+        $deletedCount = 0;
+
+        foreach ($ids as $id) {
+            $docRef = $collection->document($id);
+            if ($docRef->snapshot()->exists()) {
+                $docRef->delete();
+                $deletedCount++;
+            }
+        }
+
+        return $deletedCount;
+    }
+
 }
