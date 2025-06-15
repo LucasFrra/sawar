@@ -32,7 +32,7 @@ class PaiementController extends Controller
             return response()->json(['error' => 'Utilisateur introuvable'], 404);
         }
 
-        // L’utilisateur a déjà un abonnement actif ?
+        // L’utilisateur a déjà un abonnement actif
         if (!empty($user['subscription_id']) && $user['est_actif']) {
             try {
                 $currentSub = Subscription::retrieve($user['subscription_id']);
@@ -46,7 +46,7 @@ class PaiementController extends Controller
                 Subscription::update($user['subscription_id'], ['cancel_at_period_end' => true]);
             } catch (\Exception $e) {
                 // Si l'abo Stripe n'existe plus → on continue comme si y'avait rien
-                \Log::warning("⚠️ Erreur récupération subscription : " . $e->getMessage());
+                \Log::warning("Erreur récupération subscription : " . $e->getMessage());
             }
         }
 
@@ -62,6 +62,7 @@ class PaiementController extends Controller
                 ],
                 'success_url' => env('APP_URL') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => env('APP_URL') . '/paiement/cancel',
+                'customer_email' => $user['email'],
                 'metadata' => [
                     'utilisateur_id' => $userId,
                     'price_id' => $priceId
@@ -117,8 +118,6 @@ class PaiementController extends Controller
                         'subscription_id' => $subscriptionId,
                         'customer_id' => $customerId,
                     ]);
-
-                    Log::info("✅ Abonnement créé pour $userId, $abonnementId jusqu'au $expireAt");
                 }
                 break;
 
@@ -167,19 +166,18 @@ class PaiementController extends Controller
                                         'est_actif' => true,
                                         'abonnement' => $abonnementId,
                                     ]);
-
                                 } catch (\Exception $e) {
-                                    Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
+                                    Log::error("Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
                                 }
                             }
                         } else {
-                            Log::warning("⚠️ invoice.paid → Aucun utilisateur trouvé pour subscription_id : $subscription");
+                            Log::warning("invoice.paid → Aucun utilisateur trouvé pour subscription_id : $subscription");
                         }
                     } catch (\Exception $e) {
-                        Log::error("❌ invoice.paid ERROR : " . $e->getMessage());
+                        Log::error("invoice.paid ERROR : " . $e->getMessage());
                     }
                 } else {
-                    Log::warning('⚠️ invoice.paid → subscription_id manquant dans l’event');
+                    Log::warning('invoice.paid → subscription_id manquant dans l’event');
                 }
                 break;
 
@@ -206,16 +204,17 @@ class PaiementController extends Controller
                                     'hosted_invoice_url' => $invoice->hosted_invoice_url,
                                     'mode' => 'subscription',
                                 ]);
-                                Log::warning("⚠️ Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
+                                Log::warning("Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
+
                             } catch (\Exception $e) {
-                                \Log::warning("⚠️ Erreur récupération invoice : " . $e->getMessage());
+                                \Log::warning("Erreur récupération invoice : " . $e->getMessage());
                             }
-                            Log::error("❌ Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
-                        } else{
-                            Log::warning("⚠️ invoice.payment_failed → invoice_id manquant dans l’event");
+                            Log::error("Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
+                        } else {
+                            Log::warning("invoice.payment_failed → invoice_id manquant dans l’event");
                         }
                     } else {
-                        Log::warning("⚠️ Paiement échoué mais aucun user lié à $subscription");
+                        Log::warning("Paiement échoué mais aucun user lié à $subscription");
                     }
                 }
                 break;
@@ -231,9 +230,9 @@ class PaiementController extends Controller
                             'expire_le' => null,
                             'est_actif' => false,
                         ]);
-                        Log::warning("❌ Abonnement supprimé pour user {$user['id']} - accès coupé après {$user['expire_le']}");
+                        Log::warning("Abonnement supprimé pour user {$user['id']} - accès coupé après {$user['expire_le']}");
                     } else {
-                        Log::warning("❌ Subscription deleted mais aucun user trouvé pour $subscriptionId");
+                        Log::warning("Subscription deleted mais aucun user trouvé pour $subscriptionId");
                     }
                 }
                 break;
