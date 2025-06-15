@@ -239,9 +239,6 @@ function applyListeners() {
             confirmButtonText: 'Oui, supprimer',
             cancelButtonText: 'Annuler'
         }).then((result) => {
-            console.log("idsTodelete", idsTodelete);
-            Swal.fire('Supprimé !', 'Selection supprimée.', 'success');
-            
             if (result.isConfirmed) {
                 $.ajax({
                     contentType: 'application/json',
