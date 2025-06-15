@@ -15,6 +15,13 @@ class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
+    public function fileIndex($id)
+    {    
+        $data = Fichier::getUtilisateursAvecDroits($id);
+
+        return view('pages.files.index', ["data" => $data]);
+    }
+
     /**
      * Liste les fichiers d’un projet accessibles à l’utilisateur avec leur date de création
      *
@@ -98,28 +105,24 @@ class FichierController extends BaseController
         }
     }
 
-    public function update(Request $request, $id) {
+    public function update(Request $request, $id)
+    {
+        $droits = $request->all();
 
-        $user = session('user');
+        try {
+            foreach ($droits as $entry) {
+                if (!isset($entry['user_id'])) continue;
 
-        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
-            ->where("fichier", "==", $id)
-            ->first();
+                $userId = $entry['user_id'];
+                $droitsAssocies = $entry['droits'] ?? [];
 
-        // vérifier que l'utilisateur le droit de lire (droit de modif = 1)
-        $canUpdateFile = isset($droit) && in_array('update', $droit['droit']);
-
-        if(!$canUpdateFile) {
-            return response()->json(['error' => 'Unauthorized'], 403);
-        } else {
-            $fichier = Fichier::find($id);
-
-            if ($fichier) {
-                parent::update($request, $id);
-                return response()->json(['message' => 'File updated successfully']);
-            } else {
-                return response()->json(['error' => 'File not found'], 404);
+                FichierUtilisateur::mettreAJourDroits($id, $userId, $droitsAssocies);
             }
+
+            return response()->json(['success' => true, 'message' => 'Droits mis à jour avec succès.']);
+        } catch (\Exception $e) {
+            \Log::error("Erreur update droits fichier [$id] : " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la mise à jour.'], 500);
         }
     }
 

@@ -71,7 +71,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])
         Route::get('/list/{projectId}', 'listFiles');
         Route::get('{id}', 'show');
         Route::delete('{id}', 'destroy');
-        // Route::put('/{id}', 'upload');
+        Route::put('/{id}', 'update');
         Route::post('/search/{field}', 'search');
 
         // Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
@@ -122,6 +122,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
     Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
+    Route::get('fichier/{id}/droits', [FichierController::class, 'fileIndex'])->name('droits');
 
     Route::get('utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs');
 
