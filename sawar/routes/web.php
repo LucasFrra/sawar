@@ -40,6 +40,8 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::delete('{id}', 'deleteAccount')->name('account.delete');
     Route::delete('/', 'deleteAccounts')->name('accounts.delete');
     Route::post('/search/{field}', 'search');
+    Route::put('{id}/password', [UtilisateurController::class, 'updatePassword'])->name('user.updatePassword');
+
 });
 
 Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {
@@ -71,7 +73,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])
         Route::get('/list/{projectId}', 'listFiles');
         Route::get('{id}', 'show');
         Route::delete('{id}', 'destroy');
-        // Route::put('/{id}', 'upload');
+        Route::put('/{id}', 'update');
         Route::post('/search/{field}', 'search');
 
         // Route::post('/upload', 'upload')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
@@ -122,6 +124,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
     Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
+    Route::get('fichier/{id}/droits', [FichierController::class, 'fileIndex'])->name('droits');
 
     Route::get('utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs');
 
@@ -131,6 +134,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+
+    Route::get('/mon-compte', [UtilisateurController::class, 'showMonCompte'])->name('mon-compte');
 
     Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
 

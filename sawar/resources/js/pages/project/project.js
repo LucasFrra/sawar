@@ -138,7 +138,6 @@ function initFilesList() {
             { data: "nom", title: "Nom" },
             {
                 data: "date_creation",
-                // data: null,
                 title: "Date",
                 render: (data) => `${formatDate(data)}`,
             },
@@ -166,15 +165,9 @@ function initFilesList() {
             },
         ],
         rowCallback: function(row, data) {
-            if(data.droit && data.droit.length > 0) {
-                $(row).addClass('clickable-file-row');
-                $(row).css('cursor', 'pointer');
-                $(row).attr('data-id', data.id);    
-            }
-            else {
-                $(row).addClass('table-secondary');
-                $(row).css('opacity', '0.6');
-            }
+            $(row).addClass('clickable-file-row');
+            $(row).css('cursor', 'pointer');
+            $(row).attr('data-id', data.id);    
         }
     });
 }
