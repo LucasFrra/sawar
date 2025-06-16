@@ -40,6 +40,8 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
     Route::delete('/', [LoginController::class, 'deleteAccounts'])->name('accounts.delete');
     Route::post('/search/{field}', 'search');
+    Route::put('{id}/password', [UtilisateurController::class, 'updatePassword'])->name('user.updatePassword');
+
 });
 
 Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {
@@ -132,6 +134,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::delete('/users/{id}', [UtilisateurController::class, 'destroy']);
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
+
+    Route::get('/mon-compte', [UtilisateurController::class, 'showMonCompte'])->name('mon-compte');
 
     Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
 

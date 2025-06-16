@@ -7,6 +7,7 @@ use App\Mail\UserCreationMail;
 use App\Models\Role;
 use App\Models\Utilisateur;
 use App\Services\AuthenticationService;
+use App\Models\Organisation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -211,4 +212,160 @@ class UtilisateurController extends BaseController
             'nouveau_role' => $roleChef['id']
         ]);
     }
+
+    public function showMonCompte()
+    {
+        $user = session('user');
+
+        if (!$user) {
+            return redirect('/login')->withErrors(['error' => 'Session expirée, veuillez vous reconnecter.']);
+        }
+
+        return view('pages.users.mon_compte', [
+            'user' => [
+                'id' => $user['id'],
+                'prenom' => $user['prenom'],
+                'nom' => $user['nom'],
+                'email' => $user['email'],
+                'nom_entreprise' => $user['organisation']['nom'] ?? '',
+                'logo_entreprise' => $user['organisation']['url_logo'] ?? ''
+            ]
+        ]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $utilisateur = Utilisateur::find($id);
+
+        if (!$utilisateur) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Utilisateur introuvable.'
+            ], 404);
+        }
+
+        // Récupérer l'organisation liée à l'utilisateur
+        $organisationId = $utilisateur['organisation'] ?? null;
+
+        if (!$organisationId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Organisation non trouvée pour cet utilisateur.'
+            ], 404);
+        }
+
+        $request->validate([
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'email' => 'required|email',
+            'nom_entreprise' => 'required|string|max:255',
+            'logo' => 'nullable|image|max:2048',
+        ]);
+
+        $userData = [
+            'prenom' => $request->input('prenom'),
+            'nom' => $request->input('nom'),
+            'email' => $request->input('email'),
+        ];
+
+        if ($request->filled('nouveau_mdp')) {
+            $userData['mot_de_passe'] = Hash::make($request->input('nouveau_mdp'));
+        }
+
+        $orgData = [
+            'nom' => $request->input('nom_entreprise'),
+        ];
+
+        if ($request->hasFile('logo')) {
+            $orgData['url_logo'] = $request->file('logo')->store('logos', 'public');
+        } elseif ($request->filled('current_logo')) {
+            $orgData['url_logo'] = $request->input('current_logo');
+        }
+
+        try {
+            // 🔁 Update utilisateur
+            Utilisateur::update($id, $userData);
+
+            // 🔁 Update organisation
+            Organisation::update($organisationId, $orgData);
+
+            // Met à jour la session utilisateur
+            $utilisateurMisAJour = Utilisateur::find($id);
+            $organisation = Organisation::find($organisationId);
+
+            session([
+                'user' => array_merge(
+                    $utilisateurMisAJour,
+                    [
+                        'organisation' => $organisation
+                    ]
+                )
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Profil mis à jour avec succès.',
+                'user' => $utilisateurMisAJour,
+                'organisation' => $organisation
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la mise à jour.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+
+    }
+
+
+    public function updatePassword(Request $request, $id)
+    {
+        $user = Utilisateur::find($id);
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Utilisateur introuvable.'
+            ], 404);
+        }
+
+        $request->validate([
+            'ancien_mdp' => 'required',
+            'nouveau_mdp' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/'
+            ],
+        ]);
+
+
+        if (!Hash::check($request->input('ancien_mdp'), $user['mot_de_passe'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'L’ancien mot de passe est incorrect.'
+            ], 401);
+        }
+
+        if (Hash::check($request->input('nouveau_mdp'), $user['mot_de_passe'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Le nouveau mot de passe ne peut pas être identique à l’ancien.',
+            ], 422);
+        }
+
+
+        // 🔁 Mise à jour via méthode custom
+        Utilisateur::update($id, [
+            'mot_de_passe' => Hash::make($request->input('nouveau_mdp')),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Mot de passe mis à jour avec succès.',
+        ]);
+    }
+
 }

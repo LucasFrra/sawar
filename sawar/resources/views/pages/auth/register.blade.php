@@ -5,15 +5,15 @@
         <div class="row min-vh-100 flex-column flex-md-row">
             <div class="col-12 col-md-6 p-0 position-relative responsive-image-container">
                 <img src="{{ asset('images/auth-bg.png') }}" alt="Sawar AR"
-                    class="img-fluid w-100 h-100 object-fit-cover object-position-top">
+                     class="img-fluid w-100 h-100 object-fit-cover object-position-top">
                 <img src="{{ asset('images/sawar_logo.png') }}" alt="Logo Sawar"
-                    class="position-absolute top-0 start-50 translate-middle-x" width="100">
+                     class="position-absolute top-0 start-50 translate-middle-x" width="100">
             </div>
 
 
             <div class="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center p-5">
                 <form id="registerForm" method="POST" class="w-100" action="{{ route('register') }}"
-                    enctype="multipart/form-data">
+                      enctype="multipart/form-data">
                     @csrf
                     <h2>S’inscrire</h2>
                     <p class="text-muted">Vous avez déjà un compte ? <a href="{{ route('login') }}" class="text-primary">Se
@@ -28,22 +28,38 @@
                     </div>
 
                     <div class="mb-3">
-                        <input type="text" name="nom_entreprise" class="form-control" placeholder="Nom de l'entreprise">
+                        <input type="text" name="nom_entreprise" class="form-control required-field" required placeholder="Nom de l'entreprise">
                     </div>
 
                     <div class="mb-3">
-                        <input type="file" name="logo_entreprise" class="form-control" placeholder="Logo de l'entreprise">
+                        <input type="text" name="adresse" class="form-control required-field" required placeholder="Adresse">
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text" name="code_postal" class="form-control required-field" required placeholder="Code postal">
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text" name="ville" class="form-control required-field" required placeholder="Ville">
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text" name="siret" class="form-control required-field" required placeholder="SIRET">
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="file" name="logo_entreprise" class="form-control" placeholder="Logo de l'entreprise (url_logo)">
                     </div>
 
                     <div class="mb-3">
                         <input type="email" name="email" id="email" class="form-control required-field" required
-                            placeholder="Email">
+                               placeholder="Email">
                     </div>
 
                     <div class="mb-3">
                         <div class="input-group">
                             <input type="password" name="mot_de_passe" id="password" class="form-control required-field"
-                                required placeholder="Mot de passe">
+                                   required placeholder="Mot de passe">
                             <button type="button" class="btn btn-toggle-password" id="togglePassword">
                                 <i class="bi bi-eye"></i>
                             </button>
