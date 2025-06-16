@@ -159,55 +159,5 @@ class LoginController extends Controller
         return response()->json(['success' => true, 'message' => 'Mot de passe mis à jour avec succès.']);
     }
 
-    /**
-     * Supprimer définitivement le compte utilisateur connecté
-     */
-    public function deleteAccount(Request $request)
-    {
-        $email = $request->input('email');
-        $userId = session('user_id');
-
-        if (!$email) {
-            $user = Utilisateur::where('email', '=', $request->email)->first();
-
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Utilisateur non connecté.'], 401);
-            }
-
-            $userId = $user['id'];
-        }
-
-
-
-        $deleted = Utilisateur::delete($userId);
-
-        if (!$deleted) {
-            return response()->json(['success' => false, 'message' => 'Erreur lors de la suppression.'], 500);
-        }
-
-        // Nettoyer session + cookie
-        session()->flush();
-        \Cookie::queue(\Cookie::forget('remember_token'));
-
-        return response()->json(['success' => true, 'message' => 'Compte supprimé avec succès.']);
-    }
-
-    public function deleteAccounts(Request $request)
-    {
-        $ids = $request->input('ids');
-
-        if (!is_array($ids) || empty($ids)) {
-            return response()->json(['success' => false, 'message' => 'Aucun ID fourni.'], 400);
-        }
-
-        $deletedCount = Utilisateur::deleteWhereIn($ids);
-
-        if ($deletedCount === 0) {
-            return response()->json(['success' => false, 'message' => 'Aucune suppression effectuée.'], 404);
-        }
-
-        return response()->json(['success' => true, 'message' => "$deletedCount comptes supprimés avec succès."]);
-    }
-
 
 }

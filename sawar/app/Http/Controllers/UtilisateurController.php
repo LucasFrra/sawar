@@ -6,12 +6,15 @@ use App\Models\Abonnement;
 use App\Mail\UserCreationMail;
 use App\Models\Role;
 use App\Models\Utilisateur;
+
 use App\Services\AuthenticationService;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cookie;
 
 class UtilisateurController extends BaseController
 {
@@ -210,5 +213,66 @@ class UtilisateurController extends BaseController
             'utilisateur_id' => $utilisateur['id'],
             'nouveau_role' => $roleChef['id']
         ]);
+    }
+
+     /**
+     * Supprimer définitivement le compte utilisateur connecté
+     */
+    public function deleteAccount($userId)
+    {
+        try {
+            // Suppression avec cascade
+            $deleted = Utilisateur::deleteWithRelations($userId);
+
+            if (!$deleted) {
+                return response()->json(['success' => false, 'message' => 'Erreur lors de la suppression.'], 500);
+            }
+
+            // Nettoyage session/cookie si c’est l'utilisateur connecté
+            if (session('user_id') === $userId) {
+                session()->flush();
+                Cookie::queue(Cookie::forget('remember_token'));
+            }
+
+            return response()->json(['success' => true, 'message' => 'Compte supprimé avec succès.']);
+        } catch (\Throwable $e) {
+            Log::error("Erreur suppression utilisateur [$userId] : " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur serveur.'], 500);
+        }
+    }
+
+
+    /**
+     * Supprimer plusieurs comptes utilisateurs (batch)
+     */
+    public function deleteAccounts(Request $request)
+    {
+        $ids = $request->all();
+
+        if (!is_array($ids) || empty($ids)) {
+            return response()->json(['success' => false, 'message' => 'Aucun ID fourni.'], 400);
+        }
+
+        try {
+            $deletedCount = 0;
+
+            foreach ($ids as $userId) {
+                if (Utilisateur::deleteWithRelations($userId)) {
+                    $deletedCount++;
+                }
+            }
+
+            if ($deletedCount === 0) {
+                return response()->json(['success' => false, 'message' => 'Aucune suppression effectuée.'], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "$deletedCount comptes supprimés avec succès."
+            ]);
+        } catch (\Throwable $e) {
+            Log::error("Erreur batch suppression comptes : " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur serveur.'], 500);
+        }
     }
 }

@@ -187,26 +187,40 @@ class Utilisateur extends FirestoreModel
         }
     }
 
-        /**
-     * Supprime tous les utilisateurs dont les IDs sont dans la liste.
-     *
-     * @param array $ids
-     * @return int Nombre de suppressions
-     */
-    public static function deleteWhereIn(array $ids): int
+    public static function deleteWithRelations(string $userId): bool
     {
-        $collection = self::$firestore->collection(self::$collection);
-        $deletedCount = 0;
+        self::initFirestore();
+        $firestore = self::$firestore;
 
-        foreach ($ids as $id) {
-            $docRef = $collection->document($id);
-            if ($docRef->snapshot()->exists()) {
-                $docRef->delete();
-                $deletedCount++;
-            }
+        // 1. fichier_utilisateur
+        $liensFichier = $firestore->collection('fichier_utilisateur')
+            ->where('utilisateur', '=', $userId)
+            ->documents();
+
+        foreach ($liensFichier as $doc) {
+            $doc->reference()->delete();
         }
 
-        return $deletedCount;
+        // 2. projet_utilisateur
+        $liensProjet = $firestore->collection('projet_utilisateur')
+            ->where('utilisateur', '=', $userId)
+            ->documents();
+
+        foreach ($liensProjet as $doc) {
+            $doc->reference()->delete();
+        }
+
+        // 3. paiements
+        $paiements = $firestore->collection('paiements')
+            ->where('utilisateur_id', '=', $userId)
+            ->documents();
+
+        foreach ($paiements as $doc) {
+            $doc->reference()->delete();
+        }
+
+        // 4. suppression du user
+        return self::delete($userId);
     }
 
 }
