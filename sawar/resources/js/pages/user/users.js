@@ -12,7 +12,6 @@ export function initUsers() {
     $('#sidebar_item_users').addClass('bg-primary');
     $('#sidebar_item_users').addClass('rounded');
     $('#sidebar_item_users').addClass('text-white');
-    $('#all-users-delete').hide();
 
     initDataTables();
     applyListeners();
@@ -102,7 +101,7 @@ function initUsersList() {
 
 function applyListeners() {
     $(document).on('click', '.delete-user', function () {
-        const id = $(this).data('id');
+        const id = $(this).closest('tr').data('id');
 
         Swal.fire({
             title: 'Supprimer cet utilisateur ?',
@@ -243,9 +242,10 @@ function applyListeners() {
                 $.ajax({
                     contentType: 'application/json',
                     url: `api/utilisateurs`,
-                    data: {ids : idsTodelete},
+                    data: JSON.stringify(idsTodelete),
                     type: "DELETE",
                 }).then((data) => {
+                    $('#all-users-delete').hide();
                     usersTable.ajax.reload(null, false);
                     Swal.fire('Supprimé !', 'Selection supprimée.', 'success');
                 });

@@ -37,8 +37,8 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::get('/current-infos', 'getCurrentInfos');
     Route::get('{id}', 'show');
     Route::put('{id}', 'update');
-    Route::delete('{email}', [LoginController::class, 'deleteAccount'])->name('account.delete');
-    Route::delete('/', [LoginController::class, 'deleteAccounts'])->name('accounts.delete');
+    Route::delete('{id}', 'deleteAccount')->name('account.delete');
+    Route::delete('/', 'deleteAccounts')->name('accounts.delete');
     Route::post('/search/{field}', 'search');
     Route::put('{id}/password', [UtilisateurController::class, 'updatePassword'])->name('user.updatePassword');
 
