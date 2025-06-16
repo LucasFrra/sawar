@@ -61,7 +61,7 @@ class PaiementController extends Controller
                     ]
                 ],
                 'success_url' => env('APP_URL') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => env('APP_URL') . '/paiement/cancel',
+                'cancel_url' => env('APP_URL') . '/paiement/cancel?session_id={CHECKOUT_SESSION_ID}',
                 'customer_email' => $user['email'],
                 'metadata' => [
                     'utilisateur_id' => $userId,
@@ -74,7 +74,6 @@ class PaiementController extends Controller
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
-
 
     public function webhook(Request $request)
     {
@@ -241,5 +240,47 @@ class PaiementController extends Controller
         return response()->json(['status' => 'webhook reçu']);
     }
 
+    public function cancel(Request $request)
+    {
+        $sessionId = $request->query('session_id');
+
+        if (!$sessionId) {
+            abort(403, 'Session ID manquant');
+        }
+
+        try {
+            Stripe::setApiKey(env('STRIPE_SECRET'));
+
+            return view('pages.payment.cancel');
+        } catch (\Exception $e) {
+            \Log::warning("Erreur lors de la récupération session cancel : " . $e->getMessage());
+            abort(403, 'Session invalide');
+        }
+    }
+
+    public function success(Request $request)
+    {
+        $sessionId = $request->query('session_id');
+
+        if (!$sessionId) {
+            abort(403, 'Session invalide.');
+        }
+
+        try {
+            Stripe::setApiKey(env('STRIPE_SECRET'));
+            $session = Session::retrieve($sessionId, [
+                'expand' => ['subscription.latest_invoice.payment_intent']
+            ]);
+
+            return view('pages.payment.success', [
+                'email' => $session->customer_details->email ?? null,
+                'amount_total' => number_format($session->amount_total / 100, 2),
+                'currency' => strtoupper($session->currency),
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Erreur success paiement : ' . $e->getMessage());
+            abort(403, 'Erreur lors de la vérification de session.');
+        }
+    }
 
 }

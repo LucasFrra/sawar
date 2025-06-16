@@ -156,6 +156,8 @@ Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscri
 
 Route::prefix('paiement')->controller(PaiementController::class)->group(function () {
     Route::post('/subscribe', 'subscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+    Route::get('/cancel', [PaiementController::class, 'cancel']);
+    Route::get('/success', [PaiementController::class, 'success']);
 });
 
 Route::post('/stripe/webhook', [PaiementController::class, 'webhook'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
