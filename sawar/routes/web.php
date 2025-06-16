@@ -24,6 +24,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\PaiementController;
 
 Route::post('/download', [DownloadController::class, 'download']);
 
@@ -152,3 +153,13 @@ Route::post('/update-password', [LoginController::class, 'updatePassword'])->wit
 Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
 Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
 Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+
+Route::prefix('paiement')->controller(PaiementController::class)->group(function () {
+    Route::post('/subscribe', 'subscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+});
+
+Route::post('/stripe/webhook', [PaiementController::class, 'webhook'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+
+
+
+
