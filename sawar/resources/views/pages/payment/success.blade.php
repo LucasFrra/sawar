@@ -23,7 +23,7 @@
     const canvas = document.getElementById('confetti-canvas');
     const confetti = window.confetti.create(canvas, { resize: true, useWorker: true });
 
-    const duration = 1000; // 1 seconde
+    const duration = 1000;
     const end = Date.now() + duration;
 
     (function frame() {
@@ -31,7 +31,7 @@
         confetti({ particleCount: 6, angle: 120, spread: 45, origin: { x: 1, y: 0.5 } });
 
         if (Date.now() < end) {
-            setTimeout(frame, 100); // rapide mais court
+            setTimeout(frame, 100);
         }
     })();
 </script>
