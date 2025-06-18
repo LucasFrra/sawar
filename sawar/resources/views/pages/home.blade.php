@@ -98,42 +98,24 @@
             <div class="text-center">
                 <span class="text-muted">Abonnements</span>
                 <h2 class="fw-bold">Sélectionnez votre <br>
-                abonnement
-            </h2>
+                    abonnement
+                </h2>
             </div>
 
-                <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2 gap-sm-4 my-4">
-                    <span class="fs-5 fs-sm-4 fw-semibold">Mensuel</span>
-                    <div class="form-check form-switch m-0">
-                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="tarifSwitch">
-                    </div>
-                    <span class="fs-5 fs-sm-4 fw-semibold">Annuel</span>
+            <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2 gap-sm-4 my-4">
+                <span class="fs-5 fs-sm-4 fw-semibold">Mensuel</span>
+                <div class="form-check form-switch m-0">
+                    <input class="form-check-input fs-5" type="checkbox" role="switch" id="tarifSwitch">
                 </div>
+                <span class="fs-5 fs-sm-4 fw-semibold">Annuel</span>
+            </div>
 
             <section>
                 <div class="container-fluid">
                     <div class="container">
-                        <div class="row g-4 d-flex justify-content-center">
+                        <div class="row g-4 d-flex justify-content-center" id="tarifCards">
                             @foreach ($abonnements as $abonnement)
-                                <div class="col-12 col-sm-6 col-md-4 d-flex">
-                                    <div class="card text-center flex-fill h-100 d-flex flex-column">
-                                        <div class="title">
-                                            <i class="fa fa-paper-plane" aria-hidden="true"></i>
-                                            <h2>{{ $abonnement['type'] }}</h2>
-                                        </div>
-                                        <div class="price">
-                                            <h4><sup>$</sup>{{ $abonnement['tarif'] }}</h4>
-                                        </div>
-                                        <div class="option flex-grow-1">
-                                            <ul>
-                                                @foreach ($abonnement['description'] ?? [] as $line)
-                                                    <li><i class="fa fa-check" aria-hidden="true"></i> {{ $line }}</li>
-                                                @endforeach
-                                            </ul>
-                                        </div>
-                                        <a href="#" class="mt-auto">Order Now</a>
-                                    </div>
-                                </div>
+                                @include('components.card-abonnement', ['abonnement' => $abonnement])
                             @endforeach
                         </div>
                     </div>
@@ -160,3 +142,6 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+    @vite(['resources/js/pages/home/home.js'])
+@endpush

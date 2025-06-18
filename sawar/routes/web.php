@@ -121,6 +121,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/home', function () {
         return view('pages.dashboard');
     })->name('home');
+    Route::get('/abonnements', [HomeController::class, 'getAbonnements']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
