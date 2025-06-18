@@ -12,7 +12,7 @@ class HomeController extends Controller
         $abonnements = Abonnement::all();
 
         $abonnements = array_filter($abonnements, function ($abonnement) {
-            return $abonnement['type'] !== 'Invité';
+            return $abonnement['type'] !== 'Invité' && $abonnement['tarif'] > 0;
         });
 
         return view('pages.home', compact('abonnements'));
