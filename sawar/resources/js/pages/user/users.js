@@ -82,11 +82,7 @@ function initUsersList() {
                 data: null,
                 title: "Actions",
                 render: () => {
-                    return `
-                        <button class="btn btn-warning btn-sm edit-request-user">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
-                        <button class="btn btn-danger btn-sm delete-user">
+                    return `<button class="btn btn-danger btn-sm delete-user">
                             <i class="fas fa-trash"></i>
                         </button>`;
                 } 
@@ -156,26 +152,9 @@ function applyListeners() {
             //     width: '100%'
             // });
         });
-    });    
-
-    $(document).on('click', '.edit-request-user', function () {
-        formId = $(this).data('id');
-         Swal.fire({
-            title: 'Envoyer une requête de modification à cet utilisateur ?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Oui',
-            cancelButtonText: 'Annuler'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire('Requête envoyée !', 'Un mail a été envoyé.', 'success');
-            }
-        });
     });
 
-    $(document).on('click', '.edit-request-user, .delete-user', function (e) {
+    $(document).on('click', '.delete-user', function (e) {
         e.stopPropagation();
     });
 
