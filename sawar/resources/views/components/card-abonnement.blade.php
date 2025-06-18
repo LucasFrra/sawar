@@ -5,7 +5,7 @@
             <h2>{{ $abonnement['type'] }}</h2>
         </div>
         <div class="price">
-            <h4><sup>$</sup>{{ $abonnement['tarif'] }}</h4>
+            <h4>{{ $abonnement['tarif'] }}€</h4>
         </div>
         <div class="option flex-grow-1">
             <ul>
@@ -14,6 +14,8 @@
                 @endforeach
             </ul>
         </div>
-        <a href="#" class="mt-auto">Choisir</a>
+        <a href="#" class="mt-auto btn btn-primary btn-subscribe" data-price-id="{{ $abonnement['stripe_price_id'] }}">
+            Choisir
+        </a>
     </div>
 </div>

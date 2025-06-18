@@ -208,7 +208,9 @@ main {
     height: 40px;
     line-height: 40px;
     border-radius: 40px;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
     margin: 20px auto 0;
     -webkit-border-radius: 40px;

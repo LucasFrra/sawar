@@ -1,28 +1,32 @@
-import '../../app.js';
+import "../../app.js";
 
 export function initHome() {
     initTarifSwitch();
 }
 
 function initTarifSwitch() {
-    const switchBtn = document.getElementById('tarifSwitch');
-    const container = document.getElementById('tarifCards');
+    const switchBtn = document.getElementById("tarifSwitch");
+    const container = document.getElementById("tarifCards");
 
     if (!switchBtn || !container) return;
 
-    switchBtn.addEventListener('change', async function () {
-        const periode = this.checked ? 'annuel' : 'mensuel';
+    switchBtn.addEventListener("change", async function () {
+        const periode = this.checked ? "annuel" : "mensuel";
 
         try {
             const response = await fetch(`/abonnements?periode=${periode}`);
             const data = await response.json();
+            console.log("Abonnements chargés :", data);
 
-            container.innerHTML = ''; // Clear cards
+            container.innerHTML = ""; // Clear cards
 
-            data.forEach(abonnement => {
-                const ul = (abonnement.description || []).map(line =>
-                    `<li><i class="fa fa-check" aria-hidden="true"></i> ${line}</li>`
-                ).join('');
+            data.forEach((abonnement) => {
+                const ul = (abonnement.description || [])
+                    .map(
+                        (line) =>
+                            `<li><i class="fa fa-check" aria-hidden="true"></i> ${line}</li>`
+                    )
+                    .join("");
 
                 const html = `
                 <div class="col-12 col-sm-6 col-md-4 d-flex">
@@ -37,19 +41,51 @@ function initTarifSwitch() {
                         <div class="option flex-grow-1">
                             <ul>${ul}</ul>
                         </div>
-                        <a href="#" class="mt-auto">Order Now</a>
+                        <a href="#" class="mt-auto btn btn-primary btn-subscribe" data-price-id="${abonnement.stripe_price_id}">Choisir</a>
                     </div>
                 </div>`;
 
-                container.insertAdjacentHTML('beforeend', html);
+                container.insertAdjacentHTML("beforeend", html);
             });
-
+            attachSubscribeListeners();
         } catch (error) {
-            console.error('Erreur lors du chargement des abonnements :', error);
+            console.error("Erreur lors du chargement des abonnements :", error);
         }
+    });
+}
+
+function attachSubscribeListeners() {
+    document.querySelectorAll(".btn-subscribe").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+            e.preventDefault();
+
+            const priceId = btn.dataset.priceId;
+
+            try {
+                const res = await fetch("/paiement/subscribe", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                    body: JSON.stringify({ price_id: priceId }),
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.url) {
+                    window.location.href = data.url;
+                } else {
+                    Swal.fire("Erreur", data.error || "Une erreur est survenue.", "error");
+                }
+            } catch (error) {
+                Swal.fire("Erreur", "Erreur inattendue.", "error");
+            }
+        });
     });
 }
 
 document.addEventListener("DOMContentLoaded", function () {
     initHome();
+    attachSubscribeListeners();
 });
