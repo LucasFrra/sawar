@@ -28,7 +28,7 @@
             </div>
             <nav class="d-none d-md-flex">
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_home">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="dashboard" id="header_item_home">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#">Présentation</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#">Plans & Tarifs</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#">Nous contacter</a></li>
@@ -36,17 +36,22 @@
             </nav>
             <div>
                 <div class="d-flex align-items-center gap-3" id="logged_section">
-                    {{-- <i class="bi bi-search"></i>
+                    {{-- 
+                    <i class="bi bi-search"></i>
                     <i class="bi bi-chat-dots"></i>
                     <i class="bi bi-person-circle"></i>
-     --}}
+                    --}}
                     <!-- Déconnexion -->
                     @if (session('user'))
-                    <div class="nav-item" id="logout_section">
+                    <div class="nav-item d-flex flex-row" id="logout_section">
+                        <a class="nav-link text-muted" href="mon-compte" id="header_item_account">
+                            Mon compte
+                        </a>
+                        <span class="mx-2">|</span>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                             @csrf
                         </form>
-                        <a class="nav-link active" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        <a class="nav-link text-muted" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                             Déconnexion
                         </a>
                     </div>
