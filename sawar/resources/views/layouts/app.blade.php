@@ -28,10 +28,10 @@
             </div>
             <nav class="d-none d-md-flex">
                 <ul class="nav">
-                    <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_home">Accueil</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="#">Présentation</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="#">Plans & Tarifs</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="#">Nous contacter</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="dashboard" id="header_item_home">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_presentation">Présentation</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_plans_tarifs">Plans & Tarifs</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="contact" id="header_item_contact">Nous contacter</a></li>
                 </ul>
             </nav>
             <div>
@@ -120,10 +120,10 @@
                     <small>Précision et contrôle sur vos chantiers</small>
                 </div>
                 <ul class="nav mb-3 mb-md-0">
-                    <li class="nav-item"><a href="#" class="nav-link px-2 text-white">Accueil</a></li>
+                    <li class="nav-item"><a href="dashboard" class="nav-link px-2 text-white">Accueil</a></li>
                     <li class="nav-item"><a href="#" class="nav-link px-2 text-white">Environnement</a></li>
                     <li class="nav-item"><a href="#" class="nav-link px-2 text-white">Plans & tarifs</a></li>
-                    <li class="nav-item"><a href="#" class="nav-link px-2 text-white">Nous contacter</a></li>
+                    <li class="nav-item"><a href="contact" class="nav-link px-2 text-white">Nous contacter</a></li>
                 </ul>
             </div>
             <hr class="border-secondary">

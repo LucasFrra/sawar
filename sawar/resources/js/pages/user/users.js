@@ -32,7 +32,8 @@ function initUsersList() {
         ajax: {
             url: "api/utilisateurs",
             type: "GET",
-            dataSrc: ""
+            dataSrc: "",
+            data: {all:true}
         },
         responsive: true,
         lengthChange: false,
@@ -185,7 +186,7 @@ function applyListeners() {
         const formData = new FormData(form);
     
         $.ajax({
-            url: '/api/utilisateurs',
+            url: '/api/utilisateurs/send-password-setup-link',
             type: 'POST',
             data: formData,
             processData: false,

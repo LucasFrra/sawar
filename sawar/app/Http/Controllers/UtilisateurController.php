@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Abonnement;
 use App\Mail\UserCreationMail;
+use App\Mail\PasswordSetupMail;
 use App\Models\Role;
 use App\Models\Utilisateur;
 
@@ -38,10 +39,11 @@ class UtilisateurController extends BaseController
         return response()->json($subscription);
     }
 
-    public function getCurrentCompanyUsers() {
+    public function getCurrentCompanyUsers(Request $request) {
         $userId = session('user_id');
 
-        $users = Utilisateur::getOtherUsersInSameOrganisation($userId);
+        $getAllData = $request['all'] ?? false;
+        $users = Utilisateur::getOtherUsersInSameOrganisation($userId, $getAllData);
 
         return response()->json($users);
     }
@@ -432,4 +434,86 @@ class UtilisateurController extends BaseController
         ]);
     }
 
+    
+    public function sendPasswordSetupLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'role' => 'required|string'
+        ]);
+
+        // Vérifie s’il existe déjà
+        $existing = Utilisateur::getUserFullDataByEmail($request->email);
+        if ($existing) {
+            return response()->json(['success' => false, 'message' => 'Cet utilisateur existe déjà.'], 400);
+        }
+
+        $organisationId = session('user')['organisation']['id'] ?? null;
+        if (!$organisationId) {
+            return response()->json(['success' => false, 'message' => 'Organisation introuvable dans la session.'], 400);
+        }
+
+        $token = Str::uuid()->toString();
+        $userData = [
+            'prenom' => $request->prenom,
+            'nom' => $request->nom,
+            'email' => $request->email,
+            'role' => $request->role,
+            'organisation' => $organisationId,
+            'est_actif' => false,
+            'est_verifie' => false,
+            'mot_de_passe' => null,
+            'abonnement' => session('user')['abonnement'],
+            'password_reset_token' => $token,
+            'created_at' => now()->toDateTimeString(),
+            'url_image' => null,
+        ];
+
+        $userId = Utilisateur::create($userData);
+        if (!$userId) {
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la création de l’utilisateur.']);
+        }
+
+        $url = route('password.setup', [], false) . '?token=' . urlencode($token) . '&email=' . urlencode($request->email);
+
+        try {
+            Mail::to($request->email)->send(new PasswordSetupMail((object) $userData, $url));
+        } catch (\Exception $e) {
+            Log::error('Erreur mail setup mot de passe : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur envoi mail.']);
+        }
+
+        return response()->json(['success' => true, 'message' => 'Utilisateur créé et mail envoyé.']);
+    }
+
+    public function showPasswordSetup(Request $request)
+    {
+        $email = $request->query('email');
+        $token = $request->query('token');
+
+        return view('pages.auth.password_setup', compact('token', 'email'));
+    }
+
+    public function handlePasswordSetup(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required',
+            'password' => 'required|min:8|confirmed'
+        ]);
+
+        $user = Utilisateur::getUserFullDataByEmail($request->email);
+
+        Utilisateur::update($user['id'], [
+            'mot_de_passe' => bcrypt($request->password),
+            'est_actif' => true,
+            'est_verifie' => true,
+            'password_reset_token' => null,
+            'updated_at' => now()
+        ]);
+
+        return redirect()->route('login')->with('success', 'Mot de passe défini.');
+    }
 }
