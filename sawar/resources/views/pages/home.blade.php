@@ -20,7 +20,7 @@
                     </a>
                 </div>
                 <div class="hero-image-container">
-                    <img src="{{ asset('images/hero-background.jpg') }}" alt="Side Profile" class="profile-image">
+                    <img src="{{ asset('images/hero-background-home.jpg') }}" alt="Side Profile" class="profile-image">
                 </div>
             </div>
         </section>

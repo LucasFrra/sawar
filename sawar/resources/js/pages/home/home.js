@@ -16,7 +16,6 @@ function initTarifSwitch() {
         try {
             const response = await fetch(`/abonnements?periode=${periode}`);
             const data = await response.json();
-            console.log("Abonnements chargés :", data);
 
             container.innerHTML = ""; // Clear cards
 
