@@ -44,7 +44,8 @@ Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->gro
     Route::delete('/', 'deleteAccounts')->name('accounts.delete');
     Route::post('/search/{field}', 'search');
     Route::put('{id}/password', [UtilisateurController::class, 'updatePassword'])->name('user.updatePassword');
-
+    Route::post('/send-password-setup-link', [UtilisateurController::class, 'sendPasswordSetupLink'])
+    ->name('password.setup.send');
 });
 
 Route::prefix('organisations')->controller(OrganisationController::class)->group(function () {
@@ -161,6 +162,13 @@ Route::prefix('paiement')->controller(PaiementController::class)->group(function
     Route::post('/subscribe', 'subscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
     Route::get('/cancel', [PaiementController::class, 'cancel']);
     Route::get('/success', [PaiementController::class, 'success']);
+});
+
+Route::prefix('password')->group(function () {
+    Route::get('/setup', [UtilisateurController::class, 'showPasswordSetup'])
+        ->name('password.setup');
+    Route::post('/setup', [UtilisateurController::class, 'handlePasswordSetup'])
+        ->name('password.setup.post');
 });
 
 Route::post('/stripe/webhook', [PaiementController::class, 'webhook'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);

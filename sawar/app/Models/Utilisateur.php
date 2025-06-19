@@ -72,7 +72,7 @@ class Utilisateur extends FirestoreModel
      * @param string $currentUserId ID de l'utilisateur connecté
      * @return array
      */
-    public static function getOtherUsersInSameOrganisation(string $currentUserId)
+    public static function getOtherUsersInSameOrganisation(string $currentUserId, bool $all = false)
     {
         self::initFirestore();
 
@@ -86,9 +86,13 @@ class Utilisateur extends FirestoreModel
 
             // Récupère tous les utilisateurs de la même organisation (actifs)
             $users = self::$firestore->collection('utilisateurs')
-                ->where('organisation', '=', $organisationId)
-                ->where('est_actif', '=', true)
-                ->documents();
+                ->where('organisation', '=', $organisationId);
+
+            if (!$all) {
+                $users = $users->where('est_actif', '=', true);
+            }
+                
+            $users = $users->documents();
 
             $result = [];
 
