@@ -127,7 +127,7 @@ class RegisterController extends Controller
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
                 'est_actif' => true,
                 'abonnement' => "null", // valeur par défaut
-                'role' => "w4QTJ5T0nvJjOwPbvidy", // valeur par défaut
+                'role' => "3wOSwIwqTVfG5f3Rw5Gt", // valeur par défaut
                 'organisation' => $org,
                 'est_verifie' => false,
                 'verification_code' => $verificationCode,
@@ -177,6 +177,67 @@ class RegisterController extends Controller
                 'success' => true,
                 'redirect' => route('verify.code')
             ]);
+        }
+    }
+
+    /**
+     * Checks SIRET via API and returns company info.
+     */
+    public function checkSiret(Request $request)
+    {
+        $request->validate(['siret' => 'required|string|digits:14']);
+
+        $apiKey = env('API_SERENE_KEY');
+        if (!$apiKey) {
+            Log::error('API_SERENE_KEY not found in .env file.');
+            return response()->json(['success' => false, 'message' => 'Erreur de configuration du serveur.'], 500);
+        }
+
+        try {
+            $siret = $request->siret;
+            $siretApiResponse = Http::withHeaders([
+                'X-INSEE-Api-Key-Integration' =>  $apiKey,
+            ])->get('https://api.insee.fr/api-sirene/3.11/siret/' . $siret);
+
+            if (!$siretApiResponse->successful() || !isset($siretApiResponse->json()['etablissement'])) {
+                Log::warning('SIRET check failed for: ' . $siret . '. API Response: ' . $siretApiResponse->body());
+                return response()->json(['success' => false, 'message' => 'Le numéro SIRET fourni est invalide ou n\'a pas été trouvé.']);
+            }
+
+            $etablissement = $siretApiResponse->json()['etablissement'];
+            $uniteLegale = $etablissement['uniteLegale'] ?? [];
+            $adresse = $etablissement['adresseEtablissement'] ?? [];
+
+            // Build company name robustly
+            $companyName = $uniteLegale['denominationUniteLegale'] ?? null;
+            if (!$companyName) {
+                $nameParts = array_filter([
+                    $uniteLegale['prenom1UniteLegale'] ?? null,
+                    $uniteLegale['nomUniteLegale'] ?? null
+                ]);
+                $companyName = implode(' ', $nameParts);
+            }
+
+            // Build address robustly
+            $addressParts = array_filter([
+                $adresse['numeroVoieEtablissement'] ?? null,
+                $adresse['typeVoieEtablissement'] ?? null,
+                $adresse['libelleVoieEtablissement'] ?? null
+            ]);
+            $fullAddress = implode(' ', $addressParts);
+
+            $data = [
+                'nom_entreprise' => $companyName,
+                'adresse' => $fullAddress,
+                'code_postal' => $adresse['codePostalEtablissement'] ?? '',
+                'ville' => $adresse['libelleCommuneEtablissement'] ?? '',
+            ];
+
+            return response()->json(['success' => true, 'data' => $data]);
+
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            Log::error('SIRET API request error: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la communication avec le service de validation SIRET.'], 500);
         }
     }
 }

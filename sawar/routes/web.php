@@ -173,6 +173,7 @@ Route::prefix('password')->group(function () {
 
 Route::post('/stripe/webhook', [PaiementController::class, 'webhook'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
+Route::post('/siret-check', [RegisterController::class, 'checkSiret'])->name('siret.check');
 
 
 
