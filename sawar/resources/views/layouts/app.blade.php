@@ -30,7 +30,7 @@
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link text-muted" href="dashboard" id="header_item_home">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_presentation">Présentation</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_plans_tarifs">Plans & Tarifs</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="plan-et-tarif" id="header_item_plans_tarifs">Plans & Tarifs</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="contact" id="header_item_contact">Nous contacter</a></li>
                 </ul>
             </nav>

@@ -19,7 +19,7 @@ function initTarifSwitch() {
 
             container.innerHTML = ""; // Clear cards
 
-            data.forEach((abonnement) => {
+            data.sort((a, b) => a.tarif - b.tarif).forEach((abonnement) => {
                 const ul = (abonnement.description || [])
                     .map(
                         (line) =>
