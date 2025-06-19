@@ -25,6 +25,55 @@ export function initRegister() {
     }
 
     /**
+     * Auto-fill company info from SIRET number
+     */
+    const siretInput = document.querySelector('input[name="siret"]');
+    const siretStatus = document.getElementById('siret-checker-status');
+    const siretError = document.getElementById('siret-error');
+
+    if (siretInput && siretStatus && siretError) {
+        siretInput.addEventListener('blur', function () {
+            const siret = this.value.replace(/\s/g, ''); // Clean SIRET
+            siretInput.classList.remove('is-invalid', 'is-valid');
+            siretError.textContent = '';
+
+            if (siret.length === 14) {
+                siretStatus.style.display = 'flex'; // Show spinner
+
+                fetch('/siret-check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({ siret: siret })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        siretStatus.style.display = 'none'; // Hide spinner
+                        if (data.success && data.data) {
+                            siretInput.classList.add('is-valid');
+                            document.querySelector('input[name="nom_entreprise"]').value = data.data.nom_entreprise || '';
+                            document.querySelector('input[name="adresse"]').value = data.data.adresse || '';
+                            document.querySelector('input[name="code_postal"]').value = data.data.code_postal || '';
+                            document.querySelector('input[name="ville"]').value = data.data.ville || '';
+                        } else {
+                            siretInput.classList.add('is-invalid');
+                            siretError.textContent = data.message || 'SIRET non valide.';
+                        }
+                    })
+                    .catch(error => {
+                        siretStatus.style.display = 'none';
+                        siretInput.classList.add('is-invalid');
+                        siretError.textContent = 'Erreur de communication avec le serveur.';
+                        console.error('Error checking SIRET:', error);
+                    });
+            }
+        });
+    }
+
+    /**
      * Gestion de la soumission du formulaire d'inscription
      */
     let registerForm = document.getElementById("registerForm");

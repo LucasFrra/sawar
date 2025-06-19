@@ -28,6 +28,16 @@
                     </div>
 
                     <div class="mb-3">
+                        <div class="input-group has-validation">
+                            <input type="text" name="siret" class="form-control required-field" required placeholder="SIRET" aria-describedby="siret-error">
+                            <span class="input-group-text" id="siret-checker-status" style="display: none;">
+                                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            </span>
+                            <div id="siret-error" class="invalid-feedback w-100"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
                         <input type="text" name="nom_entreprise" class="form-control required-field" required placeholder="Nom de l'entreprise">
                     </div>
 
@@ -41,10 +51,6 @@
 
                     <div class="mb-3">
                         <input type="text" name="ville" class="form-control required-field" required placeholder="Ville">
-                    </div>
-
-                    <div class="mb-3">
-                        <input type="text" name="siret" class="form-control required-field" required placeholder="SIRET">
                     </div>
 
                     <div class="mb-3">
