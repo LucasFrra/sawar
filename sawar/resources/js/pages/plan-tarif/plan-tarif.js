@@ -70,6 +70,12 @@ function attachSubscribeListeners() {
                     body: JSON.stringify({ price_id: priceId }),
                 });
 
+                if (res.status === 401) {
+                    sessionStorage.setItem("pendingSub", priceId);
+                    window.location.href = "/login";
+                    return;
+                }
+
                 const data = await res.json();
 
                 if (res.ok && data.url) {

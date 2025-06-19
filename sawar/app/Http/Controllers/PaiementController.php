@@ -21,8 +21,12 @@ class PaiementController extends Controller
         $priceId = $request->input('price_id');
         $userId = session('user.id');
 
-        if (!$priceId || !$userId) {
-            return response()->json(['error' => 'Missing price_id or utilisateur_id'], 400);
+        if (!$userId) {
+            return response()->json(['error' => 'Unauthenticated'], 401);
+        }
+
+        if (!$priceId) {
+            return response()->json(['error' => 'Price ID manquant'], 400);
         }
 
         Stripe::setApiKey(env('STRIPE_SECRET'));
