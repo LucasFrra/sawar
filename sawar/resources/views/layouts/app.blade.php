@@ -30,13 +30,13 @@
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link text-muted" href="dashboard" id="header_item_home">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#">Présentation</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="#">Plans & Tarifs</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="/plan-et-tarif">Plans & Tarifs</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#">Nous contacter</a></li>
                 </ul>
             </nav>
             <div>
                 <div class="d-flex align-items-center gap-3" id="logged_section">
-                    {{-- 
+                    {{--
                     <i class="bi bi-search"></i>
                     <i class="bi bi-chat-dots"></i>
                     <i class="bi bi-person-circle"></i>
