@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\UtilisateurController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlanTarifController;
 use App\Http\Controllers\OrganisationController;
 use App\Http\Controllers\FichierController;
 use App\Http\Controllers\ProjetController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\PaiementController;
 Route::post('/download', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/plan-et-tarif', [PlanTarifController::class, 'index'])->name('home');
 
 Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
@@ -122,6 +124,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/home', function () {
         return view('pages.dashboard');
     })->name('home');
+    Route::get('/abonnements', [HomeController::class, 'getAbonnements']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');

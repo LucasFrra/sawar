@@ -36,7 +36,7 @@
             </nav>
             <div>
                 <div class="d-flex align-items-center gap-3" id="logged_section">
-                    {{-- 
+                    {{--
                     <i class="bi bi-search"></i>
                     <i class="bi bi-chat-dots"></i>
                     <i class="bi bi-person-circle"></i>

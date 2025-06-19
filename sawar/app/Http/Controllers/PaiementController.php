@@ -19,7 +19,7 @@ class PaiementController extends Controller
     public function subscribe(Request $request)
     {
         $priceId = $request->input('price_id');
-        $userId = $request->input('utilisateur_id');
+        $userId = session('user.id');
 
         if (!$priceId || !$userId) {
             return response()->json(['error' => 'Missing price_id or utilisateur_id'], 400);
