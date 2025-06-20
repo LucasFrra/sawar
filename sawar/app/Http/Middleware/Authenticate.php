@@ -19,7 +19,7 @@ class Authenticate
             $rememberToken = Cookie::get('remember_token');
 
             if ($rememberToken) {
-                $user = Utilisateur::where('remember_token', $rememberToken)->first();
+                $user = Utilisateur::where('remember_token', '=', $rememberToken)->first();
 
                 if ($user) {
                     session(['user_id' => $user->id, 'user' => $user]);
@@ -29,6 +29,15 @@ class Authenticate
 
         // Si toujours pas d'utilisateur, rediriger vers login
         if (!session()->has('user_id')) {
+            if (
+                $request->expectsJson() ||
+                $request->isJson() ||
+                $request->header('X-Requested-With') === 'XMLHttpRequest' ||
+                str_contains($request->header('Accept'), 'application/json')
+            ) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
             return redirect()->route('login');
         }
 

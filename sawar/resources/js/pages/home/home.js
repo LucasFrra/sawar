@@ -19,7 +19,7 @@ function initTarifSwitch() {
 
             container.innerHTML = ""; // Clear cards
 
-            data.forEach((abonnement) => {
+            data.sort((a, b) => a.tarif - b.tarif).forEach((abonnement) => {
                 const ul = (abonnement.description || [])
                     .map(
                         (line) =>
@@ -35,7 +35,7 @@ function initTarifSwitch() {
                             <h2>${abonnement.type}</h2>
                         </div>
                         <div class="price">
-                            <h4><sup>$</sup>${abonnement.tarif}</h4>
+                            <h4>${abonnement.tarif}€</h4>
                         </div>
                         <div class="option flex-grow-1">
                             <ul>${ul}</ul>
@@ -65,17 +65,29 @@ function attachSubscribeListeners() {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+                        "X-CSRF-TOKEN": document.querySelector(
+                            'meta[name="csrf-token"]'
+                        ).content,
                     },
                     body: JSON.stringify({ price_id: priceId }),
                 });
+
+                if (res.status === 401) {
+                    sessionStorage.setItem("pendingSub", priceId);
+                    window.location.href = "/login";
+                    return;
+                }
 
                 const data = await res.json();
 
                 if (res.ok && data.url) {
                     window.location.href = data.url;
                 } else {
-                    Swal.fire("Erreur", data.error || "Une erreur est survenue.", "error");
+                    Swal.fire(
+                        "Erreur",
+                        data.error || "Une erreur est survenue.",
+                        "error"
+                    );
                 }
             } catch (error) {
                 Swal.fire("Erreur", "Erreur inattendue.", "error");

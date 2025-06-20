@@ -19,7 +19,7 @@ function initTarifSwitch() {
 
             container.innerHTML = ""; // Clear cards
 
-            data.forEach((abonnement) => {
+            data.sort((a, b) => a.tarif - b.tarif).forEach((abonnement) => {
                 const ul = (abonnement.description || [])
                     .map(
                         (line) =>
@@ -69,6 +69,12 @@ function attachSubscribeListeners() {
                     },
                     body: JSON.stringify({ price_id: priceId }),
                 });
+
+                if (res.status === 401) {
+                    sessionStorage.setItem("pendingSub", priceId);
+                    window.location.href = "/login";
+                    return;
+                }
 
                 const data = await res.json();
 
