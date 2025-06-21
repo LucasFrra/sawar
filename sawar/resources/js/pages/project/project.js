@@ -1,4 +1,4 @@
-import '../../app.js';
+import "../../app.js";
 
 import {
     createProjectCard,
@@ -74,11 +74,11 @@ function initUsersList() {
                         : '<span class="badge bg-warning">Technicien</span>',
             },
         ],
-        rowCallback: function(row, data) {
-            $(row).addClass('clickable-user-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);
-        }
+        rowCallback: function (row, data) {
+            $(row).addClass("clickable-user-row");
+            $(row).css("cursor", "pointer");
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
@@ -118,10 +118,10 @@ function initCurrentProject() {
 function initFilesList() {
     projectsTable = $("#files_list").DataTable({
         createdRow: function (row, data, dataIndex) {
-        $(row).addClass('align-middle');
+            $(row).addClass("align-middle");
         },
-        headerCallback: function(thead) {
-        $(thead).addClass('table-light');
+        headerCallback: function (thead) {
+            $(thead).addClass("table-light");
         },
         ajax: {
             url: `/api/fichiers/list/${CURRENT_PROJECT_ID}`,
@@ -145,30 +145,32 @@ function initFilesList() {
                 data: "droit",
                 title: "Actions",
                 render: (data) => {
-                    let buttons = '';
-                    if(data.includes('read')) {
+                    let buttons = "";
+                    if (data.includes("read")) {
                         buttons += `
                         <button class="btn btn-success btn-sm download-file">
                             <i class="fa-solid fa-download"></i>
                         </button>`;
                     }
 
-                    if(data.includes('delete')) {
+                    if (data.includes("delete")) {
                         buttons += `
                         <button class="btn btn-danger btn-sm delete-file">
                             <i class="fas fa-trash"></i>
                         </button>`;
                     }
 
-                    return data && data != [] ? buttons : `<i class="bi bi-ban text-muted"></i>`;
-                } 
+                    return data && data != []
+                        ? buttons
+                        : `<i class="bi bi-ban text-muted"></i>`;
+                },
             },
         ],
-        rowCallback: function(row, data) {
-            $(row).addClass('clickable-file-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);    
-        }
+        rowCallback: function (row, data) {
+            $(row).addClass("clickable-file-row");
+            $(row).css("cursor", "pointer");
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
@@ -209,18 +211,18 @@ function applyListeners() {
     $(document).on("click", ".download-file", function () {
         const id = $(this).closest(".clickable-file-row").data("id");
 
-        fetch('/download?id=' + id, {
-            method: 'GET',
+        fetch("/download?id=" + id, {
+            method: "GET",
         })
-            .then(response => {
+            .then((response) => {
                 const disposition = response.headers.get("Content-Disposition");
                 const match = /filename="(.+)"/.exec(disposition);
                 const filename = match ? match[1] : "fichier.ifc";
-                return response.blob().then(blob => ({ blob, filename }));
+                return response.blob().then((blob) => ({ blob, filename }));
             })
             .then(({ blob, filename }) => {
                 const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
+                const a = document.createElement("a");
                 a.href = url;
                 a.download = filename;
                 document.body.appendChild(a);
@@ -228,10 +230,18 @@ function applyListeners() {
                 a.remove();
                 window.URL.revokeObjectURL(url);
 
-                Swal.fire("Téléchargé !", "Le fichier a été téléchargé.", "success");
+                Swal.fire(
+                    "Téléchargé !",
+                    "Le fichier a été téléchargé.",
+                    "success"
+                );
             })
             .catch(() => {
-                Swal.fire("Erreur", "Impossible de télécharger le fichier.", "error");
+                Swal.fire(
+                    "Erreur",
+                    "Impossible de télécharger le fichier.",
+                    "error"
+                );
             });
     });
 
@@ -263,7 +273,9 @@ function applyListeners() {
         }).then((users) => {
             const select = $("#select-user");
             users.forEach((user) => {
-                select.append(new Option(`${user.prenom} ${user.nom}`, user.id));
+                select.append(
+                    new Option(`${user.prenom} ${user.nom}`, user.id)
+                );
             });
 
             select.select2({
@@ -304,39 +316,45 @@ function applyListeners() {
         //     });
     });
 
-
-
-    $(document).on('submit', '#addUserForm', function (e) {
+    $(document).on("submit", "#addUserForm", function (e) {
         e.preventDefault();
 
         const form = $(this)[0];
         const formData = new FormData(form);
 
         // Add project ID to form data if not already included
-        if (!formData.has('projet_id')) {
-            formData.append('projet_id', CURRENT_PROJECT_ID);
+        if (!formData.has("projet_id")) {
+            formData.append("projet_id", CURRENT_PROJECT_ID);
         }
 
-        formData.append('utilisateur_id', $("#select-user").val());
+        formData.append("utilisateur_id", $("#select-user").val());
 
         $.ajax({
-            url: '/projet-utilisateur',
-            type: 'POST',
+            url: "/projet-utilisateur",
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then(() => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Utilisateur ajouté avec succès.', 'success');
-            usersTable.ajax.reload(null, false);  // Reload users table instead of projects table
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+        })
+            .then(() => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire(
+                    "Succès",
+                    "Utilisateur ajouté avec succès.",
+                    "success"
+                );
+                usersTable.ajax.reload(null, false); // Reload users table instead of projects table
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message || "Erreur inconnue.",
+                    "error"
+                );
+            });
     });
 
-
-
-    $(document).on('submit', '#addFileForm', function (e) {
+    $(document).on("submit", "#addFileForm", function (e) {
         e.preventDefault();
 
         const form = $(this)[0];
@@ -344,32 +362,44 @@ function applyListeners() {
 
         $.ajax({
             url: `/api/fichiers/${CURRENT_PROJECT_ID}`,
-            type: 'POST',
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then(() => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Fichier ajouté avec succès.', 'success');
-            projectsTable.ajax.reload(null, false);
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+        })
+            .then(() => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire("Succès", "Fichier ajouté avec succès.", "success");
+                projectsTable.ajax.reload(null, false);
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message ||
+                        xhr.responseJSON?.error ||
+                        "Erreur inconnue.",
+                    "error"
+                );
+            });
     });
 
-    $(document).on('click', '.clickable-user-row', function () {
-        const id = $(this).data('id');
+    $(document).on("click", ".clickable-user-row", function () {
+        const id = $(this).data("id");
         window.location.href = `/utilisateurs/${id}`;
     });
 
-    $(document).on('click', '.clickable-file-row', function () {
-        const id = $(this).data('id');
+    $(document).on("click", ".clickable-file-row", function () {
+        const id = $(this).data("id");
         window.location.href = `/fichier/${id}/droits`;
     });
 
-    $(document).on('click', '.edit-file, .delete-file, .download-file', function (e) {
-        e.stopPropagation();
-    });
+    $(document).on(
+        "click",
+        ".edit-file, .delete-file, .download-file",
+        function (e) {
+            e.stopPropagation();
+        }
+    );
 }
 
 // Lance tout au chargement
