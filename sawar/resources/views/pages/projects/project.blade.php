@@ -89,6 +89,13 @@
             </div>
         </div>
     </div>
+
+    <div id="uploadLoader" class="position-fixed top-0 start-0 w-100 h-100 bg-white bg-opacity-75 justify-content-center align-items-center flex-column" style="z-index: 1055; display: none;">
+    <div class="spinner-border text-primary mb-3" role="status">
+        <span class="visually-hidden">Chargement...</span>
+    </div>
+    <strong>Envoi du fichier en cours…</strong>
+</div>
     @push('scripts')
         <script>
             const CURRENT_PROJECT_ID = "<?= $data['id']?>"

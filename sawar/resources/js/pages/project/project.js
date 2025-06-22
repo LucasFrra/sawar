@@ -367,6 +367,8 @@ function applyListeners() {
 
         $("#uploadProgressContainer").show();
         $("#uploadTextInfo").show();
+        $("#uploadLoader").addClass("d-flex").show();
+        $("body").css("overflow-y", "hidden");
         $("#uploadProgressBar").css("width", "0%").attr("aria-valuenow", 0);
 
         $.ajax({
@@ -425,6 +427,8 @@ function applyListeners() {
             .always(() => {
                 $("#uploadProgressContainer").hide();
                 $("#uploadTextInfo").hide();
+                $("#uploadLoader").removeClass("d-flex").hide();
+                $("body").css("overflow-y", "auto");
                 $("#uploadProgressBar").css("width", "0%");
                 $("#addFileForm input, #addFileForm button").prop(
                     "disabled",
