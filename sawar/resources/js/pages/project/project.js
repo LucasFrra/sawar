@@ -135,11 +135,15 @@ function initFilesList() {
             url: "/translations/datatable/fr-FR.json",
         },
         columns: [
-            { data: "nom", title: "Nom" },
             {
-                data: "date_creation",
-                title: "Date",
-                render: (data) => `${formatDate(data)}`,
+                data: null,
+                title: "Nom",
+                render: (data) => {
+                    const path = data.chemin_acces || "";
+                    const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
+                    const ext = match ? match[1] : "inconnu";
+                    return `${data.nom} <span class="badge bg-secondary ms-2">.${ext}</span>`;
+                },
             },
             {
                 data: "droit",

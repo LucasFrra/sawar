@@ -136,11 +136,11 @@ class FichierController extends BaseController
         try {
             try {
                 $this->validateUpload($request);
-            } catch (ValidationException $e) {            // 🔹 catch dédié
+            } catch (ValidationException $e) {
                 return response()->json([
                     'message' => $e->errors()['file'][0] ?? 'Validation échouée.'
                 ], 422);
-            } catch (\Throwable $e) {                     // 🔹 le reste des erreurs
+            } catch (\Throwable $e) {
                 Log::error('Erreur inattendue : ' . $e->getMessage());
                 return response()->json([
                     'message' => 'Erreur serveur.',
