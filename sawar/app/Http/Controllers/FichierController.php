@@ -200,7 +200,9 @@ class FichierController extends BaseController
                 }
             } else {
                 Log::error("Erreur conversion IFC → OBJ : " . implode("\n", $output));
-
+                return response()->json([
+                    'error' => 'Erreur de conversion IFC → OBJ',
+                ], 500);
             }
 
             // 6. Upload the compressed IFC file to Firebase

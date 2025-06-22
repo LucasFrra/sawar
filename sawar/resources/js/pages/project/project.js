@@ -6,7 +6,7 @@ import {
     modalAddUserForm,
     modalAddFileForm,
 } from "./block-components.js";
-import { formatDate } from "../../utils/utils.js";
+import { formatDateAndTime } from "../../utils/utils.js";
 
 let projectsTable;
 let usersTable;
@@ -130,6 +130,7 @@ function initFilesList() {
         },
         responsive: true,
         lengthChange: false,
+        order: [[1, "desc"]],
         pagingType: "simple_numbers",
         language: {
             url: "/translations/datatable/fr-FR.json",
@@ -143,6 +144,15 @@ function initFilesList() {
                     const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
                     const ext = match ? match[1] : "inconnu";
                     return `${data.nom} <span class="badge bg-secondary ms-2">.${ext}</span>`;
+                },
+            },
+            {
+                data: "date_creation",
+                title: "Date de création",
+                render: (data) => {
+                    return data
+                        ? formatDateAndTime(new Date(data), "dd/MM/yyyy HH:mm")
+                        : "<i class='bi bi-x-circle text-muted'></i>";
                 },
             },
             {
@@ -303,21 +313,7 @@ function applyListeners() {
             users.forEach((user) => {
                 $select.append(new Option(user.nom, user.id));
             });
-
-            // Init Select2
-            $select.select2({
-                placeholder: "Choisir des managers",
-                width: "100%",
-            });
         });
-
-        //     $('#select-managers').select2({
-        //         ajax: {
-        //             url: '/api/utilisateurs',
-        //             type: 'GET',
-        //             dataType: 'json'
-        //         }
-        //     });
     });
 
     $(document).on("submit", "#addUserForm", function (e) {
@@ -364,12 +360,53 @@ function applyListeners() {
         const form = $(this)[0];
         const formData = new FormData(form);
 
+        $("#addFileForm input, #addFileForm button").prop("disabled", true);
+        $("#addFileForm button")
+            .removeClass("btn-primary")
+            .addClass("btn-secondary");
+
+        $("#uploadProgressContainer").show();
+        $("#uploadTextInfo").show();
+        $("#uploadProgressBar").css("width", "0%").attr("aria-valuenow", 0);
+
         $.ajax({
             url: `/api/fichiers/${CURRENT_PROJECT_ID}`,
             type: "POST",
             data: formData,
             processData: false,
             contentType: false,
+
+            xhr: function () {
+                const xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener(
+                    "progress",
+                    function (evt) {
+                        if (evt.lengthComputable) {
+                            const percentComplete =
+                                (evt.loaded / evt.total) * 100;
+                            const percentText =
+                                percentComplete.toFixed(0) + "%";
+                            $("#uploadProgressBar")
+                                .css("width", percentComplete + "%")
+                                .attr(
+                                    "aria-valuenow",
+                                    percentComplete.toFixed(0)
+                                );
+                            if (percentComplete >= 100) {
+                                $("#uploadPercent").text("");
+                                $("#uploadProgressContainer label").text("Traitement en cours…");
+                                $("#uploadProgressBar")
+                                    .removeClass("progress-bar-striped")
+                                    .addClass("bg-success");
+                            } else {
+                                $("#uploadPercent").text(percentText);
+                            }
+                        }
+                    },
+                    false
+                );
+                return xhr;
+            },
         })
             .then(() => {
                 $("#btn-close-modal").trigger("click");
@@ -384,6 +421,18 @@ function applyListeners() {
                         "Erreur inconnue.",
                     "error"
                 );
+            })
+            .always(() => {
+                $("#uploadProgressContainer").hide();
+                $("#uploadTextInfo").hide();
+                $("#uploadProgressBar").css("width", "0%");
+                $("#addFileForm input, #addFileForm button").prop(
+                    "disabled",
+                    false
+                );
+                $("#addFileForm button")
+                    .removeClass("btn-secondary")
+                    .addClass("btn-primary");
             });
     });
 

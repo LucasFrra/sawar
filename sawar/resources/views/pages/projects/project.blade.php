@@ -34,7 +34,8 @@
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs du projet</h5>
                             @if ($is_manager)
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-user-modal-opener">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
+                                    id="new-user-modal-opener">
                                     <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
                                 </button>
                             @endif
@@ -52,8 +53,9 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des fichiers</h5>
-                            @if ($is_manager)                                
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-file-modal-opener">
+                            @if ($is_manager)
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
+                                    id="new-file-modal-opener">
                                     <i class="fas fa-plus me-1"></i> Nouveau fichier
                                 </button>
                             @endif
@@ -68,15 +70,16 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true"> 
+    <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalLabel">Chargement<span class="dot-1">.</span><span class="dot-2">.</span><span class="dot-3">.</span></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer" id="btn-close-modal"></button>
+                    <h5 class="modal-title" id="modalLabel">Chargement<span class="dot-1">.</span><span
+                            class="dot-2">.</span><span class="dot-3">.</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"
+                        id="btn-close-modal"></button>
                 </div>
                 <div class="modal-body">
-                    <!-- Skeleton loader -->
                     <div class="placeholder-glow">
                         <span class="placeholder col-12 mb-2"></span>
                         <span class="placeholder col-10 mb-2"></span>
