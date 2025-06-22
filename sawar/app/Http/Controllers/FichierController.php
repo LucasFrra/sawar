@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Fichier;
 use App\Models\fichierUtilisateur;
+use App\Models\Projet;
+use App\Models\Organisation;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
 use Illuminate\Support\Facades\Log;
@@ -158,8 +160,29 @@ class FichierController extends BaseController
             $tempPath = $this->storeTempFile($file, $userFileName, $originalExtension);
 
             // 1. Generate a unique filename
-            $uploadId = $request->input('upload_id') ?? Str::uuid()->toString();
-            $firebaseFolder = "uploads/$uploadId/$userFileName/";
+            $projet = Projet::find($projectId);
+            $organisationId = $projet['organisation'] ?? null;
+            $organisation = Organisation::find($organisationId);
+            $organisationName = $organisation ? Str::slug($organisation['nom']) : 'unknown';
+
+            $uploadId = $projet['upload_id'] ?? null;
+
+            if (!$uploadId) {
+                $uploadId = Str::uuid()->toString();
+                Projet::update($projectId, ['upload_id' => $uploadId]);
+            }
+
+            $baseName = pathinfo($userFileName, PATHINFO_FILENAME);
+            $extension = pathinfo($userFileName, PATHINFO_EXTENSION);
+            $finalName = $baseName;
+            $index = 1;
+            while ($this->firebaseFileExists("uploads/{$organisationName}/{$uploadId}/{$finalName}/{$finalName}.ifc")) {
+                $finalName = $baseName . '-' . $index;
+                $index++;
+            }
+            $userFileName = $finalName;
+
+            $firebaseFolder = "uploads/{$organisationName}/{$uploadId}/{$userFileName}/";
 
             // 2. Compress the IFC file
             $ifcPath = $tempPath;
@@ -232,6 +255,20 @@ class FichierController extends BaseController
             'file' => 'required|file|max:100000',
             'file_name' => 'required|string|max:255',
         ]);
+    }
+
+    /**
+     * Vérifie si un fichier existe déjà dans Firebase Storage
+     */
+    private function firebaseFileExists($path)
+    {
+        $storage = new StorageClient([
+            'projectId' => config('firebase.project_id'),
+            'keyFilePath' => config('firebase.credentials'),
+        ]);
+        $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+        return $bucket->object($path)->exists();
     }
 
     /**

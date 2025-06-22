@@ -8,13 +8,14 @@ use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
 use App\Models\Role;
+use Illuminate\Support\Str;
 
 class ProjetController extends BaseController
 {
     protected string $model = Projet::class;
 
     public function index()
-    {    
+    {
         return view('pages.projects.index', ["role" => session('user')['role']]);
     }
 
@@ -73,7 +74,8 @@ class ProjetController extends BaseController
                 'date_creation' => now()->toDateTimeString(),
                 'url_logo' => $logoUrl,
                 'organisation' => session('user')['organisation']['id'],
-                'manager' => $request->manager
+                'manager' => $request->manager,
+                'upload_id' => Str::uuid()->toString()
             ];
 
             $projectId = Projet::create($data);
@@ -204,7 +206,7 @@ class ProjetController extends BaseController
             return response()->json(['success' => false, 'message' => 'Erreur lors de l\'ajout.'], 500);
         }
     }
-    
+
     public function updateManager(Request $request, $projetId, $newManagerId)
     {
         // Get the project
