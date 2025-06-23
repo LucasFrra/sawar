@@ -6,14 +6,15 @@ import { formatDate } from "../../utils/utils";
  * @returns {HTMLElement} - Élément HTML de la carte
  */
 export function createSubscriptionCard(subscription) {
-    const div = document.createElement('div');
-    div.className = 'card shadow-sm';
-    div.id = 'subscription_card';
+    const div = document.createElement("div");
+    div.className = "card shadow-sm";
+    div.id = "subscription_card";
 
     // Convertit Firestore timestamp (en ms ou sec) en Date JS
-    const timestamp = typeof subscription.date === 'number' && subscription.date < 1e12
-        ? subscription.date * 1000
-        : subscription.date;
+    const timestamp =
+        typeof subscription.date === "number" && subscription.date < 1e12
+            ? subscription.date * 1000
+            : subscription.date;
 
     const startDate = new Date(timestamp);
     const today = new Date();
@@ -21,10 +22,10 @@ export function createSubscriptionCard(subscription) {
     let date_fin = null;
 
     // Calcule date de fin selon la période
-    if (subscription.periode === 'mensuel') {
+    if (subscription.periode === "mensuel") {
         date_fin = new Date(startDate);
         date_fin.setMonth(date_fin.getMonth() + 1);
-    } else if (subscription.periode === 'annuel') {
+    } else if (subscription.periode === "annuel") {
         date_fin = new Date(startDate);
         date_fin.setFullYear(date_fin.getFullYear() + 1);
     }
@@ -33,10 +34,12 @@ export function createSubscriptionCard(subscription) {
     is_active = date_fin > today;
 
     const text = is_active
-        ? 'Vous êtes abonné au service Sawar depuis le '
-        : 'Votre abonnement au service Sawar est expiré depuis le ';
+        ? "Vous êtes abonné au service Sawar depuis le "
+        : "Votre abonnement au service Sawar est expiré depuis le ";
 
-    const displayDate = is_active ? formatDate(startDate) : formatDate(date_fin);
+    const displayDate = is_active
+        ? formatDate(startDate)
+        : formatDate(date_fin);
     const icon = is_active
         ? '<i class="bi bi-shield-check display-4 text-success mb-3"></i>'
         : '<i class="bi bi-shield-exclamation display-4 text-warning mb-3"></i>';
@@ -44,7 +47,9 @@ export function createSubscriptionCard(subscription) {
     div.innerHTML = `
         <div class="card-body text-center">
             ${icon}
-            <h5 class="card-title" id="subscription_card_title">Abonnement ${is_active ? "actif" : "expiré"}</h5>
+            <h5 class="card-title" id="subscription_card_title">Abonnement ${
+                is_active ? "actif" : "expiré"
+            }</h5>
             <p class="card-text" id="subscription_card_text">
                 ${text}
                 <strong id="subscription_card_date">${displayDate}</strong>.
@@ -55,16 +60,15 @@ export function createSubscriptionCard(subscription) {
     return div;
 }
 
-
 /**
  * Génère la card de type skeleton (chargement)
  * @param {string} message - Message affiché pendant le chargement (par défaut "Chargement...")
  * @returns {HTMLElement} - Élément HTML du skeleton
  */
 export function createSubscriptionSkeleton(message = "Chargement...") {
-    const div = document.createElement('div');
-    div.className = 'card shadow-sm';
-    div.id = 'subscription_card_skeleton';
+    const div = document.createElement("div");
+    div.className = "card shadow-sm";
+    div.id = "subscription_card_skeleton";
     div.innerHTML = `
         <div class="card-body text-center">
             <div class="placeholder-glow mb-3">
@@ -89,21 +93,27 @@ export function createSubscriptionSkeleton(message = "Chargement...") {
  * @returns {HTMLElement} - Élément HTML de la carte
  */
 export function createProjectCard(project) {
-    const div = document.createElement('div');
-    div.className = 'card shadow-sm';
-    div.id = 'project_card';
+    const div = document.createElement("div");
+    div.className = "card shadow-sm";
+    div.id = "project_card";
 
     const displayDate = formatDate(project.date);
 
     div.innerHTML = `
         <div class="card-body text-start">
-            <img src="${project.url_logo} " alt="Logo projet" height="60" class="me-2" id="organisation_image">
-            <h5 class="card-title py-3" id="project_card_title">Projet ${project.nom}</h5>
+            <img src="${
+                project.url_logo
+            } " alt="Logo projet" height="60" class="me-2" id="organisation_image">
+            <h5 class="card-title py-3" id="project_card_title">Projet ${
+                project.nom
+            }</h5>
             <p class="card-description" id="project_card_description">
                 ${project.description}
             </p>
             <p class="card-text" id="project_card_text">
-                Ce projet est actif depuis ${displayDate} et contient ${project.count_files} fichier${project.count_files > 1 ? 's' : ''}
+                Ce projet est actif depuis ${displayDate} et contient ${
+        project.count_files
+    } fichier${project.count_files > 1 ? "s" : ""}
             </p>
         </div>
     `;
@@ -111,16 +121,15 @@ export function createProjectCard(project) {
     return div;
 }
 
-
 /**
  * Génère la card de type skeleton (chargement)
  * @param {string} message - Message affiché pendant le chargement (par défaut "Chargement...")
  * @returns {HTMLElement} - Élément HTML du skeleton
  */
 export function createProjectSkeleton(message = "Chargement...") {
-    const div = document.createElement('div');
-    div.className = 'card shadow-sm';
-    div.id = 'project_card_skeleton';
+    const div = document.createElement("div");
+    div.className = "card shadow-sm";
+    div.id = "project_card_skeleton";
     div.innerHTML = `
         <div class="card-body text-start">
             <div class="placeholder-glow mb-3">
@@ -180,15 +189,21 @@ export function modalAddProjectForm() {
  */
 export function modalEditProjectForm(project) {
     return `
-        <form id="editProjectForm" data-id="${project.id}" enctype="multipart/form-data">
+        <form id="editProjectForm" data-id="${
+            project.id
+        }" enctype="multipart/form-data">
             <div class="mb-3">
                 <label for="projectName" class="form-label">Nom du projet</label>
-                <input type="text" class="form-control" id="projectName" name="nom" value="${project.nom}" required>
+                <input type="text" class="form-control" id="projectName" name="nom" value="${
+                    project.nom
+                }" required>
             </div>
 
             <div class="mb-3">
                 <label for="projectDescription" class="form-label">Description</label>
-                <textarea class="form-control" id="projectDescription" name="description" rows="3" required>${project.description}</textarea>
+                <textarea class="form-control" id="projectDescription" name="description" rows="3" required>${
+                    project.description
+                }</textarea>
             </div>
 
             <div class="mb-3">
@@ -200,7 +215,9 @@ export function modalEditProjectForm(project) {
 
             <div class="mb-3">
                 <label for="projectLogo" class="form-label">URL du logo</label>
-                <input type="url" class="form-control" id="projectLogo" name="url_logo" value="${project.url_logo || ''}">
+                <input type="url" class="form-control" id="projectLogo" name="url_logo" value="${
+                    project.url_logo || ""
+                }">
             </div>
 
             <div class="text-end">
@@ -209,8 +226,6 @@ export function modalEditProjectForm(project) {
         </form>
     `;
 }
-
-
 
 /**
  * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
@@ -248,14 +263,22 @@ export function modalAddUserForm() {
 export function modalAddFileForm() {
     return `
         <form id="addFileForm">
-            <div class="mb-3">
-                <label for="fileName" class="form-label">Nom du fichier</label>
-                <input type="text" class="form-control" id="fileName" name="file_name" required>
+            <div id="uploadProgressContainer" class="mb-3" style="display: none;">
+                <label class="form-label">Téléversement en cours… <span id="uploadPercent">0%</span></label>
+                <div class="progress">
+                    <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                        role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
             </div>
-            
             <div class="mb-3">
                 <label for="fileInput" class="form-label">Fichier</label>
                 <input type="file" class="form-control" id="fileInput" name="file" required>
+            </div>
+            <div class="mb-3" id="uploadTextInfo" style="display: none;">
+                <p class="form-text">
+                    Merci de ne pas quitter cette page pendant le téléversement et le traitement.
+                </p>
             </div>
 
             <div class="text-end">
@@ -264,4 +287,3 @@ export function modalAddFileForm() {
         </form>
     `;
 }
-

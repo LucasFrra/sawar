@@ -4,19 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Fichier;
 use App\Models\fichierUtilisateur;
-use App\Models\Utilisateur;
+use App\Models\Projet;
+use App\Models\Organisation;
 use Illuminate\Http\Request;
 use Google\Cloud\Storage\StorageClient;
-use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\Process\Process;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class FichierController extends BaseController
 {
     protected string $model = Fichier::class;
 
     public function fileIndex($id)
-    {    
+    {
         $data = Fichier::getUtilisateursAvecDroits($id);
 
         return view('pages.files.index', ["data" => $data]);
@@ -28,7 +29,7 @@ class FichierController extends BaseController
      * @param string $projectId ID du projet
      * @return \Illuminate\Http\JsonResponse
      */
-    public function listFiles($projectId) 
+    public function listFiles($projectId)
     {
         $user = session('user');
 
@@ -67,7 +68,7 @@ class FichierController extends BaseController
         // vérifier que l'utilisateur le droit de lire (droit de lecture = 'read')
         $canReadFile = isset($droit) && in_array('read', $droit['droit']);
 
-        if(!$canReadFile) {
+        if (!$canReadFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
         } else {
             $fichier = Fichier::find($id);
@@ -91,7 +92,7 @@ class FichierController extends BaseController
         // vérifier que l'utilisateur le droit de lire (droit de suppression = 'delete')
         $canDeleteFile = isset($droit) && in_array('delete', $droit['droit']);
 
-        if(!$canDeleteFile) {
+        if (!$canDeleteFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
         } else {
             $fichier = Fichier::find($id);
@@ -111,7 +112,8 @@ class FichierController extends BaseController
 
         try {
             foreach ($droits as $entry) {
-                if (!isset($entry['user_id'])) continue;
+                if (!isset($entry['user_id']))
+                    continue;
 
                 $userId = $entry['user_id'];
                 $droitsAssocies = $entry['droits'] ?? [];
@@ -134,30 +136,110 @@ class FichierController extends BaseController
         Log::info("Début de l'upload...");
 
         try {
-            $this->validateUpload($request);
+            try {
+                $this->validateUpload($request);
+            } catch (ValidationException $e) {
+                return response()->json([
+                    'message' => $e->errors()['file'][0] ?? 'Validation échouée.'
+                ], 422);
+            } catch (\Throwable $e) {
+                Log::error('Erreur inattendue : ' . $e->getMessage());
+                return response()->json([
+                    'message' => 'Erreur serveur.',
+                    'details' => $e->getMessage()
+                ], 500);
+            }
             $file = $request->file('file');
             $userFileName = $request->input('file_name');
             $originalExtension = strtolower($file->getClientOriginalExtension());
-            $tempPath = $this->storeTempFile($file, $userFileName, $originalExtension);
 
-            // Vérification du format et traitement
             if ($originalExtension !== 'ifc') {
-                $ifcPath = $this->convertToIfc($tempPath, $userFileName);
-            } else {
-                $ifcPath = $tempPath;
+                return response()->json(['error' => 'Seuls les fichiers .ifc sont autorisés.'], 422);
             }
 
-            // Compression du fichier IFC
+            $tempPath = $this->storeTempFile($file, $userFileName, $originalExtension);
+
+            // 1. Generate a unique filename
+            $projet = Projet::find($projectId);
+            $organisationId = $projet['organisation'] ?? null;
+            $organisation = Organisation::find($organisationId);
+            $organisationName = $organisation ? Str::slug($organisation['nom']) : 'unknown';
+
+            $uploadId = $projet['upload_id'] ?? null;
+
+            if (!$uploadId) {
+                $uploadId = Str::uuid()->toString();
+                Projet::update($projectId, ['upload_id' => $uploadId]);
+            }
+
+            $baseName = pathinfo($userFileName, PATHINFO_FILENAME);
+            $extension = pathinfo($userFileName, PATHINFO_EXTENSION);
+            $finalName = $baseName;
+            $index = 1;
+            while ($this->firebaseFileExists("uploads/{$organisationName}/{$uploadId}/{$finalName}/{$finalName}.ifc")) {
+                $finalName = $baseName . '-' . $index;
+                $index++;
+            }
+            $userFileName = $finalName;
+
+            $firebaseFolder = "uploads/{$organisationName}/{$uploadId}/{$userFileName}/";
+
+            // 2. Compress the IFC file
+            $ifcPath = $tempPath;
             $compressedContent = $this->compressFile($ifcPath);
 
-            // Upload du fichier vers Firebase
-            $compressedFileName = 'uploads/' . $userFileName . '.ifc';
-            $this->uploadToFirebase($compressedContent, $compressedFileName);
+            // 3. Convert IFC → OBJ + XML using IfcConvert
+            $conversionOutputDir = storage_path('app/converted/' . uniqid());
+            if (!is_dir($conversionOutputDir)) {
+                mkdir($conversionOutputDir, 0755, true);
+            }
 
-            // Enregistrement en base
-            $this->saveToDatabase($compressedFileName, $userFileName, $projectId);
+            $ifcConvertPath = 'C:\\Users\\lucas\\Downloads\\IfcConvert-0.4.0-rc2-win64\\IfcConvert.exe';
+            $objPath = $conversionOutputDir . '/' . $userFileName . '.obj';
+            $cmd = "\"$ifcConvertPath\" \"$ifcPath\" \"$objPath\" 2>&1";
+            exec($cmd, $output, $returnCode);
 
-            return response()->json(['message' => 'Fichier compressé et uploadé avec succès !', 'file_name' => $compressedFileName], 201);
+            if ($returnCode === 0) {
+                $zipPath = storage_path("app/zips/{$userFileName}_converted.zip");
+
+                $zip = new \ZipArchive();
+                if ($zip->open($zipPath, \ZipArchive::CREATE) === true) {
+                    foreach (['.obj', '.mtl', '.xml'] as $ext) {
+                        $fileToAdd = $conversionOutputDir . '/' . $userFileName . $ext;
+                        if (file_exists($fileToAdd)) {
+                            $zip->addFile($fileToAdd, basename($fileToAdd));
+                        }
+                    }
+                    $zip->close();
+
+                    // 4. Upload the ZIP to Firebase
+                    $firebaseZipPath = $firebaseFolder . $userFileName . '.zip';
+                    $this->uploadToFirebase(file_get_contents($zipPath), $firebaseZipPath);
+
+                    // 5. Save the file information to the database
+                    $this->saveToDatabase($firebaseZipPath, $userFileName, $projectId, $uploadId);
+                } else {
+                    Log::error("Impossible d’ouvrir le ZIP pour écriture");
+                }
+            } else {
+                Log::error("Erreur conversion IFC → OBJ : " . implode("\n", $output));
+                return response()->json([
+                    'error' => 'Erreur de conversion IFC → OBJ',
+                ], 500);
+            }
+
+            // 6. Upload the compressed IFC file to Firebase
+            // $compressedFileName = $firebaseFolder . $userFileName . '.ifc';
+            // $this->uploadToFirebase($compressedContent, $compressedFileName);
+
+            // 7. Save the compressed file information to the database
+            // $this->saveToDatabase($compressedFileName, $userFileName, $projectId, $uploadId);
+
+            return response()->json([
+                'message' => 'Fichier compressé et converti avec succès',
+                'file_name' => $userFileName,
+                'upload_id' => $uploadId
+            ], 201);
         } catch (\Throwable $e) {
             Log::error("Erreur inattendue : " . $e->getMessage());
             return response()->json(['error' => 'Erreur inattendue', 'details' => $e->getMessage()], 500);
@@ -176,6 +258,20 @@ class FichierController extends BaseController
     }
 
     /**
+     * Vérifie si un fichier existe déjà dans Firebase Storage
+     */
+    private function firebaseFileExists($path)
+    {
+        $storage = new StorageClient([
+            'projectId' => config('firebase.project_id'),
+            'keyFilePath' => config('firebase.credentials'),
+        ]);
+        $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+        return $bucket->object($path)->exists();
+    }
+
+    /**
      * Enregistrement temporaire du fichier
      */
     private function storeTempFile($file, $userFileName, $extension)
@@ -184,24 +280,6 @@ class FichierController extends BaseController
         $file->move(storage_path('app/temp/'), $userFileName . '.' . $extension);
         Log::info("Fichier temporaire enregistré : " . $tempPath);
         return $tempPath;
-    }
-
-    /**
-     * Conversion en fichier IFC
-     */
-    private function convertToIfc($filePath, $userFileName)
-    {
-        Log::info("Conversion en IFC...");
-        $ifcPath = str_replace(pathinfo($filePath, PATHINFO_EXTENSION), 'ifc', $filePath);
-        $process = new Process(['python', base_path('programs/convert_to_ifc.py'), $filePath, $ifcPath]);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            throw new \Exception("Erreur de conversion : " . $process->getErrorOutput());
-        }
-
-        Log::info("Conversion en IFC réussie : " . $ifcPath);
-        return $ifcPath;
     }
 
     /**
@@ -246,7 +324,7 @@ class FichierController extends BaseController
     /**
      * Enregistrement en base de données
      */
-    private function saveToDatabase($fileName, $userFileName, $projectId)
+    private function saveToDatabase($fileName, $userFileName, $projectId, $uploadId)
     {
         try {
             $userId = session('user_id');
@@ -254,7 +332,8 @@ class FichierController extends BaseController
             $fileId = Fichier::create([
                 'chemin_acces' => 'gs://bucket/fichiers/' . $fileName,
                 'nom' => $userFileName,
-                'projet' => $projectId
+                'projet' => $projectId,
+                'upload_id' => $uploadId,
             ]);
 
             FichierUtilisateur::create([

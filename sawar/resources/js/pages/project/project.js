@@ -1,4 +1,4 @@
-import '../../app.js';
+import "../../app.js";
 
 import {
     createProjectCard,
@@ -6,7 +6,7 @@ import {
     modalAddUserForm,
     modalAddFileForm,
 } from "./block-components.js";
-import { formatDate } from "../../utils/utils.js";
+import { formatDateAndTime } from "../../utils/utils.js";
 
 let projectsTable;
 let usersTable;
@@ -74,11 +74,11 @@ function initUsersList() {
                         : '<span class="badge bg-warning">Technicien</span>',
             },
         ],
-        rowCallback: function(row, data) {
-            $(row).addClass('clickable-user-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);
-        }
+        rowCallback: function (row, data) {
+            $(row).addClass("clickable-user-row");
+            $(row).css("cursor", "pointer");
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
@@ -118,10 +118,10 @@ function initCurrentProject() {
 function initFilesList() {
     projectsTable = $("#files_list").DataTable({
         createdRow: function (row, data, dataIndex) {
-        $(row).addClass('align-middle');
+            $(row).addClass("align-middle");
         },
-        headerCallback: function(thead) {
-        $(thead).addClass('table-light');
+        headerCallback: function (thead) {
+            $(thead).addClass("table-light");
         },
         ajax: {
             url: `/api/fichiers/list/${CURRENT_PROJECT_ID}`,
@@ -130,45 +130,61 @@ function initFilesList() {
         },
         responsive: true,
         lengthChange: false,
+        order: [[1, "desc"]],
         pagingType: "simple_numbers",
         language: {
             url: "/translations/datatable/fr-FR.json",
         },
         columns: [
-            { data: "nom", title: "Nom" },
+            {
+                data: null,
+                title: "Nom",
+                render: (data) => {
+                    const path = data.chemin_acces || "";
+                    const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
+                    const ext = match ? match[1] : "inconnu";
+                    return `${data.nom} <span class="badge bg-secondary ms-2">.${ext}</span>`;
+                },
+            },
             {
                 data: "date_creation",
-                title: "Date",
-                render: (data) => `${formatDate(data)}`,
+                title: "Date de création",
+                render: (data) => {
+                    return data
+                        ? formatDateAndTime(new Date(data), "dd/MM/yyyy HH:mm")
+                        : "<i class='bi bi-x-circle text-muted'></i>";
+                },
             },
             {
                 data: "droit",
                 title: "Actions",
                 render: (data) => {
-                    let buttons = '';
-                    if(data.includes('read')) {
+                    let buttons = "";
+                    if (data.includes("read")) {
                         buttons += `
                         <button class="btn btn-success btn-sm download-file">
                             <i class="fa-solid fa-download"></i>
                         </button>`;
                     }
 
-                    if(data.includes('delete')) {
+                    if (data.includes("delete")) {
                         buttons += `
                         <button class="btn btn-danger btn-sm delete-file">
                             <i class="fas fa-trash"></i>
                         </button>`;
                     }
 
-                    return data && data != [] ? buttons : `<i class="bi bi-ban text-muted"></i>`;
-                } 
+                    return data && data != []
+                        ? buttons
+                        : `<i class="bi bi-ban text-muted"></i>`;
+                },
             },
         ],
-        rowCallback: function(row, data) {
-            $(row).addClass('clickable-file-row');
-            $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);    
-        }
+        rowCallback: function (row, data) {
+            $(row).addClass("clickable-file-row");
+            $(row).css("cursor", "pointer");
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
@@ -209,18 +225,18 @@ function applyListeners() {
     $(document).on("click", ".download-file", function () {
         const id = $(this).closest(".clickable-file-row").data("id");
 
-        fetch('/download?id=' + id, {
-            method: 'GET',
+        fetch("/download?id=" + id, {
+            method: "GET",
         })
-            .then(response => {
+            .then((response) => {
                 const disposition = response.headers.get("Content-Disposition");
                 const match = /filename="(.+)"/.exec(disposition);
                 const filename = match ? match[1] : "fichier.ifc";
-                return response.blob().then(blob => ({ blob, filename }));
+                return response.blob().then((blob) => ({ blob, filename }));
             })
             .then(({ blob, filename }) => {
                 const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
+                const a = document.createElement("a");
                 a.href = url;
                 a.download = filename;
                 document.body.appendChild(a);
@@ -228,10 +244,18 @@ function applyListeners() {
                 a.remove();
                 window.URL.revokeObjectURL(url);
 
-                Swal.fire("Téléchargé !", "Le fichier a été téléchargé.", "success");
+                Swal.fire(
+                    "Téléchargé !",
+                    "Le fichier a été téléchargé.",
+                    "success"
+                );
             })
             .catch(() => {
-                Swal.fire("Erreur", "Impossible de télécharger le fichier.", "error");
+                Swal.fire(
+                    "Erreur",
+                    "Impossible de télécharger le fichier.",
+                    "error"
+                );
             });
     });
 
@@ -263,7 +287,9 @@ function applyListeners() {
         }).then((users) => {
             const select = $("#select-user");
             users.forEach((user) => {
-                select.append(new Option(`${user.prenom} ${user.nom}`, user.id));
+                select.append(
+                    new Option(`${user.prenom} ${user.nom}`, user.id)
+                );
             });
 
             select.select2({
@@ -287,89 +313,166 @@ function applyListeners() {
             users.forEach((user) => {
                 $select.append(new Option(user.nom, user.id));
             });
-
-            // Init Select2
-            $select.select2({
-                placeholder: "Choisir des managers",
-                width: "100%",
-            });
         });
-
-        //     $('#select-managers').select2({
-        //         ajax: {
-        //             url: '/api/utilisateurs',
-        //             type: 'GET',
-        //             dataType: 'json'
-        //         }
-        //     });
     });
 
-
-
-    $(document).on('submit', '#addUserForm', function (e) {
+    $(document).on("submit", "#addUserForm", function (e) {
         e.preventDefault();
 
         const form = $(this)[0];
         const formData = new FormData(form);
 
         // Add project ID to form data if not already included
-        if (!formData.has('projet_id')) {
-            formData.append('projet_id', CURRENT_PROJECT_ID);
+        if (!formData.has("projet_id")) {
+            formData.append("projet_id", CURRENT_PROJECT_ID);
         }
 
-        formData.append('utilisateur_id', $("#select-user").val());
+        formData.append("utilisateur_id", $("#select-user").val());
 
         $.ajax({
-            url: '/projet-utilisateur',
-            type: 'POST',
+            url: "/projet-utilisateur",
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then(() => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Utilisateur ajouté avec succès.', 'success');
-            usersTable.ajax.reload(null, false);  // Reload users table instead of projects table
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+        })
+            .then(() => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire(
+                    "Succès",
+                    "Utilisateur ajouté avec succès.",
+                    "success"
+                );
+                usersTable.ajax.reload(null, false); // Reload users table instead of projects table
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message || "Erreur inconnue.",
+                    "error"
+                );
+            });
     });
 
-
-
-    $(document).on('submit', '#addFileForm', function (e) {
+    $(document).on("submit", "#addFileForm", function (e) {
         e.preventDefault();
 
-        const form = $(this)[0];
-        const formData = new FormData(form);
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+
+        const slugify = str =>
+            str.toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+
+        formData.append('file_name', slugify(baseName));
+
+        $("#addFileForm input, #addFileForm button").prop("disabled", true);
+        $("#addFileForm button")
+            .removeClass("btn-primary")
+            .addClass("btn-secondary");
+
+        $("#uploadProgressContainer").show();
+        $("#uploadTextInfo").show();
+        $("#uploadLoader").addClass("d-flex").show();
+        $("body").css("overflow-y", "hidden");
+        $("#uploadProgressBar").css("width", "0%").attr("aria-valuenow", 0);
 
         $.ajax({
             url: `/api/fichiers/${CURRENT_PROJECT_ID}`,
-            type: 'POST',
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then(() => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Fichier ajouté avec succès.', 'success');
-            projectsTable.ajax.reload(null, false);
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+
+            xhr: function () {
+                const xhr = new window.XMLHttpRequest();
+                xhr.upload.addEventListener(
+                    "progress",
+                    function (evt) {
+                        if (evt.lengthComputable) {
+                            const percentComplete =
+                                (evt.loaded / evt.total) * 100;
+                            const percentText =
+                                percentComplete.toFixed(0) + "%";
+                            $("#uploadProgressBar")
+                                .css("width", percentComplete + "%")
+                                .attr(
+                                    "aria-valuenow",
+                                    percentComplete.toFixed(0)
+                                );
+                            if (percentComplete >= 100) {
+                                $("#uploadPercent").text("");
+                                $("#uploadProgressContainer label").text("Traitement en cours…");
+                                $("#uploadProgressBar")
+                                    .removeClass("progress-bar-striped")
+                                    .addClass("bg-success");
+                            } else {
+                                $("#uploadPercent").text(percentText);
+                            }
+                        }
+                    },
+                    false
+                );
+                return xhr;
+            },
+        })
+            .then(() => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire("Succès", "Fichier ajouté avec succès.", "success");
+                projectsTable.ajax.reload(null, false);
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message ||
+                        xhr.responseJSON?.error ||
+                        "Erreur inconnue.",
+                    "error"
+                );
+            })
+            .always(() => {
+                $("#uploadProgressContainer").hide();
+                $("#uploadTextInfo").hide();
+                $("#uploadLoader").removeClass("d-flex").hide();
+                $("body").css("overflow-y", "auto");
+                $("#uploadProgressBar").css("width", "0%");
+                $("#addFileForm input, #addFileForm button").prop(
+                    "disabled",
+                    false
+                );
+                $("#addFileForm button")
+                    .removeClass("btn-secondary")
+                    .addClass("btn-primary");
+            });
     });
 
-    $(document).on('click', '.clickable-user-row', function () {
-        const id = $(this).data('id');
+    $(document).on("click", ".clickable-user-row", function () {
+        const id = $(this).data("id");
         window.location.href = `/utilisateurs/${id}`;
     });
 
-    $(document).on('click', '.clickable-file-row', function () {
-        const id = $(this).data('id');
+    $(document).on("click", ".clickable-file-row", function () {
+        const id = $(this).data("id");
         window.location.href = `/fichier/${id}/droits`;
     });
 
-    $(document).on('click', '.edit-file, .delete-file, .download-file', function (e) {
-        e.stopPropagation();
-    });
+    $(document).on(
+        "click",
+        ".edit-file, .delete-file, .download-file",
+        function (e) {
+            e.stopPropagation();
+        }
+    );
 }
 
 // Lance tout au chargement
