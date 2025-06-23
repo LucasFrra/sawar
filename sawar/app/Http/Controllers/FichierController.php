@@ -229,11 +229,11 @@ class FichierController extends BaseController
             }
 
             // 6. Upload the compressed IFC file to Firebase
-            $compressedFileName = $firebaseFolder . $userFileName . '.ifc';
-            $this->uploadToFirebase($compressedContent, $compressedFileName);
+            // $compressedFileName = $firebaseFolder . $userFileName . '.ifc';
+            // $this->uploadToFirebase($compressedContent, $compressedFileName);
 
             // 7. Save the compressed file information to the database
-            $this->saveToDatabase($compressedFileName, $userFileName, $projectId, $uploadId);
+            // $this->saveToDatabase($compressedFileName, $userFileName, $projectId, $uploadId);
 
             return response()->json([
                 'message' => 'Fichier compressé et converti avec succès',

@@ -357,8 +357,16 @@ function applyListeners() {
     $(document).on("submit", "#addFileForm", function (e) {
         e.preventDefault();
 
-        const form = $(this)[0];
-        const formData = new FormData(form);
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        formData.append('file_name', baseName);
 
         $("#addFileForm input, #addFileForm button").prop("disabled", true);
         $("#addFileForm button")
