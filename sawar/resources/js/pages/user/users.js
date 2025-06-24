@@ -30,7 +30,7 @@ function initUsersList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/utilisateurs",
+            url: "/api/utilisateurs",
             type: "GET",
             dataSrc: "",
             data: {all:true}

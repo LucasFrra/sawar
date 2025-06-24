@@ -13,9 +13,9 @@ class PlanTarifController extends Controller
 
         $abonnements = Abonnement::where('periode','=', 'mensuel')->getResults();
 
-    $abonnements = array_filter($abonnements, function ($abonnement) {
-        return $abonnement['type'] !== 'Invité' && $abonnement['tarif'] > 0;
-    });
+        $abonnements = array_filter($abonnements, function ($abonnement) {
+            return $abonnement['type'] !== 'Invité' && $abonnement['tarif'] > 0;
+        });
 
         return view('pages.plan-tarif', compact('abonnements'));
     }

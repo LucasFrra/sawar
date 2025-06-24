@@ -10,9 +10,11 @@ use Stripe\Stripe;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Subscription;
 use Stripe\Checkout\Session;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\FacadesLog;
 use Stripe\Webhook;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+
 
 class PaiementController extends Controller
 {
@@ -50,7 +52,7 @@ class PaiementController extends Controller
                 Subscription::update($user['subscription_id'], ['cancel_at_period_end' => true]);
             } catch (\Exception $e) {
                 // Si l'abo Stripe n'existe plus → on continue comme si y'avait rien
-                \Log::warning("Erreur récupération subscription : " . $e->getMessage());
+                Log::warning("Erreur récupération subscription : " . $e->getMessage());
             }
         }
 
@@ -210,7 +212,7 @@ class PaiementController extends Controller
                                 Log::warning("Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
 
                             } catch (\Exception $e) {
-                                \Log::warning("Erreur récupération invoice : " . $e->getMessage());
+                                Log::warning("Erreur récupération invoice : " . $e->getMessage());
                             }
                             Log::error("Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
                         } else {
@@ -257,7 +259,7 @@ class PaiementController extends Controller
 
             return view('pages.payment.cancel');
         } catch (\Exception $e) {
-            \Log::warning("Erreur lors de la récupération session cancel : " . $e->getMessage());
+            Log::warning("Erreur lors de la récupération session cancel : " . $e->getMessage());
             abort(403, 'Session invalide');
         }
     }
@@ -282,9 +284,27 @@ class PaiementController extends Controller
                 'currency' => strtoupper($session->currency),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Erreur success paiement : ' . $e->getMessage());
+            Log::error('Erreur success paiement : ' . $e->getMessage());
             abort(403, 'Erreur lors de la vérification de session.');
         }
+    }
+
+    /**
+     * Affiche les paiements de l'utilisateur connecté
+     *
+     */
+    public function showPayment()
+    {
+        $userId = session('user.id');
+
+        if (!$userId) {
+            return response()->json(['error' => 'Utilisateur non connecté'], 401);
+        }
+
+        // Récupération des paiements
+        $paiements = Paiement::getPaiementsParUtilisateur($userId);
+
+        return response()->json($paiements);
     }
 
 }

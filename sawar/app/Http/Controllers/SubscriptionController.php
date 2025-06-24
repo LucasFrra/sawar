@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
+use App\Models\Abonnement;
+
 
 class SubscriptionController extends Controller
 {
@@ -114,5 +116,20 @@ class SubscriptionController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => 'Renouvellement des abonnements terminé.'], 200);
+    }
+
+    public function showAbonnement()
+    {
+        $user = session('user');
+
+        $abonnements = Abonnement::all();
+
+        $abonnements = Abonnement::where('periode','=', 'mensuel')->getResults();
+
+        $abonnements = array_filter($abonnements, function ($abonnement) {
+            return $abonnement['type'] !== 'Invité' && $abonnement['tarif'] > 0;
+        });
+
+        return view('pages.users.abonnement', compact('abonnements', 'user'));
     }
 }

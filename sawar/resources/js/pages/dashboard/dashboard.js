@@ -25,7 +25,7 @@ function initSubscription() {
     container.appendChild(createSubscriptionSkeleton());
 
     $.ajax({
-        url:"api/utilisateurs/current-subscription",
+        url:"/api/utilisateurs/current-subscription",
         type: "GET"
     })
     .then(data => {
@@ -48,7 +48,7 @@ function initUsersList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/utilisateurs",
+            url: "/api/utilisateurs",
             type: "GET",
             dataSrc: ""
         },
@@ -93,7 +93,7 @@ function initProjectsList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/projets/active",
+            url: "/api/projets/active",
             type: "GET",
             dataSrc: ""
         },
