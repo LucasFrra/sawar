@@ -77,8 +77,6 @@ function initUsersList() {
             }
         ],
         rowCallback: function(row, data) {
-            $(row).addClass('clickable-user-row');
-            $(row).css('cursor', 'pointer');
             $(row).attr('data-id', data.id);
         }
     });
@@ -132,11 +130,6 @@ function applyListeners() {
     $(document).on('click', '.clickable-project-row', function () {
         const id = $(this).data('id');
         window.location.href = `/projets/${id}`;
-    });
-
-    $(document).on('click', '.clickable-user-row', function () {
-        const id = $(this).data('id');
-        window.location.href = `/utilisateurs/${id}`;
     });
 }
 

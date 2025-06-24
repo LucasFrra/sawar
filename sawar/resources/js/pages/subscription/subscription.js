@@ -161,7 +161,7 @@ function initProjectsList() {
                             devise = "€";
                             break;
                     }
-                    return `${data} ${devise}`;
+                    return `${data/100} ${devise}`;
                 }
             },
             { data: "hosted_invoice_url", title: "Reçu", render: function(data) {

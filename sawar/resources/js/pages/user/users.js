@@ -68,15 +68,17 @@ function initUsersList() {
                 data: "role",
                 title: "Role",
                 render: function(data) {
-                    return `${data}`;
+                    const formatedData = String(data).charAt(0).toUpperCase() + String(data).slice(1);
+                    return `<span class="badge bg-primary">${formatedData}</span>`;
                 }
 
             }, {
                 data: "est_verifie",
                 title: "Statut",
                 render: function(data) {
-                    const message = data ? 'actif' : 'inactif'
-                    return message;
+                    return data === 'paid'
+                        ? '<span class="badge bg-success">Actif</span>'
+                        : '<span class="badge bg-danger">Inactif</span>';
                 }
             }, {
                 data: null,

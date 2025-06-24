@@ -32,7 +32,7 @@
                             <a href="/utilisateurs" class="text-primary">Voir tout <i class="bi bi-arrow-up-right"></i></a>
                         </div>
                         <div class="table-responsive">
-                            <table id="users_list" class="table table-hover border"></table>
+                            <table id="users_list" class="table border"></table>
                         </div>
                     </div>
                 </div>

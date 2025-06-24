@@ -20,8 +20,8 @@
                     <h5 class="mb-3" id="user-fullname">{{ $user['prenom'] }} {{ $user['nom'] }}</h5>
                     <ul class="nav flex-column text-start">
                         <li class="nav-item"><a class="nav-link text-muted" href="/mon-compte">Mon compte</a></li>
-                        <hr>
                         <li class="nav-item"><a class="nav-link fw-semibold">Abonnement</a></li>
+                        <hr>
                         <li class="nav-item">
                             <a class="nav-link text-danger fw-semibold" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Se déconnecter</a>
                             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
