@@ -69,6 +69,10 @@ Route::prefix('api/projets')->controller(ProjetController::class)->group(functio
     Route::post('{id}/manager/{newManagerId}', 'updateManager');
 });
 
+Route::prefix('api/paiement')->controller(PaiementController::class)->group(function () {
+    Route::get('/', 'showPayment')->name('paiement');
+});
+
 Route::middleware([Authenticate::class, CheckRememberedUser::class])
     ->prefix('api/fichiers')
     ->controller(FichierController::class)
@@ -140,7 +144,10 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
     Route::get('/users', [UtilisateurController::class, 'allUsers']);
     Route::post('/users/search', [UtilisateurController::class, 'search']);
 
-    Route::get('/mon-compte', [UtilisateurController::class, 'showMonCompte'])->name('mon-compte');
+    Route::prefix('mon-compte')->controller(UtilisateurController::class)->group(function () {
+        Route::get('/', 'showMonCompte')->name('mon-compte');
+        Route::get('/abonnement', [SubscriptionController::class, 'showAbonnement'])->name('mon-compte.abonnement');
+    });
 
     Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
 

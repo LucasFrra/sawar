@@ -6,7 +6,9 @@
 
 @section('content')
 <div class="container py-5">
-    <h1 class="text-center mb-5">Mon compte</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Mon compte</h1>
+    </div>
 
     <div class="row">
         {{-- COLONNE GAUCHE - INFO UTILISATEUR --}}
@@ -15,11 +17,11 @@
                 <img src="{{ $user['logo_entreprise'] ?? 'https://via.placeholder.com/80' }}" class="rounded-circle mb-2" alt="Logo" style="width: 80px; height: 80px;">
                 <h5 class="mb-3" id="user-fullname">{{ $user['prenom'] }} {{ $user['nom'] }}</h5>
                 <ul class="nav flex-column text-start">
-                    <li class="nav-item"><a>Mon compte</a></li>
+                    <li class="nav-item"><a class="nav-link fw-semibold">Mon compte</a></li>
+                    <li class="nav-item"><a class="nav-link text-muted" href="mon-compte/abonnement">Abonnement</a></li>
                     <hr>
-                    <li class="nav-item"><a class="nav-link" href="#">Abonnement</a></li>
                     <li class="nav-item">
-                        <a class="nav-link text-danger" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Se déconnecter</a>
+                        <a class="nav-link text-danger fw-semibold" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Se déconnecter</a>
 
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                             @csrf
@@ -40,34 +42,37 @@
                 <h5 class="fw-bold mb-4">Détails du compte</h5>
 
                 <div class="mb-3">
-                    <label for="prenom" class="form-label">Prénom *</label>
+                    <label for="prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="prenom" name="prenom" value="{{ old('prenom', $user['prenom']) }}" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="nom" class="form-label">Nom de famille *</label>
+                    <label for="nom" class="form-label">Nom de famille <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="nom" name="nom" value="{{ old('nom', $user['nom']) }}" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="nom_entreprise" class="form-label">Nom de l'entreprise *</label>
+                    <label for="nom_entreprise" class="form-label">Nom de l'entreprise <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" id="nom_entreprise" name="nom_entreprise" value="{{ old('nom_entreprise', $user['nom_entreprise']) }}" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="logo" class="form-label">Logo de l'entreprise *</label>
+                    <label for="logo" class="form-label">Logo de l'entreprise <span class="text-danger">*</span></label>
                     <input type="file" class="form-control" id="logo" name="logo">
                     <input type="hidden" name="current_logo" value="{{ $user['logo_entreprise'] }}">
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email *</label>
+                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
                     <input type="email" class="form-control" id="email" name="email" value="{{ old('email', $user['email']) }}" required>
                 </div>
-
-                <div class="d-flex justify-content-between align-items-center mt-4">
-                    <button type="submit" class="btn btn-dark">Sauvegarder les changements</button>
-                    <a href="#" class="text-danger" id="btn-delete-account">Supprimer le compte</a>
+                <div class="row g-2 mb-3">
+                    <div class="col-12 col-md-6">
+                        <button type="submit" class="btn btn-dark w-100">Sauvegarder les changements</button>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <button type="button" class="btn btn-outline-danger w-100" id="btn-delete-account">Supprimer le compte</button>
+                    </div>
                 </div>
             </form>
 
@@ -98,7 +103,6 @@
                     </div>
                 </div>
 
-                {{-- Confirmation --}}
                 <div class="mb-3">
                     <label for="confirmation_mdp" class="form-label">Répéter le nouveau mot de passe</label>
                     <div class="input-group">

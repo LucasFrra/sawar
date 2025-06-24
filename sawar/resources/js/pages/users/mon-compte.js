@@ -1,8 +1,6 @@
 import Swal from "sweetalert2";
 
 export function initMonCompte() {
-    console.log("✅ Page Mon compte chargée !");
-    
     $('#header_item_account').addClass('fw-semibold');
     $('#header_item_account').removeClass('text-muted');
     $('#header_item_account').addClass('text-primary');

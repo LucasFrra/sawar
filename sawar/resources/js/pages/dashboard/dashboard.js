@@ -25,7 +25,7 @@ function initSubscription() {
     container.appendChild(createSubscriptionSkeleton());
 
     $.ajax({
-        url:"api/utilisateurs/current-subscription",
+        url:"/api/utilisateurs/current-subscription",
         type: "GET"
     })
     .then(data => {
@@ -48,7 +48,7 @@ function initUsersList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/utilisateurs",
+            url: "/api/utilisateurs",
             type: "GET",
             dataSrc: ""
         },
@@ -77,8 +77,6 @@ function initUsersList() {
             }
         ],
         rowCallback: function(row, data) {
-            $(row).addClass('clickable-user-row');
-            $(row).css('cursor', 'pointer');
             $(row).attr('data-id', data.id);
         }
     });
@@ -93,7 +91,7 @@ function initProjectsList() {
         $(thead).addClass('table-light');
         },
         ajax: {
-            url: "api/projets/active",
+            url: "/api/projets/active",
             type: "GET",
             dataSrc: ""
         },
@@ -132,11 +130,6 @@ function applyListeners() {
     $(document).on('click', '.clickable-project-row', function () {
         const id = $(this).data('id');
         window.location.href = `/projets/${id}`;
-    });
-
-    $(document).on('click', '.clickable-user-row', function () {
-        const id = $(this).data('id');
-        window.location.href = `/utilisateurs/${id}`;
     });
 }
 

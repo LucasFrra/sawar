@@ -6,7 +6,7 @@
     <div class="container my-5">
         <div class="row justify-content-center">
             <div class="col-lg-9">
-                <h1 class="mb-3">Nous Contacter</h1>
+                <h1 class="mb-3">Nous contacter</h1>
 
                 @if(session('success'))
                     <div class="alert alert-success" role="alert">
