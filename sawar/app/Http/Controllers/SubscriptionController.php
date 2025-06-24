@@ -121,6 +121,14 @@ class SubscriptionController extends Controller
     public function showAbonnement()
     {
         $user = session('user');
+        $user = [
+                'id' => $user['id'],
+                'prenom' => $user['prenom'],
+                'nom' => $user['nom'],
+                'email' => $user['email'],
+                'nom_entreprise' => $user['organisation']['nom'] ?? '',
+                'logo_entreprise' => $user['organisation']['url_logo'] ?? ''
+        ];
 
         $abonnements = Abonnement::all();
 

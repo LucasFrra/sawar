@@ -95,6 +95,6 @@
         </div> 
     </div>
     @push('scripts')
-        @vite('resources/js/pages/payment/payment.js')
+        @vite('resources/js/pages/subscription/subscription.js')
     @endpush
 @endsection
