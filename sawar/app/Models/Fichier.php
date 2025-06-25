@@ -4,10 +4,33 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Class Fichier
+ *
+ * Modèle Firestore pour la collection **fichiers**.  
+ * Fournit une méthode pour récupérer les utilisateurs ayant des droits sur un fichier donné,
+ * ainsi que des infos associées comme le projet.
+ *
+ * @package App\Models
+ */
 class Fichier extends FirestoreModel
 {
+    /** @var string Nom de la collection Firestore */
     protected static $collection = 'fichiers';
 
+    /**
+     * Récupère les utilisateurs ayant des droits sur un fichier donné,
+     * avec les infos du fichier et du projet lié.
+     *
+     * @param string $fichierId ID du fichier concerné
+     * @return array Résultat contenant :
+     *  - **fichier_id** : ID du fichier
+     *  - **fichier_nom** : Nom du fichier (si présent)
+     *  - **projet_id** : ID du projet lié (si présent)
+     *  - **projet_nom** : Nom du projet (si présent)
+     *  - **users** : liste d'utilisateurs avec :
+     *      - id, nom, prénom, email, droits (liste ou tableau)
+     */
     public static function getUtilisateursAvecDroits(string $fichierId): array
     {
         self::initFirestore();
@@ -69,5 +92,4 @@ class Fichier extends FirestoreModel
             return [];
         }
     }
-
 }

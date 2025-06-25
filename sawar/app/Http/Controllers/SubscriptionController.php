@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Subscription;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Mail;
@@ -36,7 +35,7 @@ class SubscriptionController extends Controller
         }
 
         // Vérifier si l'utilisateur a déjà un abonnement actif
-        $existingSubscription = Subscription::where('user_id', '==', $userId)
+        $existingSubscription = Abonnement::where('user_id', '==', $userId)
                                             ->where('est_actif', '==', true)
                                             ->getResults();
 
@@ -54,7 +53,7 @@ class SubscriptionController extends Controller
             'auto_renew' => $autoRenew
         ];
 
-        $subscriptionId = Subscription::create($subscriptionData);
+        $subscriptionId = Abonnement::create($subscriptionData);
 
         // Envoyer l'email de confirmation
         Mail::raw("Merci pour votre abonnement (ID: $subscriptionTypeId) ! Votre abonnement est valide jusqu'au " . Carbon::now()->addMonth()->format('d/m/Y'), function ($message) use ($email) {
@@ -78,7 +77,7 @@ class SubscriptionController extends Controller
             return response()->json(['success' => false, 'message' => 'Utilisateur non spécifié.'], 400);
         }
 
-        $subscription = Subscription::where('user_id', '==', $userId)
+        $subscription = Abonnement::where('user_id', '==', $userId)
                                     ->where('est_actif', '==', true)
                                     ->first();
 
@@ -87,7 +86,7 @@ class SubscriptionController extends Controller
         }
 
         // Désactiver l'abonnement
-        Subscription::update($subscription['id'], ['est_actif' => false, 'auto_renew' => false]);
+        Abonnement::update($subscription['id'], ['est_actif' => false, 'auto_renew' => false]);
 
         return response()->json(['success' => true, 'message' => 'Abonnement annulé.'], 200);
     }
@@ -97,14 +96,14 @@ class SubscriptionController extends Controller
      */
     public function renewSubscriptions()
     {
-        $expiredSubscriptions = Subscription::where('est_actif', '==', true)
+        $expiredSubscriptions = Abonnement::where('est_actif', '==', true)
                                             ->where('date_fin', '<', Carbon::now()->toDateString())
                                             ->where('auto_renew', '==', true)
                                             ->getResults();
 
         foreach ($expiredSubscriptions as $subscription) {
             // Renouveler l'abonnement
-            Subscription::update($subscription['id'], [
+            Abonnement::update($subscription['id'], [
                 'date_debut' => Carbon::now()->toDateString(),
                 'date_fin' => Carbon::now()->addMonth()->toDateString()
             ]);
