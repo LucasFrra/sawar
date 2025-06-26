@@ -2,10 +2,28 @@
 
 namespace App\Models;
 
+/**
+ * Class FichierUtilisateur
+ *
+ * Modèle Firestore pour la collection **fichier_utilisateur**.  
+ * Gère les liens entre fichiers et utilisateurs avec leurs droits d’accès.
+ *
+ * @package App\Models
+ */
 class FichierUtilisateur extends FirestoreModel
 {
+    /** @var string Nom de la collection Firestore */
     protected static $collection = 'fichier_utilisateur';
 
+    /**
+     * Met à jour les droits d’un utilisateur sur un fichier.
+     * Crée le lien si aucun document correspondant n’existe.
+     *
+     * @param string $fichierId ID du fichier concerné
+     * @param string $userId ID de l’utilisateur
+     * @param array $droits Liste des droits (lecture, écriture, etc.)
+     * @return bool True si la mise à jour ou la création a réussi
+     */
     public static function mettreAJourDroits(string $fichierId, string $userId, array $droits)
     {
         self::initFirestore();
