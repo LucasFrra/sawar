@@ -1,15 +1,24 @@
+/**
+ * @module auth
+ */
+
 import Swal from "sweetalert2";
 
+/**
+ * Initialize password reset form behavior.
+ * Attaches submit listener, validates fields and sends async request.
+ * Displays alerts using SweetAlert2.
+ *
+ * @function initPasswordReset
+ * @export
+ * @returns {void}
+ */
 export function initPasswordReset() {
-    console.log("✅ Page de réinitialisation de mot de passe chargée !");
 
-    /**
-     * Gestion de la soumission du formulaire de réinitialisation de mot de passe
-     */
+    /** @type {HTMLFormElement|null} */
     let resetPasswordForm = document.getElementById("reset-password-form");
 
     if (resetPasswordForm) {
-        console.log("🔹 Formulaire de réinitialisation de mot de passe trouvé !");
         resetPasswordForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
@@ -17,14 +26,15 @@ export function initPasswordReset() {
             let requiredFields = document.querySelectorAll(".required-field");
             let missingFields = false;
 
+            /** @type {HTMLButtonElement} */
             let submitButton = resetPasswordForm.querySelector("button[type='submit']");
-            let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
+            let originalButtonText = submitButton.innerHTML;
 
-            // Ajout du loader et désactivation du bouton
+            // Add loading spinner
             submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-3" role="status" aria-hidden="true"></span> Envoi en cours...`;
             submitButton.disabled = true;
 
-            // Vérification des champs requis
+            // Check required fields
             requiredFields.forEach((field) => {
                 if (!field.value.trim()) {
                     missingFields = true;
@@ -42,13 +52,12 @@ export function initPasswordReset() {
                     confirmButtonText: "OK",
                 });
 
-                // Réactiver le bouton en cas d'erreur
                 submitButton.innerHTML = originalButtonText;
                 submitButton.disabled = false;
                 return;
             }
 
-            // Envoi de la requête AJAX avec fetch()
+            // Send AJAX request
             fetch(this.action, {
                 method: "POST",
                 body: formData,
@@ -61,8 +70,6 @@ export function initPasswordReset() {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("✅ Réponse du serveur :", data);
-
                     if (data.status === 'error') {
                         Swal.fire({
                             title: "Erreur",
@@ -79,12 +86,11 @@ export function initPasswordReset() {
                         });
                     }
 
-                    // Réactiver le bouton après réception de la réponse
                     submitButton.innerHTML = originalButtonText;
                     submitButton.disabled = false;
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur lors de l'envoi :", error);
+                    console.error("Erreur lors de l'envoi :", error);
                     Swal.fire({
                         title: "Erreur",
                         text: "Une erreur inattendue s'est produite.",
@@ -92,16 +98,16 @@ export function initPasswordReset() {
                         confirmButtonText: "OK",
                     });
 
-                    // Réactiver le bouton après une erreur réseau
                     submitButton.innerHTML = originalButtonText;
                     submitButton.disabled = false;
                 });
         });
     } else {
-        console.warn("⚠️ Formulaire de réinitialisation de mot de passe introuvable !");
+        console.warn("Formulaire de réinitialisation de mot de passe introuvable !");
     }
 }
 
+// Initialize password reset functionality when the DOM is fully loaded
 document.addEventListener("DOMContentLoaded", function () {
     initPasswordReset();
 });

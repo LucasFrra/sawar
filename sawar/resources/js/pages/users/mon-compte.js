@@ -1,16 +1,34 @@
+/**
+ * @module users
+ */
+
 import Swal from "sweetalert2";
 
+/**
+ * Handles “My Account” page logic:
+ * – update profile (PUT /api/utilisateurs/:id)
+ * – soft-delete account (DELETE /api/utilisateurs/:email)
+ * – toggle password visibility
+ *
+ * @function initMonCompte
+ * @export
+ * @returns {void}
+ */
 export function initMonCompte() {
-    $('#header_item_account').addClass('fw-semibold');
-    $('#header_item_account').removeClass('text-muted');
-    $('#header_item_account').addClass('text-primary');
+    $("#header_item_account").addClass("fw-semibold");
+    $("#header_item_account").removeClass("text-muted");
+    $("#header_item_account").addClass("text-primary");
 
+    /** @type {HTMLFormElement|null} */
     const form = document.getElementById("form-mon-compte");
     const submitBtn = form?.querySelector("button[type='submit']");
     const originalBtnText = submitBtn?.innerHTML;
     const userId = document.getElementById("user-id")?.value;
+
+    /** @type {HTMLButtonElement|null} */
     const deleteBtn = document.getElementById("btn-delete-account");
 
+    /* ---------- Update account ---------- */
     if (form && submitBtn) {
         form.addEventListener("submit", function (e) {
             e.preventDefault();
@@ -18,6 +36,7 @@ export function initMonCompte() {
             const formData = new FormData(this);
             let missingFields = false;
 
+            /* Field validation */
             const requiredFields = this.querySelectorAll("[required]");
             requiredFields.forEach((field) => {
                 if (!field.value.trim()) {
@@ -27,7 +46,6 @@ export function initMonCompte() {
                     field.classList.remove("border-danger");
                 }
             });
-
 
             if (missingFields) {
                 return Swal.fire({
@@ -43,47 +61,58 @@ export function initMonCompte() {
 
             formData.append("_method", "PUT");
 
-                fetch(`/api/utilisateurs/${userId}`, {
-                    method: "POST",
-                    body: formData,
-                    headers: {
-                        "X-CSRF-TOKEN": document.querySelector("meta[name='csrf-token']").getAttribute("content"),
-                        "X-Requested-With": "XMLHttpRequest",
-                    },
-                })
+            fetch(`/api/utilisateurs/${userId}`, {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-CSRF-TOKEN": document
+                        .querySelector("meta[name='csrf-token']")
+                        .getAttribute("content"),
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+            })
                 .then((res) => res.json())
                 .then((data) => {
                     if (!data.success) {
-                        throw new Error(data.message || "Erreur de mise à jour.");
+                        throw new Error(
+                            data.message || "Erreur de mise à jour."
+                        );
                     }
 
                     Swal.fire({
                         title: "Succès",
                         text: "Vos modifications ont bien été enregistrées.",
-                        icon:"success"
+                        icon: "success",
                     });
 
-                    // Mise à jour visuelle des champs avec jQuery
                     if (data.user) {
                         $("#prenom").val(data.user.prenom);
                         $("#nom").val(data.user.nom);
                         $("#email").val(data.user.email);
-                        $("#user-fullname").text(data.user.prenom + " " + data.user.nom);
+                        $("#user-fullname").text(
+                            data.user.prenom + " " + data.user.nom
+                        );
                     }
 
                     if (data.organisation) {
                         $("#nom_entreprise").val(data.organisation.nom);
 
-                        // Mise à jour de l'avatar/logo si présent
                         let $avatar = $("img[alt='Logo']");
                         if ($avatar.length && data.organisation.url_logo) {
-                            $avatar.attr("src", "/" + data.organisation.url_logo);
+                            $avatar.attr(
+                                "src",
+                                "/" + data.organisation.url_logo
+                            );
                         }
                     }
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur de mise à jour :", error);
-                    Swal.fire("Erreur", error.message || "Une erreur est survenue.", "error");
+                    console.error("Erreur de mise à jour :", error);
+                    Swal.fire(
+                        "Erreur",
+                        error.message || "Une erreur est survenue.",
+                        "error"
+                    );
                 })
                 .finally(() => {
                     submitBtn.innerHTML = originalBtnText;
@@ -92,7 +121,7 @@ export function initMonCompte() {
         });
     }
 
-    // 🔴 Suppression du compte
+    /* ---------- Delete account ---------- */
     if (deleteBtn) {
         deleteBtn.addEventListener("click", function (e) {
             e.preventDefault();
@@ -114,7 +143,9 @@ export function initMonCompte() {
                         method: "DELETE",
                         headers: {
                             "X-Requested-With": "XMLHttpRequest",
-                            "X-CSRF-TOKEN": document.querySelector("meta[name='csrf-token']").getAttribute("content"),
+                            "X-CSRF-TOKEN": document
+                                .querySelector("meta[name='csrf-token']")
+                                .getAttribute("content"),
                         },
                     })
                         .then((res) => res.json())
@@ -145,8 +176,7 @@ export function initMonCompte() {
         });
     }
 
-    
-    // Affichage/masquage des mots de passe
+    /* ---------- Toggle password visibility ---------- */
     $(".btn-toggle-password").on("click", function () {
         const targetId = $(this).data("target");
         const input = $("#" + targetId);
@@ -160,7 +190,7 @@ export function initMonCompte() {
             icon.removeClass("bi-eye-slash").addClass("bi-eye");
         }
     });
-
 }
 
+/* Auto-init */
 document.addEventListener("DOMContentLoaded", initMonCompte);

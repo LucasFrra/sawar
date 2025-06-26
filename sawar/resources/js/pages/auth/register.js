@@ -1,11 +1,20 @@
+/**
+ * @module auth
+ */
+
 import Swal from "sweetalert2";
 
+/**
+ * Initializes register page behavior.
+ * Handles password toggle, SIRET auto-fill and form submission.
+ *
+ * @function initRegister
+ * @export
+ * @returns {void}
+ */
 export function initRegister() {
-    console.log("✅ Page d'inscription chargée !");
-
-    /**
-     * Fonction pour afficher ou masquer le mot de passe
-     */
+    /* ---------- Password visibility toggle ---------- */
+    /** @type {HTMLButtonElement|null} */
     let togglePasswordButton = document.getElementById("togglePassword");
     if (togglePasswordButton) {
         togglePasswordButton.addEventListener("click", function () {
@@ -24,58 +33,67 @@ export function initRegister() {
         });
     }
 
-    /**
-     * Auto-fill company info from SIRET number
-     */
+    /* ---------- Auto-fill company info from SIRET ---------- */
     const siretInput = document.querySelector('input[name="siret"]');
-    const siretStatus = document.getElementById('siret-checker-status');
-    const siretError = document.getElementById('siret-error');
+    const siretStatus = document.getElementById("siret-checker-status");
+    const siretError = document.getElementById("siret-error");
 
     if (siretInput && siretStatus && siretError) {
-        siretInput.addEventListener('blur', function () {
-            const siret = this.value.replace(/\s/g, ''); // Clean SIRET
-            siretInput.classList.remove('is-invalid', 'is-valid');
-            siretError.textContent = '';
+        siretInput.addEventListener("blur", function () {
+            const siret = this.value.replace(/\s/g, "");
+            siretInput.classList.remove("is-invalid", "is-valid");
+            siretError.textContent = "";
 
             if (siret.length === 14) {
-                siretStatus.style.display = 'flex'; // Show spinner
+                siretStatus.style.display = "flex";
 
-                fetch('/siret-check', {
-                    method: 'POST',
+                fetch("/siret-check", {
+                    method: "POST",
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                        "X-CSRF-TOKEN": document
+                            .querySelector('meta[name="csrf-token"]')
+                            .getAttribute("content"),
                     },
-                    body: JSON.stringify({ siret: siret })
+                    body: JSON.stringify({ siret: siret }),
                 })
-                    .then(response => response.json())
-                    .then(data => {
-                        siretStatus.style.display = 'none'; // Hide spinner
+                    .then((response) => response.json())
+                    .then((data) => {
+                        siretStatus.style.display = "none"; // Hide spinner
                         if (data.success && data.data) {
-                            siretInput.classList.add('is-valid');
-                            document.querySelector('input[name="nom_entreprise"]').value = data.data.nom_entreprise || '';
-                            document.querySelector('input[name="adresse"]').value = data.data.adresse || '';
-                            document.querySelector('input[name="code_postal"]').value = data.data.code_postal || '';
-                            document.querySelector('input[name="ville"]').value = data.data.ville || '';
+                            siretInput.classList.add("is-valid");
+                            document.querySelector(
+                                'input[name="nom_entreprise"]'
+                            ).value = data.data.nom_entreprise || "";
+                            document.querySelector(
+                                'input[name="adresse"]'
+                            ).value = data.data.adresse || "";
+                            document.querySelector(
+                                'input[name="code_postal"]'
+                            ).value = data.data.code_postal || "";
+                            document.querySelector(
+                                'input[name="ville"]'
+                            ).value = data.data.ville || "";
                         } else {
-                            siretInput.classList.add('is-invalid');
-                            siretError.textContent = data.message || 'SIRET non valide.';
+                            siretInput.classList.add("is-invalid");
+                            siretError.textContent =
+                                data.message || "SIRET non valide.";
                         }
                     })
-                    .catch(error => {
-                        siretStatus.style.display = 'none';
-                        siretInput.classList.add('is-invalid');
-                        siretError.textContent = 'Erreur de communication avec le serveur.';
-                        console.error('Error checking SIRET:', error);
+                    .catch((error) => {
+                        siretStatus.style.display = "none";
+                        siretInput.classList.add("is-invalid");
+                        siretError.textContent =
+                            "Erreur de communication avec le serveur.";
+                        console.error("Error checking SIRET:", error);
                     });
             }
         });
     }
 
-    /**
-     * Gestion de la soumission du formulaire d'inscription
-     */
+    /* ---------- Form submit ---------- */
+    /** @type {HTMLFormElement|null} */
     let registerForm = document.getElementById("registerForm");
 
     if (registerForm) {
@@ -89,13 +107,11 @@ export function initRegister() {
             let submitButton = registerForm.querySelector(
                 "button[type='submit']"
             );
-            let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
+            let originalButtonText = submitButton.innerHTML;
 
-            // Ajout du loader et désactivation du bouton
             submitButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Inscription...`;
             submitButton.disabled = true;
 
-            // Vérification des champs requis
             requiredFields.forEach((field) => {
                 if (!field.value.trim()) {
                     missingFields = true;
@@ -113,13 +129,11 @@ export function initRegister() {
                     confirmButtonText: "OK",
                 });
 
-                // Réactiver le bouton en cas d'erreur
                 submitButton.innerHTML = originalButtonText;
                 submitButton.disabled = false;
                 return;
             }
 
-            // Vérification de la validité de l'email
             let passwordInput = document.getElementById("password");
             let password = passwordInput.value;
             let passwordRegex =
@@ -138,7 +152,6 @@ export function initRegister() {
                 return;
             }
 
-            // Envoi de la requête AJAX avec fetch()
             fetch(this.action, {
                 method: "POST",
                 body: formData,
@@ -151,8 +164,6 @@ export function initRegister() {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("✅ Réponse du serveur :", data);
-
                     if (!data.success) {
                         Swal.fire({
                             title: "Erreur",
@@ -161,7 +172,6 @@ export function initRegister() {
                             confirmButtonText: "OK",
                         });
 
-                        // Réactiver le bouton après une erreur
                         submitButton.innerHTML = originalButtonText;
                         submitButton.disabled = false;
                     } else {
@@ -178,7 +188,7 @@ export function initRegister() {
                     }
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur lors de l'inscription :", error);
+                    console.error("Erreur lors de l'inscription :", error);
                     Swal.fire({
                         title: "Erreur",
                         text: "Une erreur inattendue s'est produite.",
@@ -186,16 +196,13 @@ export function initRegister() {
                         confirmButtonText: "OK",
                     });
 
-                    // Réactiver le bouton après une erreur réseau
                     submitButton.innerHTML = originalButtonText;
                     submitButton.disabled = false;
                 });
         });
     }
 
-    /**
-     * Gestion des messages Laravel (succès ou erreurs)
-     */
+    /* ---------- Laravel flash messages ---------- */
     const successMessage = document.body.dataset.successMessage;
     const errorMessage = document.body.dataset.errorMessage;
 
