@@ -23,7 +23,7 @@ use App\Http\Controllers\ProjetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\VerificationController;
-use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\PaiementController;
 
@@ -146,7 +146,7 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 
     Route::prefix('mon-compte')->controller(UtilisateurController::class)->group(function () {
         Route::get('/', 'showMonCompte')->name('mon-compte');
-        Route::get('/abonnement', [SubscriptionController::class, 'showAbonnement'])->name('mon-compte.abonnement');
+        Route::get('/abonnement', [AbonnementController::class, 'showAbonnement'])->name('mon-compte.abonnement');
     });
 
     Route::post('/create-user', [UtilisateurController::class, 'createUser'])->name('utilisateur.create');
@@ -161,9 +161,8 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 });
 
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
-Route::post('/subscribe', [SubscriptionController::class, 'subscribe']);
-Route::post('/unsubscribe', [SubscriptionController::class, 'unsubscribe']);
-Route::get('/renew-subscriptions', [SubscriptionController::class, 'renewSubscriptions']);
+Route::post('/subscribe', [AbonnementController::class, 'subscribe']);
+Route::post('/unsubscribe', [AbonnementController::class, 'unsubscribe']);
 
 Route::prefix('paiement')->controller(PaiementController::class)->group(function () {
     Route::post('/subscribe', 'subscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);

@@ -7,10 +7,18 @@ use App\Models\Utilisateur;
 use App\Services\AuthenticationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use function PHPUnit\Framework\isEmpty;
 
+/**
+ * Contrôleur pour la réinitialisation du mot de passe via un lien.
+ */
 class NewPasswordController extends Controller
 {
+    /**
+     * Affiche le formulaire pour définir un nouveau mot de passe.
+     *
+     * @param string $token Jeton d'authentification transmis dans le lien
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
+     */
     public function create($token)
     {
         $users = Utilisateur::where('authentication_token', '=', $token)->getResults();
@@ -28,34 +36,34 @@ class NewPasswordController extends Controller
             ->withErrors(['token' => 'Le lien de réinitialisation est invalide ou a expiré.']);
     }
 
+    /**
+     * Enregistre le nouveau mot de passe de l'utilisateur.
+     *
+     * @param Request $request Requête contenant token, email, mot de passe
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function store(Request $request)
     {
         try {
-
             $request->validate([
                 'token' => ['required'],
                 'email' => ['required', 'email'],
                 'password' => ['required', 'confirmed'],
             ]);
 
-            // Retrieve the user associated with the provided token and email
             $users = Utilisateur::where('email', '=', $request->input('email'))->getResults();
 
             if (!empty($users)) {
                 $user = reset($users);
                 $authenticationService = new AuthenticationService($user);
 
-                // Check if the user exists and the token is valid
                 if ($user && $authenticationService->checkToken($request->input('token'))) {
-
-                    // Update the user's password
                     Utilisateur::update($user['id'], [
                         'mot_de_passe' => bcrypt($request->input('password')),
                         'authentication_token' => null,
                         'authentication_token_generated_at' => null
                     ]);
 
-                    // Return a JSON response indicating success
                     return response()->json([
                         'status' => 'success',
                         'message' => 'Votre mot de passe a été réinitialisé avec succès.',
@@ -70,13 +78,10 @@ class NewPasswordController extends Controller
             ], 400);
 
         } catch (\Exception $e) {
-            // Return a JSON response for any unexpected errors
             return response()->json([
                 'status' => 'error',
                 'message' => 'Une erreur inattendue s\'est produite. Veuillez réessayer plus tard.',
             ], 500);
-
         }
     }
 }
-
