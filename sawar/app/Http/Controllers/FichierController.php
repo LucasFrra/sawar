@@ -94,17 +94,50 @@ class FichierController extends BaseController
 
         if (!$canDeleteFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
-        } else {
-            $fichier = Fichier::find($id);
+        }
 
-            if ($fichier) {
-                Fichier::delete($id);
-                return response()->json(['message' => 'File deleted successfully']);
+        $fichier = Fichier::find($id);
+
+        if (!$fichier) {
+            return response()->json(['error' => 'File not found'], 404);
+        }
+
+        // === Suppression dans Firebase Storage ===
+        try {
+            $path = $fichier['chemin_acces'] ?? '';
+            $storagePath = str_replace("gs://bucket/fichiers/", "", $path);
+
+            $storage = new StorageClient([
+                'keyFilePath' => config('firebase.credentials'),
+            ]);
+            $bucket = $storage->bucket(config('firebase.storage_bucket'));
+            $object = $bucket->object($storagePath);
+
+            if ($object->exists()) {
+                $object->delete();
+            }
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Firebase deletion failed: ' . $e->getMessage()], 500);
+        }
+
+        // === Suppression de la collection fichier_utilisateur ===
+        $liens = fichierUtilisateur::where("fichier", "==", $id)->getResults();
+
+        foreach ($liens as $lien) {
+            // Vérifie que 'id' existe avant d'appeler la suppression
+            if (isset($lien['id'])) {
+                fichierUtilisateur::delete($lien['id']);
             } else {
-                return response()->json(['error' => 'File not found'], 404);
+                Log::error("Impossible de supprimer, champ 'id' manquant dans le lien Firestore : ", $lien);
             }
         }
+
+        // === Suppression du fichier Firestore ===
+        Fichier::delete($id);
+
+        return response()->json(['message' => 'File deleted successfully']);
     }
+
 
     public function update(Request $request, $id)
     {
@@ -194,7 +227,7 @@ class FichierController extends BaseController
                 mkdir($conversionOutputDir, 0755, true);
             }
 
-            $ifcConvertPath = 'C:\\Users\\lucas\\Downloads\\IfcConvert-0.4.0-rc2-win64\\IfcConvert.exe';
+            $ifcConvertPath = env('IFC_CONVERT');
             $objPath = $conversionOutputDir . '/' . $userFileName . '.obj';
             $cmd = "\"$ifcConvertPath\" \"$ifcPath\" \"$objPath\" 2>&1";
             exec($cmd, $output, $returnCode);

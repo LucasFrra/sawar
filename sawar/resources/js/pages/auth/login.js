@@ -72,7 +72,7 @@ export function initLogin() {
                 submitButton.disabled = false;
                 return;
             }
-
+            
             // Envoi de la requête AJAX avec fetch()
             fetch(this.action, {
                 method: "POST",
@@ -100,62 +100,48 @@ export function initLogin() {
                         submitButton.innerHTML = originalButtonText;
                         submitButton.disabled = false;
                     } else {
-                        Swal.fire({
-                            title: "Connexion réussie",
-                            icon: "success",
-                            confirmButtonText: "OK",
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                const pendingSub =
-                                    sessionStorage.getItem("pendingSub");
-                                if (pendingSub) {
-                                    sessionStorage.removeItem("pendingSub");
-                                    fetch("/paiement/subscribe", {
-                                        method: "POST",
-                                        headers: {
-                                            "Content-Type": "application/json",
-                                            "X-CSRF-TOKEN":
-                                                document.querySelector(
-                                                    'meta[name="csrf-token"]'
-                                                ).content,
-                                        },
-                                        body: JSON.stringify({
-                                            price_id: pendingSub,
-                                        }),
-                                        credentials: "same-origin",
-                                    })
-                                        .then((res) => res.json())
-                                        .then((data) => {
-                                            if (data.url) {
-                                                sessionStorage.removeItem("pendingSub");
-                                                window.location.href = data.url;
-                                            } else {
-                                                Swal.fire(
-                                                    "Erreur",
-                                                    data.error ||
-                                                        "Erreur inconnue",
-                                                    "error"
-                                                );
-                                                window.location.href =
-                                                    data.redirect ||
-                                                    "/dashboard";
-                                            }
-                                        })
-                                        .catch((err) => {
-                                            console.error(err);
-                                            Swal.fire(
-                                                "Erreur",
-                                                "Erreur inattendue",
-                                                "error"
-                                            );
-                                            window.location.href = "/dashboard";
-                                        });
-                                } else {
-                                    window.location.href = data.redirect;
-                                }
-                                window.location.href = data.redirect;
-                            }
-                        });
+                        const pendingSub = sessionStorage.getItem("pendingSub");
+                        if (pendingSub) {
+                            sessionStorage.removeItem("pendingSub");
+                            fetch("/paiement/subscribe", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRF-TOKEN": document.querySelector(
+                                        'meta[name="csrf-token"]'
+                                    ).content,
+                                },
+                                body: JSON.stringify({
+                                    price_id: pendingSub,
+                                }),
+                                credentials: "same-origin",
+                            })
+                                .then((res) => res.json())
+                                .then((data) => {
+                                    if (data.url) {
+                                        sessionStorage.removeItem("pendingSub");
+                                        window.location.href = data.url;
+                                    } else {
+                                        Swal.fire(
+                                            "Erreur",
+                                            data.error || "Erreur inconnue",
+                                            "error"
+                                        );
+                                        window.location.href = data.redirect || "/dashboard";
+                                    }
+                                })
+                                .catch((err) => {
+                                    console.error(err);
+                                    Swal.fire(
+                                        "Erreur",
+                                        "Erreur inattendue",
+                                        "error"
+                                    );
+                                    window.location.href = "/dashboard";
+                                });
+                        } else {
+                            window.location.href = data.redirect;
+                        }
                     }
                 })
                 .catch((error) => {
