@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\contactMail;
+use App\Mail\ContactMail;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +28,7 @@ class ContactController extends Controller
         $data = $request->all();
 
         try {
-            Mail::to(env('CONTACT_EMAIL'))->send(new ContactMail($data));
+            Mail::to(config('services.contact_mail'))->send(new ContactMail($data));
             return redirect()->route('contact.show')->with('success', 'Votre message a été envoyé avec succès!');
         } catch (Exception $e) {
             Log::error('Erreur lors de l\'envoi de l\'email: ' . $e->getMessage());

@@ -31,7 +31,7 @@ class PaiementController extends Controller
             return response()->json(['error' => 'Price ID manquant'], 400);
         }
 
-        Stripe::setApiKey(env('STRIPE_SECRET'));
+        Stripe::setApiKey(config('services.stripe.secret'));
 
         $user = Utilisateur::find($userId);
         if (!$user) {
@@ -66,8 +66,8 @@ class PaiementController extends Controller
                         'quantity' => 1
                     ]
                 ],
-                'success_url' => env('APP_URL') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => env('APP_URL') . '/paiement/cancel?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => config('app.app_url') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('app.app_url') . '/paiement/cancel?session_id={CHECKOUT_SESSION_ID}',
                 'customer_email' => $user['email'],
                 'metadata' => [
                     'utilisateur_id' => $userId,
@@ -85,7 +85,7 @@ class PaiementController extends Controller
     {
         $payload = $request->getContent();
         $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
-        $endpointSecret = env('STRIPE_WEBHOOK_SECRET');
+        $endpointSecret = config('services.stripe.webhook_secret');
 
         try {
             $event = Webhook::constructEvent($payload, $sigHeader, $endpointSecret);
@@ -95,7 +95,7 @@ class PaiementController extends Controller
             return response()->json(['error' => 'Invalid signature'], 400);
         }
 
-        Stripe::setApiKey(env('STRIPE_SECRET'));
+        Stripe::setApiKey(config('services.stripe.secret'));
 
         switch ($event->type) {
             case 'checkout.session.completed':
@@ -212,9 +212,8 @@ class PaiementController extends Controller
                                 Log::warning("Paiement échoué pour user {$user['id']} - abonnement toujours actif jusqu'à {$user['expire_le']}");
 
                             } catch (\Exception $e) {
-                                Log::warning("Erreur récupération invoice : " . $e->getMessage());
+                                Log::error("Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
                             }
-                            Log::error("Erreur lors de la récupération de la facture $invoiceId : " . $e->getMessage());
                         } else {
                             Log::warning("invoice.payment_failed → invoice_id manquant dans l’event");
                         }
@@ -255,7 +254,7 @@ class PaiementController extends Controller
         }
 
         try {
-            Stripe::setApiKey(env('STRIPE_SECRET'));
+            Stripe::setApiKey(config('services.stripe.secret'));
 
             return view('pages.payment.cancel');
         } catch (\Exception $e) {
@@ -273,7 +272,7 @@ class PaiementController extends Controller
         }
 
         try {
-            Stripe::setApiKey(env('STRIPE_SECRET'));
+            Stripe::setApiKey(config('services.stripe.secret'));
             $session = Session::retrieve($sessionId, [
                 'expand' => ['subscription.latest_invoice.payment_intent']
             ]);

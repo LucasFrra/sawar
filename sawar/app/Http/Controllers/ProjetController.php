@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
 use App\Models\Role;
 use Illuminate\Support\Str;
+
 
 class ProjetController extends BaseController
 {

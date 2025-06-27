@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fichier;
-use App\Models\fichierUtilisateur;
+use App\Models\FichierUtilisateur;
 use App\Models\Projet;
 use App\Models\Organisation;
 use Illuminate\Http\Request;
@@ -37,7 +37,7 @@ class FichierController extends BaseController
         $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
 
         // Récupère les droits de l'utilisateur
-        $droits = fichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
+        $droits = FichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
 
         // Indexe les droits par ID de fichier
         $droitsParFichier = [];
@@ -61,7 +61,7 @@ class FichierController extends BaseController
     {
         $user = session('user');
 
-        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+        $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();
 
@@ -85,7 +85,7 @@ class FichierController extends BaseController
     {
         $user = session('user');
 
-        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+        $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();
 
@@ -123,7 +123,7 @@ class FichierController extends BaseController
 
             return response()->json(['success' => true, 'message' => 'Droits mis à jour avec succès.']);
         } catch (\Exception $e) {
-            \Log::error("Erreur update droits fichier [$id] : " . $e->getMessage());
+            Log::error("Erreur update droits fichier [$id] : " . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur lors de la mise à jour.'], 500);
         }
     }

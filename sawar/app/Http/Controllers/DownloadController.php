@@ -41,7 +41,7 @@ class DownloadController extends Controller
                 return response($content)
                     ->header('Content-Type', 'application/octet-stream')
                     ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
-                    ->header('Content-Length', strlen($content));
+                    ->header('Content-Length', strval(strlen($content)));
             } else {
                 Log::error("Fichier introuvable sur Firebase : " . $fileName);
                 return response()->json(['error' => 'Fichier non trouvé.'], 404);
