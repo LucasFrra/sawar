@@ -10,14 +10,21 @@ use Stripe\Stripe;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Subscription;
 use Stripe\Checkout\Session;
-use Illuminate\Support\FacadesLog;
+use Illuminate\Support\Facades\Log;
 use Stripe\Webhook;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
 
-
+/**
+ * Gère les paiements et abonnements via Stripe.
+ */
 class PaiementController extends Controller
 {
+    /**
+     * Crée une session de paiement Stripe pour s'abonner.
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function subscribe(Request $request)
     {
         $priceId = $request->input('price_id');
@@ -81,6 +88,12 @@ class PaiementController extends Controller
         }
     }
 
+    /**
+     * Gère les webhooks Stripe (paiement réussi, échec, annulation, etc.).
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function webhook(Request $request)
     {
         $payload = $request->getContent();
@@ -245,6 +258,12 @@ class PaiementController extends Controller
         return response()->json(['status' => 'webhook reçu']);
     }
 
+    /**
+     * Affiche la page d'annulation de paiement.
+     *
+     * @param Request $request
+     * @return \Illuminate\Contracts\View\View|\Illuminate\Http\Response
+     */
     public function cancel(Request $request)
     {
         $sessionId = $request->query('session_id');
@@ -263,6 +282,12 @@ class PaiementController extends Controller
         }
     }
 
+    /**
+     * Affiche la page de succès de paiement.
+     *
+     * @param Request $request
+     * @return \Illuminate\Contracts\View\View|\Illuminate\Http\Response
+     */
     public function success(Request $request)
     {
         $sessionId = $request->query('session_id');
@@ -289,8 +314,9 @@ class PaiementController extends Controller
     }
 
     /**
-     * Affiche les paiements de l'utilisateur connecté
+     * Retourne les paiements effectués par l'utilisateur connecté.
      *
+     * @return \Illuminate\Http\JsonResponse
      */
     public function showPayment()
     {
@@ -305,5 +331,4 @@ class PaiementController extends Controller
 
         return response()->json($paiements);
     }
-
 }

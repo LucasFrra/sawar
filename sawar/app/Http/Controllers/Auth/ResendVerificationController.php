@@ -8,10 +8,16 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Models\Utilisateur;
 
+/**
+ * Contrôleur pour renvoyer un email de vérification à un utilisateur non vérifié.
+ */
 class ResendVerificationController extends Controller
 {
     /**
-     * Renvoyer un email de vérification
+     * Renvoyer un email de vérification à l'utilisateur fourni.
+     *
+     * @param Request $request Requête contenant l'adresse email
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function resend(Request $request)
     {

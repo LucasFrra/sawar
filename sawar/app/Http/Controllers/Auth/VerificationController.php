@@ -9,10 +9,16 @@ use Illuminate\Support\Facades\Log;
 use Google\Cloud\Firestore\FieldValue;
 use App\Models\Utilisateur;
 
+/**
+ * Contrôleur gérant la vérification des comptes utilisateurs via un code.
+ */
 class VerificationController extends Controller
 {
     /**
-     * Afficher la page de saisie du code
+     * Affiche la page de saisie du code de vérification.
+     *
+     * @param Request $request Requête entrante (peut contenir un email)
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
      */
     public function showVerifyCodeForm(Request $request)
     {
@@ -30,6 +36,12 @@ class VerificationController extends Controller
         return view('pages.auth.verify_code');
     }
 
+    /**
+     * Vérifie le code soumis par l'utilisateur.
+     *
+     * @param Request $request Requête contenant le code à valider
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function verifyCode(Request $request)
     {
         $request->validate([
@@ -48,7 +60,6 @@ class VerificationController extends Controller
             return redirect()->route('login')->withErrors(['error' => 'Session expirée, veuillez vous reconnecter.']);
         }
 
-        // Rechercher l'utilisateur
         $user = Utilisateur::where('email', '=', $email)->first();
 
         if (empty($user)) {
@@ -71,13 +82,11 @@ class VerificationController extends Controller
             return back()->withErrors(['code' => 'Code incorrect.']);
         }
 
-        // Activer le compte et supprimer le code
         Utilisateur::update($user['id'], [
             'est_verifie' => true,
             'verification_code' => FieldValue::deleteField(),
         ]);
 
-        // Supprimer l'email de verification de la session
         session()->forget('verification_email');
 
         if ($request->ajax()) {
@@ -91,6 +100,12 @@ class VerificationController extends Controller
         return redirect()->route('login')->with('message', 'Votre compte a été activé avec succès.');
     }
 
+    /**
+     * Réenvoie un nouveau code de vérification à l'utilisateur.
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function resendCode(Request $request)
     {
         $email = session('verification_email');
@@ -123,7 +138,6 @@ class VerificationController extends Controller
     
         Utilisateur::update($user['id'], ['verification_code' => $newCode]);
     
-        // Envoyer l'e-mail avec le nouveau code
         Mail::send('emails.verification_code', ['code' => $newCode], function ($message) use ($email) {
             $message->to($email)
                 ->subject('Votre nouveau code de vérification');
@@ -138,5 +152,4 @@ class VerificationController extends Controller
     
         return back()->with('message', 'Un nouveau code vous a été envoyé.');
     }
-
 }

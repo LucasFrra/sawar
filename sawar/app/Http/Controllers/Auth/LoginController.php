@@ -10,10 +10,19 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use App\Models\Utilisateur;
 
+/**
+ * Gère l'authentification des utilisateurs (login, logout, mot de passe).
+ *
+ * Ce contrôleur ne modifie aucune donnée métier : il se contente
+ * d'orchestrer la connexion et la déconnexion, d'initialiser la
+ * session et de gérer le cookie « remember ».
+ */
 class LoginController extends Controller
 {
     /**
      * Affiche le formulaire de connexion.
+     *
+     * @return \Illuminate\View\View Vue du formulaire de login
      */
     public function showLoginForm()
     {
@@ -21,19 +30,21 @@ class LoginController extends Controller
     }
 
     /**
-     * Gère la connexion d’un utilisateur.
+     * Traite la tentative de connexion d'un utilisateur.
+     *
+     * @param Request $request Requête HTTP contenant les identifiants
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     public function login(Request $request)
     {
         Log::info('Tentative de connexion : ', ['email' => $request->email]);
 
         $validated = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string'
+            'email'   => 'required|email',
+            'password'=> 'required|string',
         ]);
 
         $user = $this->attempt($validated, $request->has('remember'));
-
 
         if (!$user) {
             Log::warning('Échec de connexion pour : ' . $request->email);
@@ -44,8 +55,8 @@ class LoginController extends Controller
 
         if ($request->ajax()) {
             return response()->json([
-                'success' => true,
-                'redirect' => route('dashboard')
+                'success'  => true,
+                'redirect' => route('dashboard'),
             ]);
         }
 
@@ -53,7 +64,11 @@ class LoginController extends Controller
     }
 
     /**
-     * Tente d’authentifier un utilisateur via ses credentials.
+     * Tente d'authentifier un utilisateur via ses identifiants.
+     *
+     * @param array $credentials [email, password]
+     * @param bool  $remember    Flag « Se souvenir de moi »
+     * @return array|false       Données utilisateur si succès, sinon false
      */
     public function attempt(array $credentials, bool $remember = false)
     {
@@ -87,7 +102,11 @@ class LoginController extends Controller
     }
 
     /**
-     * Retourne les erreurs de login.
+     * Formate et renvoie une réponse d'erreur de login.
+     *
+     * @param Request $request  Requête HTTP (pour savoir si AJAX)
+     * @param string  $message  Message d'erreur à retourner
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     private function sendErrorResponse(Request $request, $message)
     {
@@ -99,7 +118,9 @@ class LoginController extends Controller
     }
 
     /**
-     * Retourne l’utilisateur connecté (session ou remember_token).
+     * Récupère l'utilisateur actuellement authentifié (session ou cookie remember).
+     *
+     * @return array|null Données utilisateur ou null si non authentifié
      */
     public function getAuthenticatedUser()
     {
@@ -116,7 +137,9 @@ class LoginController extends Controller
     }
 
     /**
-     * Déconnecte l’utilisateur.
+     * Déconnecte l'utilisateur et purge la session/cookie.
+     *
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function logout()
     {
@@ -128,12 +151,15 @@ class LoginController extends Controller
     }
 
     /**
-     * Met à jour le mot de passe de l’utilisateur.
+     * Met à jour le mot de passe de l'utilisateur connecté.
+     *
+     * @param Request $request Requête contenant les champs current_password & new_password
+     * @return \Illuminate\Http\JsonResponse
      */
     public function updatePassword(Request $request)
     {
         $userId = session('id');
-        $user = Utilisateur::find($userId);
+        $user   = Utilisateur::find($userId);
 
         if (!$user) {
             return response()->json(['success' => false, 'message' => 'Utilisateur introuvable.'], 404);
@@ -141,7 +167,7 @@ class LoginController extends Controller
 
         $request->validate([
             'current_password' => 'required|string',
-            'new_password' => 'required|string|min:8|confirmed'
+            'new_password'     => 'required|string|min:8|confirmed',
         ]);
 
         if (!Hash::check($request->input('current_password'), $user['mot_de_passe'])) {
@@ -149,7 +175,7 @@ class LoginController extends Controller
         }
 
         $updated = Utilisateur::update($userId, [
-            'mot_de_passe' => Hash::make($request->input('new_password'))
+            'mot_de_passe' => Hash::make($request->input('new_password')),
         ]);
 
         if (!$updated) {
@@ -158,6 +184,4 @@ class LoginController extends Controller
 
         return response()->json(['success' => true, 'message' => 'Mot de passe mis à jour avec succès.']);
     }
-
-
 }
