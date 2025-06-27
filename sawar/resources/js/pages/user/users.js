@@ -76,7 +76,7 @@ function initUsersList() {
                 data: "est_verifie",
                 title: "Statut",
                 render: function(data) {
-                    return data === 'paid'
+                    return data
                         ? '<span class="badge bg-success">Actif</span>'
                         : '<span class="badge bg-danger">Inactif</span>';
                 }

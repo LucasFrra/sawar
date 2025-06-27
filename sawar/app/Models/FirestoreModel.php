@@ -5,14 +5,29 @@ namespace App\Models;
 use Google\Cloud\Firestore\FirestoreClient;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Class FirestoreModel
+ *
+ * Modèle abstrait de base pour interagir avec Firestore.
+ * Fournit une interface standard pour les opérations CRUD, requêtes conditionnelles et pagination.
+ *
+ * @package App\Models
+ */
 abstract class FirestoreModel
 {
+    /** @var string Nom de la collection Firestore ciblée */
     protected static $collection;
+
+    /** @var FirestoreClient|null Instance du client Firestore */
     protected static $firestore;
+
+    /** @var mixed Requête en cours (chaînage de where, etc.) */
     protected static $query;
 
     /**
-     * Initialise Firestore si ce n'est pas encore fait.
+     * Initialise la connexion Firestore à partir de la config Laravel.
+     *
+     * @return void
      */
     protected static function initFirestore()
     {
@@ -36,7 +51,10 @@ abstract class FirestoreModel
     }
 
     /**
-     * Crée un nouveau document.
+     * Crée un nouveau document dans Firestore.
+     *
+     * @param array $data Données du document
+     * @return string|null ID du document créé ou null en cas d'erreur
      */
     public static function create(array $data)
     {
@@ -53,7 +71,10 @@ abstract class FirestoreModel
     }
 
     /**
-     * Récupère un document par ID.
+     * Récupère un document par son ID.
+     *
+     * @param string $id ID du document
+     * @return array|null Données du document ou null s'il n'existe pas
      */
     public static function find(string $id)
     {
@@ -63,7 +84,11 @@ abstract class FirestoreModel
     }
 
     /**
-     * Met à jour un document.
+     * Met à jour un document existant.
+     *
+     * @param string $id ID du document
+     * @param array $data Données à mettre à jour
+     * @return bool True si succès, false sinon
      */
     public static function update(string $id, array $data)
     {
@@ -78,7 +103,10 @@ abstract class FirestoreModel
     }
 
     /**
-     * Supprime un document.
+     * Supprime un document Firestore.
+     *
+     * @param string $id ID du document
+     * @return bool True si succès, false sinon
      */
     public static function delete(string $id)
     {
@@ -93,7 +121,9 @@ abstract class FirestoreModel
     }
 
     /**
-     * Récupère tous les documents d'une collection.
+     * Récupère tous les documents de la collection.
+     *
+     * @return array Liste des documents
      */
     public static function all()
     {
@@ -111,7 +141,12 @@ abstract class FirestoreModel
     }
 
     /**
-     * Construit une requête conditionnelle (équivalent where d'Eloquent).
+     * Initialise une requête avec condition WHERE.
+     *
+     * @param string $field Nom du champ
+     * @param string $operator Opérateur Firestore (ex: '=', '>=', etc.)
+     * @param mixed $value Valeur du champ
+     * @return static Instance pour chaînage
      */
     public static function where(string $field, string $operator, $value)
     {
@@ -122,11 +157,13 @@ abstract class FirestoreModel
         }
 
         self::$query = self::$query->where($field, $operator, $value);
-        return new static(); // Permet le chaînage des requêtes
+        return new static();
     }
 
     /**
-     * Récupère un seul document correspondant à la requête.
+     * Exécute la requête en cours et retourne un seul résultat.
+     *
+     * @return array|null Premier document correspondant ou null
      */
     public static function first()
     {
@@ -135,7 +172,9 @@ abstract class FirestoreModel
     }
 
     /**
-     * Récupère tous les résultats de la requête en cours.
+     * Exécute la requête en cours et retourne tous les résultats.
+     *
+     * @return array Résultats de la requête
      */
     public static function getResults()
     {
@@ -144,7 +183,11 @@ abstract class FirestoreModel
     }
 
     /**
-     * Paginate les résultats d'une requête.
+     * Paginer les résultats d'une requête Firestore.
+     *
+     * @param int $limit Nombre de résultats par page
+     * @param string|null $lastDocId ID du dernier doc pour la pagination (facultatif)
+     * @return array Résultats paginés
      */
     public static function paginate(int $limit, string $lastDocId = null)
     {
@@ -164,7 +207,10 @@ abstract class FirestoreModel
     }
 
     /**
-     * Récupère la valeur maximale d'un champ, avec prise en compte des filtres where() éventuels.
+     * Retourne la valeur maximale d'un champ.
+     *
+     * @param string $field Nom du champ
+     * @return mixed|null Valeur max ou null
      */
     public static function max(string $field)
     {
@@ -175,7 +221,7 @@ abstract class FirestoreModel
             $query = $query->orderBy($field, 'DESC')->limit(1);
 
             $documents = $query->documents();
-            self::$query = null; // reset pour pas polluer les requêtes suivantes
+            self::$query = null;
 
             foreach ($documents as $doc) {
                 if ($doc->exists()) {
@@ -191,7 +237,11 @@ abstract class FirestoreModel
     }
 
     /**
-     * Exécute une requête Firestore et retourne les résultats.
+     * Exécute une requête Firestore.
+     *
+     * @param mixed $query Instance de requête Firestore
+     * @param int|null $limit Limite de résultats
+     * @return array|array|null Résultats de la requête
      */
     protected static function executeQuery($query, int $limit = null)
     {
@@ -208,25 +258,23 @@ abstract class FirestoreModel
             }
         }
 
-        // Réinitialiser la requête après exécution
         self::$query = null;
 
         return $limit === 1 ? ($results[0] ?? null) : $results;
     }
 
     /**
-     * Met à jour un document existant ou en crée un nouveau.
+     * Met à jour un document existant ou en crée un nouveau si non trouvé.
      *
-     * @param array $conditions Conditions de recherche (ex : ['user_id' => 123])
-     * @param array $data Données à mettre à jour ou créer
-     * @return array|null Le document créé ou mis à jour (avec ID)
+     * @param array $conditions Conditions à vérifier (ex: ['email' => 'test@mail.com'])
+     * @param array $data Données à mettre à jour ou insérer
+     * @return array|null Données du document après opération
      */
     public static function updateOrCreate(array $conditions, array $data)
     {
         self::initFirestore();
 
         try {
-            // Appliquer les conditions (équivalent where)
             $query = self::$firestore->collection(static::$collection);
             foreach ($conditions as $field => $value) {
                 $query = $query->where($field, '=', $value);
@@ -234,7 +282,6 @@ abstract class FirestoreModel
 
             $documents = $query->documents();
 
-            // Si un document existe, on le met à jour
             foreach ($documents as $doc) {
                 if ($doc->exists()) {
                     self::update($doc->id(), $data);
@@ -242,7 +289,6 @@ abstract class FirestoreModel
                 }
             }
 
-            // Sinon, on crée un nouveau document avec les conditions + data
             $docId = self::create(array_merge($conditions, $data));
             return array_merge(['id' => $docId], $conditions, $data);
         } catch (\Exception $e) {

@@ -4,8 +4,17 @@ namespace App\Models;
 
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Class Paiement
+ *
+ * Modèle Firestore pour la collection **paiements**.  
+ * Permet de récupérer les paiements liés à un utilisateur.
+ *
+ * @package App\Models
+ */
 class Paiement extends FirestoreModel
 {
+    /** @var string Nom de la collection Firestore */
     protected static $collection = 'paiements';
 
     /**
@@ -25,5 +34,4 @@ public static function getPaiementsParUtilisateur(string $userId): array
         return [];
     }
 }
-
 }

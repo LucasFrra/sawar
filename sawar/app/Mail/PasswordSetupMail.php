@@ -6,11 +6,25 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Mailable pour l'envoi d'un lien de création de mot de passe.
+ */
 class PasswordSetupMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /**
+     * Utilisateur concerné par l'envoi.
+     *
+     * @var object
+     */
     public $user;
+
+    /**
+     * URL de configuration du mot de passe.
+     *
+     * @var string
+     */
     public $url;
 
     /**
@@ -27,6 +41,8 @@ class PasswordSetupMail extends Mailable
 
     /**
      * Construit le contenu du mail.
+     *
+     * @return $this
      */
     public function build()
     {
