@@ -242,9 +242,10 @@ export function modalEditProjectForm(project) {
 
             <div class="mb-3">
                 <label for="projectLogo" class="form-label">URL du logo</label>
-                <input type="url" class="form-control" id="projectLogo" name="url_logo" value="${
+                <input type="file" class="form-control" id="projectLogo" name="url_logo" value="${
                     project.url_logo || ""
                 }">
+                <input type="hidden" name="current_logo" value="${project.url_logo}">
             </div>
 
             <div class="text-end">

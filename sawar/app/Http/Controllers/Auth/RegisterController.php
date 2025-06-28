@@ -137,13 +137,13 @@ class RegisterController extends Controller
                 'email' => $request->email,
                 'mot_de_passe' => Hash::make($request->mot_de_passe),
                 'est_actif' => true,
-                'abonnement' => "null", // valeur par défaut
-                'role' => "3wOSwIwqTVfG5f3Rw5Gt", // valeur par défaut
+                'abonnement' => "null",
+                'role' => "3wOSwIwqTVfG5f3Rw5Gt",
                 'organisation' => $org,
                 'est_verifie' => false,
                 'verification_code' => $verificationCode,
                 'created_at' => now(),
-                'url_image' => null,
+                'url_image' => "https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/4cfafe45-8ee5-48f1-97fe-50d7ae4d1a73.png",
             ];
 
             Utilisateur::create($userData);

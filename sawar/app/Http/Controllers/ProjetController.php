@@ -10,6 +10,7 @@ use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
 use App\Models\Role;
+use Google\Cloud\Storage\StorageClient;
 
 /**
  * Contrôleur pour la gestion des projets utilisateurs (Firestore).
@@ -102,9 +103,10 @@ class ProjetController extends BaseController
             // Upload du logo dans Firebase Storage
             $logoUrl = '';
             if ($request->hasFile('url_logo')) {
-                $file = $request->file('url_logo');
-                $path = $file->store('logos', 'firebase'); // utilise disk firebase
-                $logoUrl = Storage::disk('firebase')->url($path);
+                $logoUrl = '';
+                if ($request->hasFile('url_logo')) {
+                    $logoUrl = $this->uploadToFirebase($request->file('url_logo'));
+                }
             }
 
             $data = [
@@ -143,48 +145,50 @@ class ProjetController extends BaseController
     }
 
     /**
-     * Met à jour un projet Firestore.
-     * 
-     * @param  Request $request Champs à modifier :
-     *                          - nom         (string)
-     *                          - description (string)
-     *                          - manager     (string)
-     *                          - url_logo    (url|null)
-     * @param  string  $id      ID du projet
-     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     * Met à jour un projet + éventuel nouveau logo.
+     *
+     * @param Request $request Données (multipart : nom, description, manager, logo?)
+     * @param string  $id      ID Firestore du projet
+     * @return \Illuminate\Http\JsonResponse
      */
     public function updateProjet(Request $request, string $id)
     {
-        // return response()->json(['test' => $request]);
+        // ─── Validation ───────────────────────────────────────────────
         $request->validate([
-            'nom' => 'required|string',
+            'nom'         => 'required|string',
             'description' => 'required|string',
-            'manager' => 'required|string',
-            'url_logo' => 'nullable|url'
+            'manager'     => 'required|string',
+            'url_logo'        => 'nullable|image|max:2048',   // ← fichier
+            'current_logo'=> 'nullable|url'               // ← URL existante
         ]);
 
+        // ─── Récupération du projet ──────────────────────────────────
+        $projet = Projet::find($id);
+        if (!$projet) {
+            return response()->json(['message' => 'Projet introuvable'], 404);
+        }
+
+        // ─── Prépare les données à mettre à jour ─────────────────────
+        $data = [
+            'nom'         => $request->nom,
+            'description' => $request->description,
+            'manager'     => $request->manager,
+        ];
+
+        // ▲▼ Gestion du logo (nouveau fichier ou URL existante)
+        if ($request->hasFile('url_logo')) {
+            // Upload vers Firebase Storage
+            $data['url_logo'] = $this->uploadToFirebase($request->file('url_logo'), 'project_logos');
+        } elseif ($request->filled('current_logo')) {
+            $data['url_logo'] = $request->current_logo;
+        }
+
+        // ─── Persistance ─────────────────────────────────────────────
         try {
-            $projet = Projet::find($id);
-
-            if (!$projet) {
-                return response()->json(['message' => 'Projet introuvable'], 404);
-            }
-
-            $data = $request->except(['_token', '_method']);
-
-            Log::info("Mise à jour du projet ID: $id", $data);
-
-            $success = Projet::update($id, $data);
-
-            if (!$success) {
-                Log::error("Échec de la mise à jour du projet ID: $id");
-                return response()->json(['message' => 'Erreur lors de la mise à jour'], 500);
-            }
-
+            Projet::update($id, $data);
             return response()->json(['message' => 'Projet mis à jour avec succès']);
-
-        } catch (\Exception $e) {
-            Log::error("Exception lors de la mise à jour du projet ID: $id — " . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error("Échec update projet [$id] : " . $e->getMessage());
             return response()->json(['message' => 'Erreur serveur'], 500);
         }
     }
@@ -319,4 +323,36 @@ class ProjetController extends BaseController
         return response()->json(['message' => 'Project manager updated successfully']);
     }
 
+
+    /**
+     * Upload un fichier image dans Firebase Storage et renvoie son URL publique.
+     *
+     * @param \Illuminate\Http\UploadedFile $file  fichier uploadé
+     * @param string                        $dir   dossier cible (ex: project_logos)
+     * @return string URL publique
+     */
+    private function uploadToFirebase($file, string $dir = 'project_logos'): string
+    {
+        // init client
+        $storage = new StorageClient([
+            'projectId'   => config('firebase.project_id'),
+            'keyFilePath' => config('firebase.credentials'),
+        ]);
+        $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+        // nom unique
+        $filename = $dir . '/' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+        // upload
+        $bucket->upload(
+            file_get_contents($file->getRealPath()),
+            [
+                'name'          => $filename,
+                'predefinedAcl' => 'publicRead',
+                'metadata'      => ['contentType' => $file->getMimeType()],
+            ]
+        );
+
+        return 'https://storage.googleapis.com/' . $bucket->name() . '/' . $filename;
+    }
 }
