@@ -88,7 +88,7 @@ function initUsersList() {
                     return `
                     <div class="d-flex align-items-center">
                         <div class="me-4">
-                            <i class="bi bi-person-circle fs-3 text-secondary"></i>
+                            <img src="${data.url_image}" class="rounded-circle" alt="Logo" style="width: 45px; height: 45px;">
                         </div>
                         <div class="d-flex flex-column">
                             ${data.email}

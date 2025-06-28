@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cookie;
+use Google\Cloud\Storage\StorageClient;
+
 
 /**
  * Contrôleur pour la gestion des utilisateurs.
@@ -356,6 +358,7 @@ class UtilisateurController extends BaseController
                 'prenom' => $user['prenom'],
                 'nom' => $user['nom'],
                 'email' => $user['email'],
+                'url_image' => $user['url_image'],
                 'nom_entreprise' => $user['organisation']['nom'] ?? '',
                 'logo_entreprise' => $user['organisation']['url_logo'] ?? ''
             ]
@@ -363,87 +366,75 @@ class UtilisateurController extends BaseController
     }
 
     /**
-     * Met à jour les infos d'un utilisateur et de son organisation.
-     * @param Request $request
-     * @param string $id ID de l'utilisateur
+     * Met à jour les infos d’un utilisateur + organisation
+     * (upload logo & profil vers Firebase Storage).
+     *
+     * @param Request $request  Form-data (fields + fichiers)
+     * @param string  $id       ID Firestore de l’utilisateur
      * @return \Illuminate\Http\JsonResponse
      */
     public function update(Request $request, $id)
     {
-        $utilisateur = Utilisateur::find($id);
-
-        if (!$utilisateur) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Utilisateur introuvable.'
-            ], 404);
+        $user = Utilisateur::find($id);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Utilisateur introuvable.'], 404);
         }
 
-        // Récupérer l'organisation liée à l'utilisateur
-        $organisationId = $utilisateur['organisation'] ?? null;
-
+        $organisationId = $user['organisation'] ?? null;
         if (!$organisationId) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Organisation non trouvée pour cet utilisateur.'
-            ], 404);
+            return response()->json(['success' => false, 'message' => 'Organisation introuvable.'], 404);
         }
 
+        /** ───── Validation ───── */
         $request->validate([
-            'prenom' => 'required|string|max:255',
-            'nom' => 'required|string|max:255',
-            'email' => 'required|email',
+            'prenom'         => 'required|string|max:255',
+            'nom'            => 'required|string|max:255',
+            'email'          => 'required|email',
             'nom_entreprise' => 'required|string|max:255',
-            'logo' => 'nullable|image|max:2048',
+            'logo'           => 'nullable|image|max:2048',
+            'profil'         => 'nullable|image|max:2048',
         ]);
 
+        /** ───── Préparation des données ───── */
         $userData = [
-            'prenom' => $request->input('prenom'),
-            'nom' => $request->input('nom'),
-            'email' => $request->input('email'),
+            'prenom' => $request->prenom,
+            'nom'    => $request->nom,
+            'email'  => $request->email,
         ];
-
         if ($request->filled('nouveau_mdp')) {
-            $userData['mot_de_passe'] = Hash::make($request->input('nouveau_mdp'));
+            $userData['mot_de_passe'] = Hash::make($request->nouveau_mdp);
         }
 
-        $orgData = [
-            'nom' => $request->input('nom_entreprise'),
-        ];
+        $orgData = ['nom' => $request->nom_entreprise];
 
+        /** ───── Upload images vers Firebase Storage ───── */
+        $bucketPath = 'images';                   // dossier racine dans le bucket
         if ($request->hasFile('logo')) {
-            $orgData['url_logo'] = $request->file('logo')->store('logos', 'public');
+            $orgData['url_logo'] = $this->uploadToFirebase($request->file('logo'), $bucketPath);
         } elseif ($request->filled('current_logo')) {
-            $orgData['url_logo'] = $request->input('current_logo');
+            $orgData['url_logo'] = $request->current_logo;
         }
 
         try {
-            // 🔁 Update utilisateur
-            Utilisateur::update($id, $userData);
+            if ($request->hasFile('profil')) {
+                $userData['url_image'] = $this->uploadToFirebase($request->file('profil'), $bucketPath);
+            } elseif ($request->filled('current_profil')) {
+                $userData['url_image'] = $request->current_profil;
+            }
 
-            // 🔁 Update organisation
+            /** ───── Persistance ───── */
+            Utilisateur::update($id, $userData);
             Organisation::update($organisationId, $orgData);
 
-            // Met à jour la session utilisateur
-            $utilisateurMisAJour = Utilisateur::find($id);
-            $organisation = Organisation::find($organisationId);
-
+            // MAJ session
             session([
                 'user' => array_merge(
-                    $utilisateurMisAJour,
-                    [
-                        'organisation' => $organisation
-                    ]
+                    Utilisateur::find($id),
+                    ['organisation' => Organisation::find($organisationId)]
                 )
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Profil mis à jour avec succès.',
-                'user' => $utilisateurMisAJour,
-                'organisation' => $organisation
-            ]);
-
+            return response()->json(['success' => true, 'message' => 'Profil mis à jour !']);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -451,7 +442,38 @@ class UtilisateurController extends BaseController
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
 
+    /**
+     * Upload un fichier image vers Firebase Storage et renvoie son URL publique.
+     *
+     * @param \Illuminate\Http\UploadedFile $file
+     * @param string                        $folder Dossier cible dans le bucket
+     * @return string                       URL publique
+     */
+    private function uploadToFirebase($file, string $folder): string
+    {
+        // Init client
+        $storage = new StorageClient([
+            'projectId'   => config('firebase.project_id'),
+            'keyFilePath' => config('firebase.credentials'),
+        ]);
+        $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+        // Nom unique – on garde l’extension d’origine
+        $filename  = $folder . '/' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+        // Upload + ACL publicRead
+        $bucket->upload(
+            file_get_contents($file->getRealPath()),
+            [
+                'name'          => $filename,
+                'predefinedAcl' => 'publicRead',
+                'metadata'      => ['contentType' => $file->getMimeType()],
+            ]
+        );
+
+        return 'https://storage.googleapis.com/' . $bucket->name() . '/' . $filename;
     }
 
     /**
@@ -546,7 +568,7 @@ class UtilisateurController extends BaseController
             'abonnement' => session('user')['abonnement'],
             'password_reset_token' => $token,
             'created_at' => now()->toDateTimeString(),
-            'url_image' => null,
+            'url_image' => "https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/4cfafe45-8ee5-48f1-97fe-50d7ae4d1a73.png",
         ];
 
         $userId = Utilisateur::create($userData);
