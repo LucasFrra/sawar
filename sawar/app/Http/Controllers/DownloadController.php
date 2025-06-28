@@ -6,6 +6,7 @@ use App\Models\Fichier;
 use Google\Cloud\Storage\StorageClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Class DownloadController
@@ -37,13 +38,14 @@ class DownloadController extends Controller
 
             // Récupération du fichier en base Firestore
             $fichier = Fichier::find($fileId);
-            if (!$fichier) {
+
+            if (empty($fichier)) {
                 Log::error("Fichier introuvable : " . $fileId);
                 return response()->json(['error' => 'Fichier non trouvé.'], 404);
             }
 
-            $fileName = $fichier['nom'] . '.ifc';
-            $object   = $bucket->object('uploads/' . $fileName);
+            $fileName = $fichier['nom'] . '.zip';
+            $object   = $bucket->object('uploads' . '/' . Str::slug(session('user')['organisation']['nom']) . '/' . $fichier['upload_id'] . '/' . $fichier['nom'] . '/' . $fileName);
 
             if ($object->exists()) {
                 $content  = $object->downloadAsString();
