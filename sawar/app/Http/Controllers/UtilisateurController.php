@@ -308,7 +308,7 @@ class UtilisateurController extends BaseController
     {
         $ids = $request->all();
 
-        if (!is_array($ids) || empty($ids)) {
+        if (empty($ids)) {
             return response()->json(['success' => false, 'message' => 'Aucun ID fourni.'], 400);
         }
 

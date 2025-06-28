@@ -49,8 +49,11 @@ class FichierController extends BaseController
     {
         $user = session('user');
         $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
+      
+        // Récupère les droits de l'utilisateur
         $droits = FichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
 
+        // Indexe les droits par ID de fichier
         $droitsParFichier = [];
         foreach ($droits as $droit) {
             $droitsParFichier[$droit['fichier']] = [
@@ -77,6 +80,7 @@ class FichierController extends BaseController
     public function show($id)
     {
         $user = session('user');
+      
         $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();
@@ -103,6 +107,7 @@ class FichierController extends BaseController
     public function destroy($id)
     {
         $user = session('user');
+      
         $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();

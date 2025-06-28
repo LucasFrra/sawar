@@ -47,12 +47,8 @@ class ContactController extends Controller
         $data = $request->all();
 
         try {
-            // Envoi de l'e-mail vers l'adresse définie dans .env
-            Mail::to(env('CONTACT_EMAIL'))->send(new ContactMail($data));
-
-            return redirect()
-                ->route('contact.show')
-                ->with('success', 'Votre message a été envoyé avec succès!');
+            Mail::to(config('services.contact_mail'))->send(new ContactMail($data));
+            return redirect()->route('contact.show')->with('success', 'Votre message a été envoyé avec succès!');
         } catch (Exception $e) {
             Log::error('Erreur lors de l\'envoi de l\'email: ' . $e->getMessage());
 

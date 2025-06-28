@@ -44,9 +44,9 @@ class PasswordResetLinkController extends Controller
 
             $data = [
                 'url' => route('password.reset', [
-                    'token' => $authenticationService->createToken('password_reset'),
+                    'token' => $authenticationService->createToken(),
                     'email' => $user['email'],
-                    'redirect_to' => $redirect_to ?? url("/home"),
+                    'redirect_to' => url("/home"),
                 ]),
             ];
 

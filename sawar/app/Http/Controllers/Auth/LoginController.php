@@ -74,12 +74,12 @@ class LoginController extends Controller
     {
         $user = Utilisateur::getUserFullDataByEmail($credentials['email']);
 
-        if (!is_array($user) || empty($user) || !isset($user['email'])) {
+        if (empty($user) || !isset($user['email'])) {
             Log::warning("Utilisateur introuvable ou données invalides : " . $credentials['email']);
             return false;
         }
 
-        if (!$user || !isset($user['mot_de_passe'])) {
+        if (!isset($user['mot_de_passe'])) {
             Log::warning("Champ 'mot_de_passe' manquant pour : " . $credentials['email']);
             return false;
         }
@@ -130,7 +130,7 @@ class LoginController extends Controller
 
         if ($rememberToken = Cookie::get('remember_token')) {
             $users = Utilisateur::where('remember_token', '=', $rememberToken)->getResults();
-            return is_array($users) && !empty($users) ? reset($users) : null;
+            return !empty($users) ? reset($users) : null;
         }
 
         return null;

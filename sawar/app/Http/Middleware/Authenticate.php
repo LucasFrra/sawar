@@ -37,7 +37,7 @@ class Authenticate
                 $user = Utilisateur::where('remember_token', '=', $rememberToken)->first();
 
                 if ($user) {
-                    session(['user_id' => $user->id, 'user' => $user]);
+                    session(['user_id' => $user['id'], 'user' => $user]);
                 }
             }
         }
