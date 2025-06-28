@@ -35,8 +35,8 @@ return [
         ],
     ],
 
-    'serene' => [
-        'api_key' => env('API_SERENE_KEY'),   // ← garde env ici, c’est OK
+    'sirene' => [
+        'api_key' => env('API_SIRENE_KEY'),
     ],
 
     'contact_mail' => env('CONTACT_EMAIL'),
