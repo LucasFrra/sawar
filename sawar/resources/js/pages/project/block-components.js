@@ -1,16 +1,36 @@
+/**
+ * @module project
+ */
+
 import { formatDate } from "../../utils/utils";
 
 /**
- * Génère la card d'abonnement avec les données réelles
- * @param {Object} subscription - Info sur l'abonnement
- * @returns {HTMLElement} - Élément HTML de la carte
+ * @typedef {Object} Subscription
+ * @property {number|string|Date} date
+ * @property {'mensuel'|'annuel'} periode
+ *
+ * @typedef {Object} ProjectInfo
+ * @property {string} id
+ * @property {string} nom
+ * @property {string} description
+ * @property {number} count_files
+ * @property {string|number|Date} date
+ * @property {string} url_logo
+ */
+
+/**
+ * Build subscription card from data.
+ *
+ * @param {Subscription} subscription
+ * @export
+ * @returns {HTMLElement}
  */
 export function createSubscriptionCard(subscription) {
     const div = document.createElement("div");
     div.className = "card shadow-sm";
     div.id = "subscription_card";
 
-    // Convertit Firestore timestamp (en ms ou sec) en Date JS
+    /* Normalize Firestore timestamp → Date */
     const timestamp =
         typeof subscription.date === "number" && subscription.date < 1e12
             ? subscription.date * 1000
@@ -21,7 +41,6 @@ export function createSubscriptionCard(subscription) {
     let is_active = false;
     let date_fin = null;
 
-    // Calcule date de fin selon la période
     if (subscription.periode === "mensuel") {
         date_fin = new Date(startDate);
         date_fin.setMonth(date_fin.getMonth() + 1);
@@ -30,7 +49,6 @@ export function createSubscriptionCard(subscription) {
         date_fin.setFullYear(date_fin.getFullYear() + 1);
     }
 
-    // Vérifie si l'abonnement est toujours actif
     is_active = date_fin > today;
 
     const text = is_active
@@ -61,9 +79,11 @@ export function createSubscriptionCard(subscription) {
 }
 
 /**
- * Génère la card de type skeleton (chargement)
- * @param {string} message - Message affiché pendant le chargement (par défaut "Chargement...")
- * @returns {HTMLElement} - Élément HTML du skeleton
+ * Build loading skeleton for subscription.
+ *
+ * @param {string} [message="Chargement..."]
+ * @export
+ * @returns {HTMLElement}
  */
 export function createSubscriptionSkeleton(message = "Chargement...") {
     const div = document.createElement("div");
@@ -88,9 +108,11 @@ export function createSubscriptionSkeleton(message = "Chargement...") {
 }
 
 /**
- * Génère la card d'abonnement avec les données réelles
- * @param {Object} subscription - Info sur l'abonnement
- * @returns {HTMLElement} - Élément HTML de la carte
+ * Build project card from data.
+ *
+ * @param {ProjectInfo} project
+ * @export
+ * @returns {HTMLElement}
  */
 export function createProjectCard(project) {
     const div = document.createElement("div");
@@ -122,9 +144,11 @@ export function createProjectCard(project) {
 }
 
 /**
- * Génère la card de type skeleton (chargement)
- * @param {string} message - Message affiché pendant le chargement (par défaut "Chargement...")
- * @returns {HTMLElement} - Élément HTML du skeleton
+ * Build loading skeleton for project card.
+ *
+ * @param {string} [message="Chargement..."]
+ * @export
+ * @returns {HTMLElement}
  */
 export function createProjectSkeleton(message = "Chargement...") {
     const div = document.createElement("div");
@@ -149,8 +173,9 @@ export function createProjectSkeleton(message = "Chargement...") {
 }
 
 /**
- * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
- * @returns {string} - Template HTML du formulaire
+ * Modal form: add project.
+ * @export
+ * @returns {string}
  */
 export function modalAddProjectForm() {
     return `
@@ -183,9 +208,11 @@ export function modalAddProjectForm() {
 }
 
 /**
- * Génère un formulaire HTML pré-rempli pour éditer un projet
- * @param {Object} project - Données du projet à éditer
- * @returns {string} - Formulaire HTML
+ * Modal form: edit project (pre-filled).
+ *
+ * @param {ProjectInfo} project
+ * @export
+ * @returns {string}
  */
 export function modalEditProjectForm(project) {
     return `
@@ -228,8 +255,9 @@ export function modalEditProjectForm(project) {
 }
 
 /**
- * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
- * @returns {string} - Template HTML du formulaire
+ * Modal form: add user to project.
+ * @export
+ * @returns {string}
  */
 export function modalAddUserForm() {
     return `
@@ -257,8 +285,9 @@ export function modalAddUserForm() {
 }
 
 /**
- * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
- * @returns {string} - Template HTML du formulaire
+ * Modal form: add file to project.
+ * @export
+ * @returns {string}
  */
 export function modalAddFileForm() {
     return `

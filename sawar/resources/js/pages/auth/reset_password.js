@@ -1,12 +1,22 @@
+/**
+ * @module auth
+ */
+
 import Swal from "sweetalert2";
 
+/**
+ * Initializes password reset page.
+ * Handles password visibility toggles, field validation and async submission.
+ *
+ * @function initResetPassword
+ * @export
+ * @returns {void}
+ */
 export function initResetPassword() {
-    console.log("✅ Page de réinitialisation de mot de passe chargée !");
-
-    /**
-     * Fonction pour afficher ou masquer le mot de passe
-     */
-    let togglePasswordButtons = document.querySelectorAll(".btn-toggle-password");
+    /* ---------- Toggle password visibility ---------- */
+    let togglePasswordButtons = document.querySelectorAll(
+        ".btn-toggle-password"
+    );
     togglePasswordButtons.forEach((button) => {
         button.addEventListener("click", function () {
             let passwordInput = this.previousElementSibling;
@@ -24,13 +34,11 @@ export function initResetPassword() {
         });
     });
 
-    /**
-     * Gestion de la soumission du formulaire de réinitialisation de mot de passe
-     */
+    /* ---------- Form submit ---------- */
+    /** @type {HTMLFormElement|null} */
     let resetPasswordForm = document.getElementById("resetPasswordForm");
 
     if (resetPasswordForm) {
-        console.log("🔹 Formulaire de réinitialisation de mot de passe trouvé !");
         resetPasswordForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
@@ -38,14 +46,14 @@ export function initResetPassword() {
             let requiredFields = document.querySelectorAll(".required-field");
             let missingFields = false;
 
-            let submitButton = resetPasswordForm.querySelector("button[type='submit']");
-            let originalButtonText = submitButton.innerHTML; // Sauvegarde du texte initial du bouton
+            let submitButton = resetPasswordForm.querySelector(
+                "button[type='submit']"
+            );
+            let originalButtonText = submitButton.innerHTML;
 
-            // Ajout du loader et désactivation du bouton
             submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-3" role="status" aria-hidden="true"></span> Réinitialisation en cours...`;
             submitButton.disabled = true;
 
-            // Vérification des champs requis
             requiredFields.forEach((field) => {
                 if (!field.value.trim()) {
                     missingFields = true;
@@ -63,18 +71,19 @@ export function initResetPassword() {
                     confirmButtonText: "OK",
                 });
 
-                // Réactiver le bouton en cas d'erreur
                 submitButton.innerHTML = originalButtonText;
                 submitButton.disabled = false;
                 return;
             }
 
-            // Vérification de la validité du mot de passe
             let passwordInput = document.getElementById("password");
-            let passwordConfirmationInput = document.getElementById("password_confirmation");
+            let passwordConfirmationInput = document.getElementById(
+                "password_confirmation"
+            );
             let password = passwordInput.value;
             let passwordConfirmation = passwordConfirmationInput.value;
-            let passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+            let passwordRegex =
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
 
             if (!passwordRegex.test(password)) {
                 Swal.fire({
@@ -102,7 +111,6 @@ export function initResetPassword() {
                 return;
             }
 
-            // Envoi de la requête AJAX avec fetch()
             fetch(this.action, {
                 method: "POST",
                 body: formData,
@@ -115,9 +123,7 @@ export function initResetPassword() {
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("✅ Réponse du serveur :", data);
-
-                    if (data.status === 'error') {
+                    if (data.status === "error") {
                         Swal.fire({
                             title: "Erreur",
                             text: data.message,
@@ -137,12 +143,14 @@ export function initResetPassword() {
                         });
                     }
 
-                    // Réactiver le bouton après réception de la réponse
                     submitButton.innerHTML = originalButtonText;
                     submitButton.disabled = false;
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur lors de la réinitialisation :", error);
+                    console.error(
+                        "Erreur lors de la réinitialisation :",
+                        error
+                    );
                     Swal.fire({
                         title: "Erreur",
                         text: "Une erreur inattendue s'est produite.",
@@ -150,16 +158,14 @@ export function initResetPassword() {
                         confirmButtonText: "OK",
                     });
 
-                    // Réactiver le bouton après une erreur réseau
                     submitButton.innerHTML = originalButtonText;
                     submitButton.disabled = false;
                 });
         });
-    } else {
-        console.warn("⚠️ Formulaire de réinitialisation de mot de passe introuvable !");
     }
 }
 
+/* ---------- Auto-init ---------- */
 document.addEventListener("DOMContentLoaded", function () {
     initResetPassword();
 });

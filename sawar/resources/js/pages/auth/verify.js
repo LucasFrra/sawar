@@ -1,6 +1,20 @@
+/**
+ * @module auth
+ */
+
 import Swal from "sweetalert2";
 
+/**
+ * Initializes verification page behavior.
+ * Handles code verification and resend code logic with validation and feedback.
+ *
+ * @function initVerify
+ * @export
+ * @returns {void}
+ */
 export function initVerify() {
+    /* ---------- Code verification form ---------- */
+    /** @type {HTMLFormElement|null} */
     const verifyForm = document.getElementById("verifyForm");
 
     if (verifyForm) {
@@ -11,15 +25,20 @@ export function initVerify() {
             let code = codeInput.value.trim();
 
             if (!code || code.length !== 6) {
-                Swal.fire("Erreur", "Le code doit être composé de 6 chiffres.", "error");
+                Swal.fire(
+                    "Erreur",
+                    "Le code doit être composé de 6 chiffres.",
+                    "error"
+                );
                 return;
             }
 
             const formData = new FormData(this);
-            const submitButton = verifyForm.querySelector('button[type="submit"]');
+            const submitButton = verifyForm.querySelector(
+                'button[type="submit"]'
+            );
             const originalText = submitButton.innerHTML;
 
-            // Désactive le bouton et ajoute un spinner
             submitButton.disabled = true;
             submitButton.innerHTML = `<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Vérification...`;
 
@@ -28,21 +47,27 @@ export function initVerify() {
                 body: formData,
                 headers: {
                     "X-Requested-With": "XMLHttpRequest",
-                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                    "X-CSRF-TOKEN": document
+                        .querySelector('meta[name="csrf-token"]')
+                        .getAttribute("content"),
                 },
             })
                 .then((response) => response.json())
                 .then((data) => {
-                    console.log("✅ Réponse de vérification :", data);
-
                     if (!data.success) {
-                        Swal.fire("Erreur", data.message || "Code invalide.", "error");
+                        Swal.fire(
+                            "Erreur",
+                            data.message || "Code invalide.",
+                            "error"
+                        );
                         submitButton.innerHTML = originalText;
                         submitButton.disabled = false;
                     } else {
                         Swal.fire({
                             title: "Succès",
-                            text: data.message || "Votre compte a été vérifié avec succès.",
+                            text:
+                                data.message ||
+                                "Votre compte a été vérifié avec succès.",
                             icon: "success",
                             confirmButtonText: "OK",
                         }).then(() => {
@@ -51,14 +76,20 @@ export function initVerify() {
                     }
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur réseau :", error);
-                    Swal.fire("Erreur", "Une erreur inattendue s'est produite.", "error");
+                    console.error("Erreur réseau :", error);
+                    Swal.fire(
+                        "Erreur",
+                        "Une erreur inattendue s'est produite.",
+                        "error"
+                    );
                     submitButton.innerHTML = originalText;
                     submitButton.disabled = false;
                 });
         });
     }
 
+    /* ---------- Resend code form ---------- */
+    /** @type {HTMLFormElement|null} */
     const resendForm = document.getElementById("resendForm");
     if (resendForm) {
         resendForm.addEventListener("submit", function (event) {
@@ -84,22 +115,32 @@ export function initVerify() {
                     if (data.success) {
                         Swal.fire("Succès", data.message, "success");
                     } else {
-                        Swal.fire("Erreur", data.message || "Échec de l’envoi du code.", "error");
+                        Swal.fire(
+                            "Erreur",
+                            data.message || "Échec de l’envoi du code.",
+                            "error"
+                        );
                     }
                     resendButton.innerHTML = originalText;
                     resendButton.disabled = false;
                 })
                 .catch((error) => {
-                    console.error("❌ Erreur lors de la requête de renvoi de code :", error);
-                    Swal.fire("Erreur", "Une erreur inattendue s'est produite.", "error");
+                    console.error(
+                        "Erreur lors de la requête de renvoi de code :",
+                        error
+                    );
+                    Swal.fire(
+                        "Erreur",
+                        "Une erreur inattendue s'est produite.",
+                        "error"
+                    );
                     resendButton.innerHTML = originalText;
                     resendButton.disabled = false;
                 });
         });
     }
 
-
-    // Messages Laravel (depuis le backend en cas de redirection)
+    /* ---------- Laravel flash messages ---------- */
     const successMessage = document.body.dataset.successMessage;
     const errorMessage = document.body.dataset.errorMessage;
 
@@ -112,6 +153,7 @@ export function initVerify() {
     }
 }
 
+/* ---------- Auto-init ---------- */
 document.addEventListener("DOMContentLoaded", () => {
     initVerify();
 });

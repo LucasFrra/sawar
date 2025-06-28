@@ -1,9 +1,35 @@
+/**
+ * @module plan-tarif
+ */
+
 import "../../app.js";
 
+/**
+ * @typedef {Object} Abonnement
+ * @property {string} type
+ * @property {number} tarif
+ * @property {string} stripe_price_id
+ * @property {string[]} [description]
+ */
+
+/**
+ * Initialize pricing page interactions.
+ *
+ * @function initHome
+ * @export
+ * @returns {void}
+ */
 export function initHome() {
     initTarifSwitch();
 }
 
+/**
+ * Attach change listener to toggle pricing cards (monthly/annual).
+ *
+ * @function initTarifSwitch
+ * @private
+ * @returns {void}
+ */
 function initTarifSwitch() {
     const switchBtn = document.getElementById("tarifSwitch");
     const container = document.getElementById("tarifCards");
@@ -53,6 +79,13 @@ function initTarifSwitch() {
     });
 }
 
+/**
+ * Attach click event to subscription buttons and handle checkout redirection.
+ *
+ * @function attachSubscribeListeners
+ * @private
+ * @returns {void}
+ */
 function attachSubscribeListeners() {
     document.querySelectorAll(".btn-subscribe").forEach((btn) => {
         btn.addEventListener("click", async (e) => {
@@ -65,7 +98,9 @@ function attachSubscribeListeners() {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content,
+                        "X-CSRF-TOKEN": document.querySelector(
+                            'meta[name="csrf-token"]'
+                        ).content,
                     },
                     body: JSON.stringify({ price_id: priceId }),
                 });
@@ -81,7 +116,11 @@ function attachSubscribeListeners() {
                 if (res.ok && data.url) {
                     window.location.href = data.url;
                 } else {
-                    Swal.fire("Erreur", data.error || "Une erreur est survenue.", "error");
+                    Swal.fire(
+                        "Erreur",
+                        data.error || "Une erreur est survenue.",
+                        "error"
+                    );
                 }
             } catch (error) {
                 Swal.fire("Erreur", "Erreur inattendue.", "error");
@@ -90,6 +129,7 @@ function attachSubscribeListeners() {
     });
 }
 
+/* Auto-init */
 document.addEventListener("DOMContentLoaded", function () {
     initHome();
     attachSubscribeListeners();

@@ -1,3 +1,7 @@
+/**
+ * @module project
+ */
+
 import "../../app.js";
 
 import {
@@ -13,7 +17,26 @@ let usersTable;
 let CURRENT_PROJECT_MANAGER;
 
 /**
- * Initialise la vue projet (UI + chargement des données)
+ * @typedef {Object} ProjectUser
+ * @property {string} id
+ * @property {string} nom
+ * @property {string} prenom
+ * @property {string} email
+ *
+ * @typedef {Object} ProjectFile
+ * @property {string} id
+ * @property {string} nom
+ * @property {string} chemin_acces
+ * @property {string} date_creation
+ * @property {string[]} droit
+ */
+
+/**
+ * Initialize project view (UI + data).
+ *
+ * @function initProject
+ * @export
+ * @returns {void}
  */
 export function initProject() {
     $("#header_item_home").addClass("fw-semibold").removeClass("text-muted");
@@ -27,7 +50,10 @@ export function initProject() {
 }
 
 /**
- * Initialise les tableaux (DataTables)
+ * Initialize all DataTables (users + files).
+ *
+ * @function initDataTables
+ * @returns {void}
  */
 function initDataTables() {
     initUsersList();
@@ -35,7 +61,10 @@ function initDataTables() {
 }
 
 /**
- * Initialise le tableau des utilisateurs associés au projet
+ * Initialize user table for current project.
+ *
+ * @function initUsersList
+ * @returns {void}
  */
 function initUsersList() {
     usersTable = $("#users_list").DataTable({
@@ -50,10 +79,14 @@ function initUsersList() {
         lengthChange: false,
         pagingType: "simple_numbers",
         language: { url: "/translations/datatable/fr-FR.json" },
+        /**
+         * @type {Array}
+         */
         columns: [
             {
                 data: null,
                 title: "Utilisateurs",
+                /** @param {ProjectUser} data */
                 render: (data) => `
                     <div class="d-flex align-items-center">
                         <div class="mx-4">
@@ -68,12 +101,14 @@ function initUsersList() {
             {
                 data: null,
                 title: "Role",
+                /** @param {ProjectUser} data */
                 render: (data) =>
                     data.id === CURRENT_PROJECT_MANAGER
                         ? '<span class="badge bg-primary">Manager</span>'
                         : '<span class="badge bg-warning">Technicien</span>',
             },
         ],
+        /** @param {HTMLElement} row @param {ProjectUser} data */
         rowCallback: function (row, data) {
             $(row).addClass("clickable-user-row");
             $(row).css("cursor", "pointer");
@@ -83,7 +118,10 @@ function initUsersList() {
 }
 
 /**
- * Charge les infos du projet courant et met à jour l'UI
+ * Load and display current project data in UI.
+ *
+ * @function initCurrentProject
+ * @returns {Promise<void>}
  */
 function initCurrentProject() {
     const container = document.querySelector("#current_project_container");
@@ -96,7 +134,6 @@ function initCurrentProject() {
         .then((data) => {
             if (!data || !data.id) throw new Error("Aucun projet trouvé");
 
-            // CURRENT_PROJECT_ID = data[0].id;
             CURRENT_PROJECT_MANAGER = data.manager;
 
             container.innerHTML = "";
@@ -113,7 +150,10 @@ function initCurrentProject() {
 }
 
 /**
- * Initialise le tableau des fichiers du projet
+ * Initialize file table for current project.
+ *
+ * @function initFilesList
+ * @returns {void}
  */
 function initFilesList() {
     projectsTable = $("#files_list").DataTable({
@@ -135,10 +175,14 @@ function initFilesList() {
         language: {
             url: "/translations/datatable/fr-FR.json",
         },
+        /**
+         * @type {Array}
+         */
         columns: [
             {
                 data: null,
                 title: "Nom",
+                /** @param {ProjectFile} data */
                 render: (data) => {
                     const path = data.chemin_acces || "";
                     const match = path.match(/\.([a-zA-Z0-9]+)(\?|$)/);
@@ -149,6 +193,7 @@ function initFilesList() {
             {
                 data: "date_creation",
                 title: "Date de création",
+                /** @param {string} data */
                 render: (data) => {
                     return data
                         ? formatDateAndTime(new Date(data), "dd/MM/yyyy HH:mm")
@@ -158,6 +203,7 @@ function initFilesList() {
             {
                 data: "droit",
                 title: "Actions",
+                /** @param {string[]} data */
                 render: (data) => {
                     let buttons = "";
                     if (data.includes("read")) {
@@ -180,6 +226,7 @@ function initFilesList() {
                 },
             },
         ],
+        /** @param {HTMLElement} row @param {ProjectFile} data */
         rowCallback: function (row, data) {
             $(row).addClass("clickable-file-row");
             $(row).css("cursor", "pointer");
@@ -189,10 +236,13 @@ function initFilesList() {
 }
 
 /**
- * Applique les listeners (clics sur les boutons)
+ * Attach all UI event listeners (delete, download, upload, modals).
+ *
+ * @function applyListeners
+ * @returns {void}
  */
 function applyListeners() {
-    // Suppression projet
+    /* ---------- Delete file ---------- */
     $(document).on("click", ".delete-file", function () {
         const id = $(this).data("id");
 
@@ -222,6 +272,7 @@ function applyListeners() {
         });
     });
 
+    /* ---------- Download file ---------- */
     $(document).on("click", ".download-file", function () {
         const id = $(this).closest(".clickable-file-row").data("id");
 
@@ -259,6 +310,7 @@ function applyListeners() {
             });
     });
 
+    /* ---------- Open edit file modal ---------- */
     $(document).on("click", ".edit-file", function () {
         const id = $(this).closest(".clickable-file-row").data("id");
         $.ajax({
@@ -275,6 +327,7 @@ function applyListeners() {
         });
     });
 
+    /* ---------- Open new user modal ---------- */
     $("#new-user-modal-opener").on("click", function () {
         const modalBody = $(modal).find(".modal-body");
         const modalTitle = $(modal).find(".modal-title");
@@ -299,6 +352,7 @@ function applyListeners() {
         });
     });
 
+    /* ---------- Open new file modal ---------- */
     $("#new-file-modal-opener").on("click", function () {
         const modalBody = $(modal).find(".modal-body");
         const modalTitle = $(modal).find(".modal-title");
@@ -316,13 +370,13 @@ function applyListeners() {
         });
     });
 
+    /* ---------- Add user submit ---------- */
     $(document).on("submit", "#addUserForm", function (e) {
         e.preventDefault();
 
         const form = $(this)[0];
         const formData = new FormData(form);
 
-        // Add project ID to form data if not already included
         if (!formData.has("projet_id")) {
             formData.append("projet_id", CURRENT_PROJECT_ID);
         }
@@ -343,7 +397,7 @@ function applyListeners() {
                     "Utilisateur ajouté avec succès.",
                     "success"
                 );
-                usersTable.ajax.reload(null, false); // Reload users table instead of projects table
+                usersTable.ajax.reload(null, false);
             })
             .catch((xhr) => {
                 Swal.fire(
@@ -354,27 +408,29 @@ function applyListeners() {
             });
     });
 
+    /* ---------- Add file submit (with upload progress) ---------- */
     $(document).on("submit", "#addFileForm", function (e) {
         e.preventDefault();
 
-        const fileInput = document.getElementById('fileInput');
+        const fileInput = document.getElementById("fileInput");
         const file = fileInput.files[0];
 
         if (!file) return;
 
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append("file", file);
 
-        const baseName = file.name.replace(/\.[^/.]+$/, '');
+        const baseName = file.name.replace(/\.[^/.]+$/, "");
 
-        const slugify = str =>
-            str.toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '');
+        const slugify = (str) =>
+            str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
 
-        formData.append('file_name', slugify(baseName));
+        formData.append("file_name", slugify(baseName));
 
         $("#addFileForm input, #addFileForm button").prop("disabled", true);
         $("#addFileForm button")
@@ -412,7 +468,9 @@ function applyListeners() {
                                 );
                             if (percentComplete >= 100) {
                                 $("#uploadPercent").text("");
-                                $("#uploadProgressContainer label").text("Traitement en cours…");
+                                $("#uploadProgressContainer label").text(
+                                    "Traitement en cours…"
+                                );
                                 $("#uploadProgressBar")
                                     .removeClass("progress-bar-striped")
                                     .addClass("bg-success");
@@ -456,6 +514,7 @@ function applyListeners() {
             });
     });
 
+    /* ---------- Row click: user or file ---------- */
     $(document).on("click", ".clickable-user-row", function () {
         const id = $(this).data("id");
         window.location.href = `/utilisateurs/${id}`;
@@ -466,6 +525,7 @@ function applyListeners() {
         window.location.href = `/fichier/${id}/droits`;
     });
 
+    /* ---------- Prevent row propagation ---------- */
     $(document).on(
         "click",
         ".edit-file, .delete-file, .download-file",
@@ -475,5 +535,5 @@ function applyListeners() {
     );
 }
 
-// Lance tout au chargement
+/* ---------- Auto-launch ---------- */
 document.addEventListener("DOMContentLoaded", initProject);
