@@ -47,7 +47,8 @@ class UtilisateurController extends BaseController
     {
         $subscriptionId = session('user')['abonnement'];
 
-        $subscription = Abonnement::getAbonnementAvecDernierPaiement($subscriptionId);
+        $subscription = Abonnement::getAbonnementInfos($subscriptionId);
+        // dd($subscription);
 
         if(!$subscription) {
             return response()->json(['success' => false, 'message' => 'Aucun abonnement trouvé.'], 400);
