@@ -11,7 +11,7 @@
             </div>
 
 
-            <div class="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center p-5">
+            <div class="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center px-5">
                 <form id="registerForm" method="POST" class="w-100" action="{{ route('register') }}"
                       enctype="multipart/form-data">
                     @csrf
