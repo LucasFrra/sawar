@@ -10,17 +10,26 @@ use App\Models\Utilisateur;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
+/**
+ * Contrôleur pour la gestion des droits d'accès des fichiers pour les utilisateurs.
+ */
 class FichierUtilisateurController extends BaseController
 {
     protected string $model = FichierUtilisateur::class;
 
+    /**
+     * Ajoute un droit à un utilisateur pour un fichier donné.
+     *
+     * @param Request $request Données contenant utilisateurId, fichierId, droit
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function addRight(Request $request)
     {
         $user = session('user');
         $data = $this->validateRequest($request);
 
         $fichier = Fichier::find($data['fichierId']);
-        if(!$fichier) {
+        if (!$fichier) {
             return response()->json(['error' => 'File not found'], 404);
         }
 
@@ -29,7 +38,7 @@ class FichierUtilisateurController extends BaseController
         }
 
         $targetUser = Utilisateur::find($data['utilisateurId']);
-        if(!$targetUser) {
+        if (!$targetUser) {
             return response()->json(['error' => 'User not found'], 404);
         }
 
@@ -59,13 +68,19 @@ class FichierUtilisateurController extends BaseController
         return response()->json(['message' => 'Right added successfully']);
     }
 
+    /**
+     * Supprime un droit à un utilisateur pour un fichier donné.
+     *
+     * @param Request $request Données contenant utilisateurId, fichierId, droit
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function removeRight(Request $request)
     {
         $user = session('user');
         $data = $this->validateRequest($request);
 
         $fichier = Fichier::find($data['fichierId']);
-        if(!$fichier) {
+        if (!$fichier) {
             return response()->json(['error' => 'File not found'], 404);
         }
 
@@ -74,7 +89,7 @@ class FichierUtilisateurController extends BaseController
         }
 
         $targetUser = Utilisateur::find($data['utilisateurId']);
-        if(!$targetUser) {
+        if (!$targetUser) {
             return response()->json(['error' => 'User not found'], 404);
         }
 
@@ -87,8 +102,8 @@ class FichierUtilisateurController extends BaseController
             ->first();
 
         if ($existingRecord) {
-            $existingDroit = (int)$existingRecord['droit'];
-            $droitToRemove = (int)$data['droit'];
+            $existingDroit = (int) $existingRecord['droit'];
+            $droitToRemove = (int) $data['droit'];
 
             if (($existingDroit & $droitToRemove) === 0) {
                 return response()->json(['error' => 'The specified right is not present'], 400);
@@ -108,6 +123,12 @@ class FichierUtilisateurController extends BaseController
         }
     }
 
+    /**
+     * Valide la requête d'ajout/suppression de droit.
+     *
+     * @param Request $request
+     * @return array Données validées
+     */
     private function validateRequest(Request $request)
     {
         return $request->validate([
@@ -117,12 +138,26 @@ class FichierUtilisateurController extends BaseController
         ]);
     }
 
+    /**
+     * Vérifie si l'utilisateur est chef de projet.
+     *
+     * @param string $userId
+     * @param string $projectId
+     * @return bool
+     */
     private function checkIfProjectManager($userId, $projectId)
     {
         $project = Projet::find($projectId);
         return $project ? $project['manager'] == $userId : false;
     }
 
+    /**
+     * Vérifie si un utilisateur fait partie du projet.
+     *
+     * @param array $user
+     * @param string $projectId
+     * @return mixed
+     */
     private function checkUserBelongsToProject($user, $projectId)
     {
         return ProjetUtilisateur::where('utilisateur', '==', $user['id'])
@@ -130,4 +165,3 @@ class FichierUtilisateurController extends BaseController
             ->first();
     }
 }
-

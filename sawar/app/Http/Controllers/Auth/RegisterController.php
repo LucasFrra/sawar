@@ -11,10 +11,16 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Contrôleur pour l'inscription des utilisateurs.
+ * Gère la création de compte, la validation SIRET, et l'envoi d'emails de vérification.
+ */
 class RegisterController extends Controller
 {
     /**
-     * Affiche le formulaire d'inscription
+     * Affiche le formulaire d'inscription.
+     *
+     * @return \Illuminate\View\View
      */
     public function showRegistrationForm()
     {
@@ -22,7 +28,12 @@ class RegisterController extends Controller
     }
 
     /**
-     * Gère l'inscription d'un nouvel utilisateur
+     * Gère la soumission du formulaire d'inscription.
+     * Valide les champs, vérifie le SIRET, crée les entrées utilisateur et organisation,
+     * envoie le mail avec le code de vérification.
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse|null
      */
     public function register(Request $request)
     {
@@ -57,7 +68,7 @@ class RegisterController extends Controller
         }
 
         // SIRET Validation using INSEE API
-        $apiKey = env('API_SERENE_KEY');
+        $apiKey = config('services.serene.api_key');
         if (!$apiKey) {
             Log::error('API_SERENE_KEY not found in .env file.');
             if ($request->ajax()) {
@@ -181,13 +192,16 @@ class RegisterController extends Controller
     }
 
     /**
-     * Checks SIRET via API and returns company info.
+     * Vérifie un numéro SIRET via l'API INSEE.
+     *
+     * @param Request $request Requête contenant un SIRET
+     * @return \Illuminate\Http\JsonResponse
      */
     public function checkSiret(Request $request)
     {
         $request->validate(['siret' => 'required|string|digits:14']);
 
-        $apiKey = env('API_SERENE_KEY');
+        $apiKey = config('services.serene.api_key');
         if (!$apiKey) {
             Log::error('API_SERENE_KEY not found in .env file.');
             return response()->json(['success' => false, 'message' => 'Erreur de configuration du serveur.'], 500);

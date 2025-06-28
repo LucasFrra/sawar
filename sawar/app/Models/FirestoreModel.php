@@ -146,7 +146,7 @@ abstract class FirestoreModel
      * @param string $field Nom du champ
      * @param string $operator Opérateur Firestore (ex: '=', '>=', etc.)
      * @param mixed $value Valeur du champ
-     * @return static Instance pour chaînage
+     * @phpstan-return static Instance pour chaînage
      */
     public static function where(string $field, string $operator, $value)
     {

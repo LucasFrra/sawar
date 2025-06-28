@@ -7,10 +7,22 @@ use Google\Cloud\Storage\StorageClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
+/**
+ * Class DownloadController
+ *
+ * Gère le téléchargement des fichiers stockés sur Firebase Storage.
+ *
+ * @package App\Http\Controllers
+ */
 class DownloadController extends Controller
 {
     /**
-     * Télécharger un fichier depuis Firebase Storage
+     * Télécharge un fichier depuis Firebase Storage.
+     *
+     * @param  Request $request Requête contenant l'ID du fichier (`id`)
+     * @return \Illuminate\Http\Response|\Illuminate\Http\JsonResponse
+     *         - Le fichier en téléchargement (octet-stream)
+     *         - Ou un message d’erreur JSON si le fichier est introuvable ou en cas d'exception
      */
     public function download(Request $request)
     {
@@ -18,30 +30,29 @@ class DownloadController extends Controller
 
         try {
             $storage = new StorageClient([
-                'projectId' => config('firebase.project_id'),
+                'projectId'   => config('firebase.project_id'),
                 'keyFilePath' => config('firebase.credentials'),
             ]);
             $bucket = $storage->bucket(config('firebase.storage_bucket'));
 
+            // Récupération du fichier en base Firestore
             $fichier = Fichier::find($fileId);
-            if(!$fichier) {
+            if (!$fichier) {
                 Log::error("Fichier introuvable : " . $fileId);
                 return response()->json(['error' => 'Fichier non trouvé.'], 404);
             }
 
-            $fileName = $fichier['nom'] . '.' . 'ifc';
-            $object = $bucket->object('uploads/' . $fileName);
+            $fileName = $fichier['nom'] . '.ifc';
+            $object   = $bucket->object('uploads/' . $fileName);
 
             if ($object->exists()) {
-                // Download the file content
-                $content = $object->downloadAsString();
+                $content  = $object->downloadAsString();
                 $filename = basename($fileName);
 
-                // Return a response that forces the browser to download the file
                 return response($content)
                     ->header('Content-Type', 'application/octet-stream')
                     ->header('Content-Disposition', 'attachment; filename="'.$filename.'"')
-                    ->header('Content-Length', strlen($content));
+                    ->header('Content-Length', strval(strlen($content)));
             } else {
                 Log::error("Fichier introuvable sur Firebase : " . $fileName);
                 return response()->json(['error' => 'Fichier non trouvé.'], 404);

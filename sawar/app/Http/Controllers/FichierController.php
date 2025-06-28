@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Fichier;
-use App\Models\fichierUtilisateur;
+use App\Models\FichierUtilisateur;
 use App\Models\Projet;
 use App\Models\Organisation;
 use Illuminate\Http\Request;
@@ -12,19 +12,35 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Class FichierController
+ *
+ * Gère les opérations sur les fichiers IFC : listing, upload, suppression,
+ * droits d'accès utilisateurs, conversion et stockage Firebase.
+ */
 class FichierController extends BaseController
 {
+    /**
+     * Modèle lié à ce contrôleur.
+     * @var string
+     */
     protected string $model = Fichier::class;
 
+    /**
+     * Affiche la page d’un fichier avec la liste des utilisateurs et leurs droits.
+     *
+     * @param string $id ID du fichier
+     * @return \Illuminate\Contracts\View\View
+     */
     public function fileIndex($id)
     {
         $data = Fichier::getUtilisateursAvecDroits($id);
-
         return view('pages.files.index', ["data" => $data]);
     }
 
     /**
-     * Liste les fichiers d’un projet accessibles à l’utilisateur avec leur date de création
+     * Liste les fichiers d’un projet accessibles à l’utilisateur courant.
+     * Ajoute les droits et dates d’accès.
      *
      * @param string $projectId ID du projet
      * @return \Illuminate\Http\JsonResponse
@@ -32,12 +48,10 @@ class FichierController extends BaseController
     public function listFiles($projectId)
     {
         $user = session('user');
-
-        // Récupère les fichiers liés au projet
         $fichiers = Fichier::where("projet", "==", $projectId)->getResults();
-
+      
         // Récupère les droits de l'utilisateur
-        $droits = fichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
+        $droits = FichierUtilisateur::where("utilisateur", "==", $user["id"])->getResults();
 
         // Indexe les droits par ID de fichier
         $droitsParFichier = [];
@@ -57,11 +71,17 @@ class FichierController extends BaseController
         return response()->json(array_values($fichiers));
     }
 
+    /**
+     * Affiche les données d’un fichier si l’utilisateur a les droits de lecture.
+     *
+     * @param string $id ID du fichier
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function show($id)
     {
         $user = session('user');
-
-        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+      
+        $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();
 
@@ -70,22 +90,25 @@ class FichierController extends BaseController
 
         if (!$canReadFile) {
             return response()->json(['error' => 'Unauthorized'], 403);
-        } else {
-            $fichier = Fichier::find($id);
-
-            if ($fichier) {
-                return response()->json($fichier);
-            } else {
-                return response()->json(['error' => 'File not found'], 404);
-            }
         }
-    }
 
+            $fichier = Fichier::find($id);
+        return $fichier
+            ? response()->json($fichier)
+            : response()->json(['error' => 'File not found'], 404);
+            }
+
+    /**
+     * Supprime un fichier si l’utilisateur a le droit « delete ».
+     *
+     * @param string $id ID du fichier
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function destroy($id)
     {
         $user = session('user');
-
-        $droit = fichierUtilisateur::where("utilisateur", "==", $user["id"])
+      
+        $droit = FichierUtilisateur::where("utilisateur", "==", $user["id"])
             ->where("fichier", "==", $id)
             ->first();
 
@@ -138,6 +161,13 @@ class FichierController extends BaseController
         return response()->json(['message' => 'File deleted successfully']);
     }
 
+    /**
+     * Met à jour les droits des utilisateurs sur un fichier.
+     *
+     * @param Request $request Contient un tableau d'utilisateurs et leurs droits
+     * @param string  $id      ID du fichier
+     * @return \Illuminate\Http\JsonResponse
+     */
 
     public function update(Request $request, $id)
     {
@@ -145,24 +175,23 @@ class FichierController extends BaseController
 
         try {
             foreach ($droits as $entry) {
-                if (!isset($entry['user_id']))
-                    continue;
-
-                $userId = $entry['user_id'];
-                $droitsAssocies = $entry['droits'] ?? [];
-
-                FichierUtilisateur::mettreAJourDroits($id, $userId, $droitsAssocies);
+                if (!isset($entry['user_id'])) continue;
+                FichierUtilisateur::mettreAJourDroits($id, $entry['user_id'], $entry['droits'] ?? []);
             }
 
             return response()->json(['success' => true, 'message' => 'Droits mis à jour avec succès.']);
         } catch (\Exception $e) {
-            \Log::error("Erreur update droits fichier [$id] : " . $e->getMessage());
+            Log::error("Erreur update droits fichier [$id] : " . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur lors de la mise à jour.'], 500);
         }
     }
 
     /**
-     * Upload d'un fichier 3D vers Firebase Storage
+     * Upload d'un fichier 3D vers Firebase Storage.
+     * 
+     * @param Request $request Données du formulaire
+     * @param string  $projectId ID du projet
+     * @return \Illuminate\Http\JsonResponse
      */
     public function upload(Request $request, $projectId)
     {
@@ -291,7 +320,10 @@ class FichierController extends BaseController
     }
 
     /**
-     * Vérifie si un fichier existe déjà dans Firebase Storage
+     * Vérifie si un fichier existe déjà sur Firebase Storage.
+     *
+     * @param string $path Chemin du fichier dans le bucket
+     * @return bool True si le fichier existe
      */
     private function firebaseFileExists($path)
     {
@@ -305,7 +337,12 @@ class FichierController extends BaseController
     }
 
     /**
-     * Enregistrement temporaire du fichier
+     * Enregistre le fichier temporairement sur le serveur.
+     *
+     * @param \Illuminate\Http\UploadedFile $file
+     * @param string $userFileName Nom fourni par l'utilisateur
+     * @param string $extension Extension du fichier (ex: .ifc)
+     * @return string Chemin du fichier temporaire
      */
     private function storeTempFile($file, $userFileName, $extension)
     {
@@ -316,7 +353,11 @@ class FichierController extends BaseController
     }
 
     /**
-     * Compression du fichier
+     * Compresse un fichier en gzip.
+     *
+     * @param string $filePath Chemin du fichier source
+     * @return string Contenu compressé
+     * @throws \Exception si erreur de compression
      */
     private function compressFile($filePath)
     {
@@ -330,7 +371,12 @@ class FichierController extends BaseController
     }
 
     /**
-     * Upload du fichier vers Firebase
+     * Upload un fichier vers Firebase Storage.
+     *
+     * @param string $content Contenu du fichier
+     * @param string $fileName Nom complet de destination dans le bucket
+     * @return void
+     * @throws \Exception si l’upload échoue
      */
     private function uploadToFirebase($content, $fileName)
     {
@@ -355,7 +401,14 @@ class FichierController extends BaseController
     }
 
     /**
-     * Enregistrement en base de données
+     * Enregistre les informations d’un fichier dans Firestore
+     * et crée le lien avec l’utilisateur.
+     *
+     * @param string $fileName Nom du fichier stocké dans Firebase
+     * @param string $userFileName Nom original de l'utilisateur
+     * @param string $projectId ID du projet associé
+     * @param string $uploadId ID de l’upload Firebase
+     * @return void
      */
     private function saveToDatabase($fileName, $userFileName, $projectId, $uploadId)
     {

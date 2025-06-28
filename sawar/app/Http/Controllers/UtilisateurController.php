@@ -7,10 +7,8 @@ use App\Mail\UserCreationMail;
 use App\Mail\PasswordSetupMail;
 use App\Models\Role;
 use App\Models\Utilisateur;
-
 use App\Services\AuthenticationService;
 use App\Models\Organisation;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -18,16 +16,33 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cookie;
 
+/**
+ * Contrôleur pour la gestion des utilisateurs.
+ * Gère les actions comme la création, suppression, modification, et authentification des utilisateurs.
+ */
 class UtilisateurController extends BaseController
 {
+    /**
+     * Modèle associé à ce contrôleur.
+     * @var string
+     */
     protected string $model = Utilisateur::class;
 
+    /**
+     * Affiche la vue de la liste des utilisateurs.
+     * @return \Illuminate\View\View
+     */
     public function index()
     {
         return view('pages.users.index', ["role" => session('user')['role']]);
     }
 
-    public function getCurrentSubscription() {
+    /**
+     * Récupère l'abonnement actuel de l'utilisateur connecté.
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCurrentSubscription()
+    {
         $subscriptionId = session('user')['abonnement'];
 
         $subscription = Abonnement::getAbonnementAvecDernierPaiement($subscriptionId);
@@ -39,7 +54,13 @@ class UtilisateurController extends BaseController
         return response()->json($subscription);
     }
 
-    public function getCurrentCompanyUsers(Request $request) {
+    /**
+     * Récupère les autres utilisateurs de la même organisation.
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCurrentCompanyUsers(Request $request)
+    {
         $userId = session('user_id');
 
         $getAllData = $request['all'] ?? false;
@@ -48,7 +69,12 @@ class UtilisateurController extends BaseController
         return response()->json($users);
     }
 
-    public function getCurrentInfos() {
+    /**
+     * Récupère des infos pour la vue de tableau de bord utilisateur.
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getCurrentInfos()
+    {
 
         $data = [
             "organisation_image" => session('user')['organisation']['url_logo'],
@@ -59,7 +85,13 @@ class UtilisateurController extends BaseController
 
     }
 
-    public function getProjectUsers($projectId) {
+    /**
+     * Récupère les utilisateurs liés à un projet donné.
+     * @param string $projectId ID du projet
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getProjectUsers($projectId)
+    {
         $userId = session('user_id');
 
         $users = Utilisateur::getUsersByProject($projectId, $userId);
@@ -67,6 +99,11 @@ class UtilisateurController extends BaseController
         return response()->json($users);
     }
 
+    /**
+     * Crée un nouvel utilisateur dans l'organisation de l'utilisateur connecté.
+     * @param Request $request Données du nouvel utilisateur
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
     public function createUser(Request $request)
     {
         $user = session('user');
@@ -156,7 +193,12 @@ class UtilisateurController extends BaseController
         return back()->with('success', 'Un email avec les instructions a été envoyé à l\'adresse fournie.');
     }
 
-    private function isEmailAlreadyUsed($email): bool
+    /**
+     * Vérifie si un email est déjà utilisé.
+     * @param string $email
+     * @return bool
+     */
+    private function isEmailAlreadyUsed($email)
     {
         $userExists = Utilisateur::where('email', '==', $email)->first();
         if (!$userExists) {
@@ -166,7 +208,12 @@ class UtilisateurController extends BaseController
         return true;
     }
 
-    private function generateRandomPassword() {
+    /**
+     * Génère un mot de passe aléatoire.
+     * @return string
+     */
+    private function generateRandomPassword()
+    {
         $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $charactersLength = strlen($characters);
         $randomString = '';
@@ -178,6 +225,11 @@ class UtilisateurController extends BaseController
         return $randomString;
     }
 
+    /**
+     * Promeut un utilisateur au rôle de chef de chantier via son email.
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function promouvoirChefDeChantier(Request $request)
     {
         $email = $request->input('email');
@@ -219,7 +271,9 @@ class UtilisateurController extends BaseController
     }
 
      /**
-     * Supprimer définitivement le compte utilisateur connecté
+     * Supprime définitivement un compte utilisateur.
+     * @param string $userId ID de l'utilisateur
+     * @return \Illuminate\Http\JsonResponse
      */
     public function deleteAccount($userId)
     {
@@ -246,13 +300,15 @@ class UtilisateurController extends BaseController
 
 
     /**
-     * Supprimer plusieurs comptes utilisateurs (batch)
+     * Supprime plusieurs utilisateurs (batch).
+     * @param Request $request Contient la liste des ID à supprimer
+     * @return \Illuminate\Http\JsonResponse
      */
     public function deleteAccounts(Request $request)
     {
         $ids = $request->all();
 
-        if (!is_array($ids) || empty($ids)) {
+        if (empty($ids)) {
             return response()->json(['success' => false, 'message' => 'Aucun ID fourni.'], 400);
         }
 
@@ -279,6 +335,10 @@ class UtilisateurController extends BaseController
         }
     }
 
+    /**
+     * Affiche la page "Mon Compte" pour l'utilisateur connecté.
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
+     */
     public function showMonCompte()
     {
         $user = session('user');
@@ -299,6 +359,12 @@ class UtilisateurController extends BaseController
         ]);
     }
 
+    /**
+     * Met à jour les infos d'un utilisateur et de son organisation.
+     * @param Request $request
+     * @param string $id ID de l'utilisateur
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function update(Request $request, $id)
     {
         $utilisateur = Utilisateur::find($id);
@@ -385,7 +451,12 @@ class UtilisateurController extends BaseController
 
     }
 
-
+    /**
+     * Met à jour le mot de passe d'un utilisateur.
+     * @param Request $request
+     * @param string $id ID de l'utilisateur
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function updatePassword(Request $request, $id)
     {
         $user = Utilisateur::find($id);
@@ -434,7 +505,11 @@ class UtilisateurController extends BaseController
         ]);
     }
 
-    
+    /**
+     * Crée un utilisateur avec un lien pour définir son mot de passe plus tard.
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function sendPasswordSetupLink(Request $request)
     {
         $request->validate([
@@ -488,6 +563,11 @@ class UtilisateurController extends BaseController
         return response()->json(['success' => true, 'message' => 'Utilisateur créé et mail envoyé.']);
     }
 
+    /**
+     * Affiche la vue pour définir un mot de passe via un lien spécial.
+     * @param Request $request
+     * @return \Illuminate\Contracts\View\View
+     */
     public function showPasswordSetup(Request $request)
     {
         $email = $request->query('email');
@@ -496,6 +576,11 @@ class UtilisateurController extends BaseController
         return view('pages.auth.password_setup', compact('token', 'email'));
     }
 
+    /**
+     * Gère la définition du mot de passe via un lien envoyé par mail.
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function handlePasswordSetup(Request $request)
     {
         $request->validate([

@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'serene' => [
+        'api_key' => env('API_SERENE_KEY'),   // ← garde env ici, c’est OK
+    ],
+
+    'contact_mail' => env('CONTACT_EMAIL'),
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'app_url' => env('APP_URL', 'http://localhost'),
+
 ];

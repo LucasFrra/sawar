@@ -1,9 +1,29 @@
+/**
+ * @module home
+ */
+
 import "../../app.js";
 
+/**
+ * Kick-start page behaviors.
+ * @function initHome
+ * @export
+ * @returns {void}
+ */
 export function initHome() {
     initTarifSwitch();
 }
 
+/**
+ * Initialize the tariff switch functionality.
+ * This function listens for changes on the tariff switch button,
+ * fetches the available subscriptions based on the selected period,
+ * and updates the tariff cards displayed on the page.
+ *
+ * @function initTarifSwitch
+ * @private
+ * @returns {void}
+ */
 function initTarifSwitch() {
     const switchBtn = document.getElementById("tarifSwitch");
     const container = document.getElementById("tarifCards");
@@ -11,10 +31,13 @@ function initTarifSwitch() {
     if (!switchBtn || !container) return;
 
     switchBtn.addEventListener("change", async function () {
+        /** @type {'mensuel' | 'annuel'} */
         const periode = this.checked ? "annuel" : "mensuel";
 
         try {
+            /** @type {response} */
             const response = await fetch(`/abonnements?periode=${periode}`);
+            /** @type {Array<Abonnement>} */
             const data = await response.json();
 
             container.innerHTML = ""; // Clear cards
@@ -53,6 +76,11 @@ function initTarifSwitch() {
     });
 }
 
+/**
+ * Bind click on “Choisir” buttons → Stripe checkout.
+ * @function attachSubscribeListeners
+ * @returns {void}
+ */
 function attachSubscribeListeners() {
     document.querySelectorAll(".btn-subscribe").forEach((btn) => {
         btn.addEventListener("click", async (e) => {
@@ -96,6 +124,13 @@ function attachSubscribeListeners() {
     });
 }
 
+/**
+ * @typedef {Object} Abonnement
+ * @property {string} type - Type of subscription (e.g., "Standard", "Premium").
+ * @property {number} tarif - Price of the subscription in euros.
+ * @property {string} stripe_price_id - Stripe price ID for the subscription.
+ * @property {string[]} [description] - Optional description lines for the subscription.
+ */
 document.addEventListener("DOMContentLoaded", function () {
     initHome();
     attachSubscribeListeners();

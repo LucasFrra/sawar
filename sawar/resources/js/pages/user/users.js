@@ -1,58 +1,90 @@
-import '../../app.js';
+/**
+ * @module users
+ */
+import "../../app.js";
 
-import { modalAddUserForm } from "./block-components.js"
+import { modalAddUserForm } from "./block-components.js";
+
+/**
+ * @typedef {Object} User
+ * @property {string} id
+ * @property {string} nom
+ * @property {string} prenom
+ * @property {string} email
+ * @property {"admin"|"manager"|"technicien"} role
+ * @property {boolean} est_verifie
+ */
 
 let usersTable;
 let formId;
 let idsTodelete = [];
 
+/**
+ * Initialise la page utilisateurs.
+ *
+ * @function initUsers
+ * @export
+ * @returns {void}
+ */
 export function initUsers() {
-    $('#header_item_home').addClass('fw-semibold');
-    $('#header_item_home').removeClass('text-muted');
-    $('#sidebar_item_users').addClass('bg-primary');
-    $('#sidebar_item_users').addClass('rounded');
-    $('#sidebar_item_users').addClass('text-white');
+    $("#header_item_home").addClass("fw-semibold");
+    $("#header_item_home").removeClass("text-muted");
+    $("#sidebar_item_users").addClass("bg-primary");
+    $("#sidebar_item_users").addClass("rounded");
+    $("#sidebar_item_users").addClass("text-white");
 
     initDataTables();
     applyListeners();
 }
 
+/* ---------- DataTables ---------- */
 function initDataTables() {
     initUsersList();
 }
 
+/**
+ * Crée la DataTable des utilisateurs.
+ *
+ * @function initUsersList
+ * @private
+ * @returns {void}
+ */
 function initUsersList() {
-    usersTable = $('#users_list').DataTable({
+    usersTable = $("#users_list").DataTable({
         createdRow: function (row, data, dataIndex) {
-        $(row).addClass('align-middle');
+            $(row).addClass("align-middle");
         },
-        headerCallback: function(thead) {
-        $(thead).addClass('table-light');
+        headerCallback: function (thead) {
+            $(thead).addClass("table-light");
         },
         ajax: {
             url: "/api/utilisateurs",
             type: "GET",
             dataSrc: "",
-            data: {all:true}
+            data: { all: true },
         },
         responsive: true,
         lengthChange: false,
-        pagingType: 'simple_numbers',
+        pagingType: "simple_numbers",
         language: {
-            url: 'translations/datatable/fr-FR.json'
+            url: "translations/datatable/fr-FR.json",
         },
+        /**
+         * @type {Array}
+         */
         columns: [
             {
                 data: null,
                 title: `<input type="checkbox" id="all-users-checkbox" class="mx-4"/>`,
                 orderable: false,
-                render: function(data) {
+                render: function (data) {
                     return `<input type="checkbox" class="mx-4 user-checkbox"/>`;
-                }
-            }, {
+                },
+            },
+            {
                 data: null,
                 title: "Utilisateurs",
-                render: function(data) {
+                render: function (data) {
                     return `
                     <div class="d-flex align-items-center">
                         <div class="me-4">
@@ -63,54 +95,59 @@ function initUsersList() {
                             <div class="fw-semibold">${data.nom} ${data.prenom}</div>
                         </div>
                     </div>`;
-                }
-            }, {
+                },
+            },
+            {
                 data: "role",
                 title: "Role",
-                render: function(data) {
-                    const formatedData = String(data).charAt(0).toUpperCase() + String(data).slice(1);
+                render: function (data) {
+                    const formatedData =
+                        String(data).charAt(0).toUpperCase() +
+                        String(data).slice(1);
                     return `<span class="badge bg-primary">${formatedData}</span>`;
-                }
-
-            }, {
+                },
+            },
+            {
                 data: "est_verifie",
                 title: "Statut",
-                render: function(data) {
+                render: function (data) {
                     return data
                         ? '<span class="badge bg-success">Actif</span>'
                         : '<span class="badge bg-danger">Inactif</span>';
-                }
-            }, {
+                },
+            },
+            {
                 data: null,
                 title: "Actions",
                 render: () => {
                     return `<button class="btn btn-danger btn-sm delete-user">
                             <i class="fas fa-trash"></i>
                         </button>`;
-                } 
-            }
+                },
+            },
         ],
-        rowCallback: function(row, data) {
-            // $(row).addClass('clickable-user-row');
-            // $(row).css('cursor', 'pointer');
-            $(row).attr('data-id', data.id);
-        }
+        /** @param {HTMLElement} row @param {User} data */
+        rowCallback: function (row, data) {
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
+/* ---------- Event listeners ---------- */
 function applyListeners() {
-    $(document).on('click', '.delete-user', function () {
-        const id = $(this).closest('tr').data('id');
+    /* Suppression individuelle */
+    $(document).on("click", ".delete-user", function () {
+        const id = $(this).closest("tr").data("id");
 
         Swal.fire({
-            title: 'Supprimer cet utilisateur ?',
+            title: "Supprimer cet utilisateur ?",
             text: "Cette action est irréversible.",
-            icon: 'warning',
+            icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Oui, supprimer',
-            cancelButtonText: 'Annuler'
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Oui, supprimer",
+            cancelButtonText: "Annuler",
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
@@ -118,141 +155,149 @@ function applyListeners() {
                     type: "DELETE",
                 }).then((data) => {
                     usersTable.ajax.reload(null, false);
-                    Swal.fire('Supprimé !', 'Utilisateur supprimé.', 'success');
+                    Swal.fire("Supprimé !", "Utilisateur supprimé.", "success");
                 });
             }
         });
     });
 
-    $(document).on('click', '.clickable-user-row', function (e) {
+    $(document).on("click", ".clickable-user-row", function (e) {
         if ($(e.target).is('input[type="checkbox"]')) return;
 
-        const id = $(this).attr('data-id');
+        const id = $(this).attr("data-id");
         window.location.href = `/utilisateur/${id}`;
     });
 
-    $('#new-user-modal-opener').on('click', function () {
-        const modalBody = $(modal).find('.modal-body');
-        const modalTitle = $(modal).find('.modal-title');
+    $("#new-user-modal-opener").on("click", function () {
+        const modalBody = $(modal).find(".modal-body");
+        const modalTitle = $(modal).find(".modal-title");
         modalTitle.text("Créer un utilisateur");
         modalBody.html(modalAddUserForm());
 
         $.ajax({
-            url: '/api/roles',
-            type: 'GET'
-        }).then(roles => {
-            const $select = $('#select-role');
-            roles.data.forEach(role => {
+            url: "/api/roles",
+            type: "GET",
+        }).then((roles) => {
+            const $select = $("#select-role");
+            roles.data.forEach((role) => {
                 if (role.intitule != "chargé daffaire") {
                     $select.append(new Option(role.intitule, role.id));
                 }
             });
-        
-            // Init Select2
-            // $select.select2({
-            //     placeholder: 'Choisir un manager',
-            //     width: '100%'
-            // });
         });
     });
 
-    $(document).on('click', '.delete-user', function (e) {
+    /* Suppression multiple */
+    $(document).on("click", ".delete-user", function (e) {
         e.stopPropagation();
     });
 
-    $(document).on('submit', '#addUserForm', function (e) {
+    /* Submit création utilisateur */
+    $(document).on("submit", "#addUserForm", function (e) {
         e.preventDefault();
-    
+
         const form = $(this)[0];
         const formData = new FormData(form);
-    
+
         $.ajax({
-            url: '/api/utilisateurs/send-password-setup-link',
-            type: 'POST',
+            url: "/api/utilisateurs/send-password-setup-link",
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then((data) => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Utilisateur créé avec succès.', 'success');
-            usersTable.ajax.reload(null, false);
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+        })
+            .then((data) => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire("Succès", "Utilisateur créé avec succès.", "success");
+                usersTable.ajax.reload(null, false);
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message || "Erreur inconnue.",
+                    "error"
+                );
+            });
     });
 
-    $(document).on('submit', '#editUserForm', function (e) {
+    /* Submit édition utilisateur */
+    $(document).on("submit", "#editUserForm", function (e) {
         e.preventDefault();
-    
+
         const form = $(this)[0];
         const formData = new FormData(form);
 
-        formData.append('_method', 'PUT');
+        formData.append("_method", "PUT");
 
         $.ajax({
             url: `/api/utilisateurs/${formId}`,
-            type: 'POST',
+            type: "POST",
             data: formData,
             processData: false,
-            contentType: false
-        }).then(() => {
-            $("#btn-close-modal").trigger("click");
-            Swal.fire('Succès', 'Utilisé modifié avec succès.', 'success');
-            usersTable.ajax.reload(null, false);
-        }).catch((xhr) => {
-            Swal.fire('Erreur', xhr.responseJSON?.message || 'Erreur inconnue.', 'error');
-        });
+            contentType: false,
+        })
+            .then(() => {
+                $("#btn-close-modal").trigger("click");
+                Swal.fire("Succès", "Utilisé modifié avec succès.", "success");
+                usersTable.ajax.reload(null, false);
+            })
+            .catch((xhr) => {
+                Swal.fire(
+                    "Erreur",
+                    xhr.responseJSON?.message || "Erreur inconnue.",
+                    "error"
+                );
+            });
     });
 
-    $(document).on('change', '#all-users-checkbox', function () {
-        const isChecked = $(this).is(':checked');
-        $('.user-checkbox').prop('checked', isChecked);
+    $(document).on("change", "#all-users-checkbox", function () {
+        const isChecked = $(this).is(":checked");
+        $(".user-checkbox").prop("checked", isChecked);
     });
 
-    $(document).on('click', '#all-users-delete', function () {
+    $(document).on("click", "#all-users-delete", function () {
         Swal.fire({
-            title: 'Supprimer la sélection ?',
+            title: "Supprimer la sélection ?",
             text: "Cette action est irréversible.",
-            icon: 'warning',
+            icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Oui, supprimer',
-            cancelButtonText: 'Annuler'
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Oui, supprimer",
+            cancelButtonText: "Annuler",
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    contentType: 'application/json',
+                    contentType: "application/json",
                     url: `api/utilisateurs`,
                     data: JSON.stringify(idsTodelete),
                     type: "DELETE",
                 }).then((data) => {
-                    $('#all-users-delete').hide();
+                    $("#all-users-delete").hide();
                     usersTable.ajax.reload(null, false);
-                    Swal.fire('Supprimé !', 'Selection supprimée.', 'success');
+                    Swal.fire("Supprimé !", "Selection supprimée.", "success");
                 });
             }
         });
     });
 
-    // Déclenchement sur changement d'une checkbox utilisateur
-    $(document).on('change', '.user-checkbox', function () {
+    $(document).on("change", ".user-checkbox", function () {
         idsTodelete = [];
 
-        if ($('.user-checkbox:checked').length > 0) {
-            $('.user-checkbox:checked').each(function () {
-                const id = $(this).closest('tr').data('id');
+        if ($(".user-checkbox:checked").length > 0) {
+            $(".user-checkbox:checked").each(function () {
+                const id = $(this).closest("tr").data("id");
                 idsTodelete.push(id);
             });
 
-            $('#all-users-delete').show();
+            $("#all-users-delete").show();
         } else {
-            $('#all-users-delete').hide();
+            $("#all-users-delete").hide();
         }
     });
 }
 
-
+/* ---------- Auto-init ---------- */
 document.addEventListener("DOMContentLoaded", function () {
     initUsers();
 });

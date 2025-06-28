@@ -1,6 +1,11 @@
 /**
- * Génère le formulaire HTML pour ajouter un projet dans une modale Bootstrap
- * @returns {string} - Template HTML du formulaire
+ * @module user
+ */
+
+/**
+ * Build “Add user” form for Bootstrap modal.
+ * @export
+ * @returns {string} HTML template string
  */
 export function modalAddUserForm() {
     return `

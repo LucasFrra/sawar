@@ -3,46 +3,87 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
 use App\Models\Role;
-use Illuminate\Support\Str;
 
+/**
+ * Contrôleur pour la gestion des projets utilisateurs (Firestore).
+ */
 class ProjetController extends BaseController
 {
+    /**
+     * Modèle principal utilisé par le contrôleur.
+     *
+     * @var string
+     */
     protected string $model = Projet::class;
 
+    /**
+     * Affiche la page principale des projets.
+     *
+     * @return \Illuminate\View\View Vue Blade avec :
+     *         - role (string) rôle de l’utilisateur connecté
+     */
     public function index()
     {
         return view('pages.projects.index', ["role" => session('user')['role']]);
     }
 
+    /**
+     * Affiche les détails d’un projet.
+     * 
+     * @param  string $id ID du projet
+     * @return \Illuminate\View\View Vue avec :
+     *         - data       (array) données du projet
+     *         - is_manager (bool)  true si l'utilisateur est le manager
+     */
     public function projectIndex($id)
     {
         $userId = session('user_id');
-
         $data = Projet::getProjectsForUserById($userId, $id);
         return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] === $userId]);
     }
 
-    public function getCurrentProjects() {
+    /**
+     * Récupère les projets actifs de l’utilisateur connecté.
+     * 
+     * @return \Illuminate\Http\JsonResponse Liste des projets (array)
+     */
+    public function getCurrentProjects()
+    {
         $userId = session('user_id');
-
         $projects = Projet::getActiveProjectsForUser($userId);
-
         return response()->json($projects);
     }
 
-    public function getAllCurrentProjects() {
+    /**
+     * Récupère tous les projets liés à l’utilisateur connecté.
+     * 
+     * @return \Illuminate\Http\JsonResponse Liste des projets (array)
+     */
+    public function getAllCurrentProjects()
+    {
         $userId = session('user_id');
-
         $projects = Projet::getProjectsForUser($userId);
-
         return response()->json($projects);
     }
 
+    /**
+     * Crée un nouveau projet (Firestore) avec logo (Firebase Storage).
+     * 
+     * @param  Request $request Requête contenant :
+     *                          - nom         (string) nom du projet
+     *                          - description (string)
+     *                          - manager     (string) ID du responsable
+     *                          - url_logo    (file|null) image (optionnelle)
+     * @return \Illuminate\Http\JsonResponse JSON avec succès et ID du projet
+     */
     public function storeProject(Request $request)
     {
         $userId = session('user_id');
@@ -97,11 +138,22 @@ class ProjetController extends BaseController
             return response()->json(['success' => true, 'message' => 'Projet créé', 'count_projects' => $count_projects]);
 
         } catch (\Exception $e) {
-            \Log::error('Erreur création projet : ' . $e->getMessage());
+            Log::error('Erreur création projet : ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur lors de la création.'], 500);
         }
     }
 
+    /**
+     * Met à jour un projet Firestore.
+     * 
+     * @param  Request $request Champs à modifier :
+     *                          - nom         (string)
+     *                          - description (string)
+     *                          - manager     (string)
+     *                          - url_logo    (url|null)
+     * @param  string  $id      ID du projet
+     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     */
     public function updateProjet(Request $request, string $id)
     {
         // return response()->json(['test' => $request]);
@@ -138,6 +190,12 @@ class ProjetController extends BaseController
         }
     }
 
+    /**
+     * Récupère les données d’un projet si l’utilisateur y a accès.
+     * 
+     * @param  string $id ID du projet
+     * @return \Illuminate\Http\JsonResponse JSON avec les données ou 404
+     */
     public function showProject($id)
     {
         $userId = session('user_id');
@@ -150,6 +208,13 @@ class ProjetController extends BaseController
         return response()->json($resource);
     }
 
+    /**
+     * Supprime un projet et ses dépendances :
+     * fichiers liés, accès utilisateurs, liens projet-utilisateur.
+     * 
+     * @param  string $id ID du projet
+     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     */
     public function destroyProject($id)
     {
         try {
@@ -192,6 +257,14 @@ class ProjetController extends BaseController
         }
     }
 
+    /**
+     * Ajoute un utilisateur à un projet (Firestore).
+     * 
+     * @param  Request $request Requête contenant :
+     *                          - user (string) ID utilisateur à ajouter
+     * @param  string  $projectId ID du projet
+     * @return \Illuminate\Http\JsonResponse JSON avec message de confirmation
+     */
     public function addUser(Request $request, $projectId)
     {
         try {
@@ -202,11 +275,20 @@ class ProjetController extends BaseController
 
             return response()->json(['success' => true, 'message' => 'Utilisateur ajouté au projet', 'id' => $projectId]);
         } catch (\Exception $e) {
-            \Log::error('Erreur ajout utilisateur à un projet : ' . $e->getMessage());
+            Log::error('Erreur ajout utilisateur à un projet : ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur lors de l\'ajout.'], 500);
         }
     }
 
+    /**
+     * Change le manager d’un projet si l’utilisateur est « chef de chantier » 
+     * et appartient à la même organisation.
+     * 
+     * @param  Request $request
+     * @param  string  $projetId      ID du projet
+     * @param  string  $newManagerId  ID du nouveau manager
+     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     */
     public function updateManager(Request $request, $projetId, $newManagerId)
     {
         // Get the project

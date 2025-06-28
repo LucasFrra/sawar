@@ -2,16 +2,41 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
-use App\Models\Role;
 use App\Models\Utilisateur;
-use Illuminate\Http\Request;
+use App\Models\Role;
 
+/**
+ * Contrôleur pour l’association des utilisateurs à un projet.
+ *
+ * Gère l’ajout d’un utilisateur à un projet avec vérification :
+ * - existence du projet et de l’utilisateur
+ * - appartenance à la même organisation
+ * - autorisation à ajouter un utilisateur (manager ou rôle spécifique)
+ */
 class ProjetUtilisateurController extends BaseController
 {
+    /**
+     * Modèle principal utilisé par ce contrôleur.
+     *
+     * @var string
+     */
     protected string $model = ProjetUtilisateur::class;
 
+    /**
+     * Ajoute un utilisateur à un projet (si autorisé).
+     *
+     * @param  Request $request Requête contenant :
+     *                          - projet_id       (string) ID du projet
+     *                          - utilisateur_id  (string) ID de l'utilisateur à ajouter
+     * @return \Illuminate\Http\JsonResponse
+     *         201 → utilisateur ajouté
+     *         404 → projet ou utilisateur introuvable
+     *         403 → non autorisé
+     *         409 → utilisateur déjà dans le projet
+     */
     public function store(Request $request)
     {
         $user = session('user');
@@ -67,6 +92,14 @@ class ProjetUtilisateurController extends BaseController
                 'data' => $projetUtilisateur], 201);
     }
 
+    /**
+     * Vérifie si un utilisateur est autorisé à ajouter d'autres utilisateurs
+     * à un projet donné (manager, chef de chantier, ou chargé d'affaires).
+     *
+     * @param  array  $user      Données de l'utilisateur connecté
+     * @param  string $projectId ID du projet
+     * @return bool   true si autorisé, false sinon
+     */
     private function IsAllowedToAddUsers($user, $projectId)
     {
         $roleCA = Role::where('intitule', '=','chargé daffaire')->first();
@@ -83,6 +116,13 @@ class ProjetUtilisateurController extends BaseController
         return false;
     }
 
+    /**
+     * Vérifie si un utilisateur est le manager du projet.
+     *
+     * @param  string $userId    ID de l’utilisateur
+     * @param  string $projectId ID du projet
+     * @return bool   true si manager du projet
+     */
     private function IsManager($userId, $projectId)
     {
         $project = Projet::find($projectId);
