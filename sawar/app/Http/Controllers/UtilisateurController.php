@@ -79,7 +79,10 @@ class UtilisateurController extends BaseController
         $data = [
             "organisation_image" => session('user')['organisation']['url_logo'],
             "organisation_name" => session('user')['organisation']['nom'],
-            "count_projects" => Utilisateur::countUserProjects(session('user_id'))
+            "count_projects" => Utilisateur::countUserProjects(session('user_id')),
+            "user_prenom" => session('user')['prenom'],
+            "user_nom" => session('user')['nom'],
+            "url_profile_picture" => session('user')['url_image'],
         ];
         return response()->json($data);
 

@@ -72,13 +72,22 @@
         @if (!isset($hideSidebar) || !$hideSidebar)
         <aside class="bg-white border-end p-3 d-none d-md-block" style="width: 250px;" id="sidebar">
             <div class="mb-4">
-                <div class="d-flex align-items-center border rounded p-2">
+                <div class="d-flex align-items-center border rounded p-2 mb-3">
                     <img src="" alt="Logo entreprise" height="30" class="me-2" id="organisation_image">
                     <div>
                         <small class="text-muted d-block">Entreprise</small>
                         <strong id="organisation_name">Nom</strong>
                     </div>
                 </div>
+
+                <div class="d-flex align-items-center border rounded p-2 mb-3">
+                    <img src="" alt="Logo entreprise" height="50" width="50" class="rounded-circle border" id="url_profile_picture">
+                    <div class="ms-2">
+                        <h6 class="mb-1" id="user_lastname">Nom</h6>
+                        <h6 class="mb-1" id="user_firstname">Prénom</h6>
+                    </div>
+                </div>
+                
             </div>
 
             <div>
