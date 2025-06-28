@@ -36,7 +36,7 @@ class UtilisateurController extends BaseController
      */
     public function index()
     {
-        return view('pages.users.index', ["role" => session('user')['role']]);
+        return view('pages.users.index');
     }
 
     /**

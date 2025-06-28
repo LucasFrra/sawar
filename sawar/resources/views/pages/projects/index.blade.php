@@ -24,7 +24,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des projets</h5>
-                            @if ($role !== 'technicien')
+                            @if (session('user')['role'] !== 'technicien')
                                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal" id="new-project-modal-opener">
                                     <i class="fas fa-plus me-1"></i> Nouveau projet
                                 </button>

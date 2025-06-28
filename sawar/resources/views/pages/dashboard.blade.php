@@ -19,9 +19,11 @@
         <div class="row g-4">
 
             {{-- Abonnement --}}
-            <div class="col-12 col-md-4" id="subscription_container">
-                <!-- Chargement dynamique de la carte d’abonnement -->
-            </div>
+            @if (session('user')['role'] !== 'technicien')
+                    <div class="col-12 col-md-4" id="subscription_container" >
+                        <!-- Chargement dynamique de la carte d’abonnement -->
+                    </div>
+            @endif
 
             {{-- Liste des utilisateurs --}}
             <div class="col-12  col-md-8">

@@ -51,12 +51,13 @@ function initDataTables() {
  */
 function initSubscription() {
     const container = document.querySelector("#subscription_container");
-    container.appendChild(createSubscriptionSkeleton());
+    if (container) {
+        container.appendChild(createSubscriptionSkeleton());
 
-    $.ajax({
-        url: "/api/utilisateurs/current-subscription",
-        type: "GET",
-    })
+        $.ajax({
+            url: "/api/utilisateurs/current-subscription",
+            type: "GET",
+        })
         .then((data) => {
             container.innerHTML = "";
             container.appendChild(createSubscriptionCard(data));
@@ -69,6 +70,7 @@ function initSubscription() {
                 )
             );
         });
+    }
 }
 
 /**
