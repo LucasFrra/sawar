@@ -68,9 +68,9 @@ class RegisterController extends Controller
         }
 
         // SIRET Validation using INSEE API
-        $apiKey = config('services.serene.api_key');
+        $apiKey = config('services.sirene.api_key');
         if (!$apiKey) {
-            Log::error('API_SERENE_KEY not found in .env file.');
+            Log::error('API_SIRENE_KEY not found in .env file.');
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -201,9 +201,9 @@ class RegisterController extends Controller
     {
         $request->validate(['siret' => 'required|string|digits:14']);
 
-        $apiKey = config('services.serene.api_key');
+        $apiKey = config('services.sirene.api_key');
         if (!$apiKey) {
-            Log::error('API_SERENE_KEY not found in .env file.');
+            Log::error('API_SIRENE_KEY not found in .env file.');
             return response()->json(['success' => false, 'message' => 'Erreur de configuration du serveur.'], 500);
         }
 

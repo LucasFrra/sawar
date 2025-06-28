@@ -67,7 +67,8 @@ class UtilisateurController extends BaseController
         $userId = session('user_id');
 
         $getAllData = $request['all'] ?? false;
-        $users = Utilisateur::getOtherUsersInSameOrganisation($userId, $getAllData);
+        $notOwn = $request['notOwn'] ?? false;
+        $users = Utilisateur::getOtherUsersInSameOrganisation($userId, $getAllData, $notOwn);
 
         return response()->json($users);
     }

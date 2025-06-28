@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app', ['hideSidebar' => true])
 
 @section('content')
 <div class="container text-center mt-5">

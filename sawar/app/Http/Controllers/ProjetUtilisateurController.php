@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
+use Illuminate\Support\Facades\Log;
 use App\Models\Role;
 
 /**
@@ -40,26 +41,28 @@ class ProjetUtilisateurController extends BaseController
     public function store(Request $request)
     {
         $user = session('user');
+        Log::info("Promouvoir manager: " . $request->input('promouvoir_manager'));
         $data = $request->validate([
             'projet_id' => 'required',
             'utilisateur_id' => 'required',
+            'promouvoir_manager' => 'nullable|string|in:true,false',
         ]);
 
         // Check if the project ID is valid
         $projet = Projet::find($data['projet_id']);
         if (!$projet) {
-            return response()->json(['error' => 'Project not found'], 404);
+            return response()->json(['error' => 'Projet introuvable'], 404);
         }
 
         // Check if the user to add is valid
         $utilisateur = Utilisateur::find($data['utilisateur_id']);
         if (!$utilisateur) {
-            return response()->json(['error' => 'User not found'], 404);
+            return response()->json(['error' => 'Utilisateur introuvable'], 404);
         }
 
         // Check if the user belongs to the company of the project
         if ($utilisateur['organisation'] != $projet['organisation']) {
-            return response()->json(['error' => 'User does not belong to the project\'s company'], 403);
+            return response()->json(['error' => "L'utilisateur n'appartient pas à l'organisation du projet"], 403);
         }
 
         // Check if the user is already in the project
@@ -67,18 +70,18 @@ class ProjetUtilisateurController extends BaseController
             ->where('utilisateur', '==', $data['utilisateur_id'])
             ->first();
         if ($existingUser) {
-            return response()->json(['error' => 'User already exists in the project'], 409);
+            return response()->json(['error' => "L'utilisateur est déjà ajouté à ce projet"], 409);
         }
 
         // Check if the user is allowed to add users
         $user = Utilisateur::find($user['id']);
         if (!$user) {
-            return response()->json(['error' => 'User not found'], 404);
+            return response()->json(['error' => 'Utilisateur connecté introuvable'], 404);
         }
 
         if (!$this->IsAllowedToAddUsers($user, $data['projet_id'])) {
             return response()->json(
-                ['error' => 'Unauthorized: You must be a project manager or higher to add users'], 403);
+                ['error' => 'Action non autorisée : vous devez être gestionnaire du projet ou avoir un rôle supérieur'], 403);
         }
 
         $projetUtilisateurData = [
@@ -86,6 +89,10 @@ class ProjetUtilisateurController extends BaseController
             'utilisateur' => $data['utilisateur_id'],
         ];
         $projetUtilisateur = ProjetUtilisateur::create($projetUtilisateurData);
+
+        if ($data['promouvoir_manager']) {
+            Projet::update($data['projet_id'], ['manager' => $data['utilisateur_id']]);
+        }
 
         return response()->json(
             ['message' => 'User added to project successfully',

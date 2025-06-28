@@ -53,10 +53,18 @@ class LoginController extends Controller
 
         session(['user' => $user]);
 
+        $redirectUrl = '';
+        if(session('user')['role'] === "chargé daffaire" && session('user')['abonnement'] === "null") {
+            $redirectUrl = route('home');
+        }
+        else {
+            $redirectUrl = route('dashboard');
+        }
+
         if ($request->ajax()) {
             return response()->json([
                 'success'  => true,
-                'redirect' => route('dashboard'),
+                'redirect' => $redirectUrl,
             ]);
         }
 

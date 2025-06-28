@@ -218,6 +218,7 @@ export function initRegister() {
     if (errorMessage) {
         Swal.fire("Erreur", errorMessage, "error");
     }
+
 }
 
 document.addEventListener("DOMContentLoaded", function () {
