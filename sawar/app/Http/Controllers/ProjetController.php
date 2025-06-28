@@ -32,7 +32,7 @@ class ProjetController extends BaseController
      */
     public function index()
     {
-        return view('pages.projects.index', ["role" => session('user')['role']]);
+        return view('pages.projects.index');
     }
 
     /**

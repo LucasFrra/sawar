@@ -24,7 +24,7 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs</h5>
-                            @if ($role !== 'technicien')
+                            @if (session('user')['role'] !== 'technicien')
                                 <div>
                                     <button class="btn btn-danger" id="all-users-delete" style="display: none;>
                                         <i class="fas fa-trash me-1"></i> Supprimer la selection
