@@ -19,51 +19,57 @@ class Abonnement extends FirestoreModel
     protected static $collection = 'abonnements';
 
     /**
-     * Retourne l’abonnement et la date de son dernier paiement.
+     * Détails d’un abonnement + dernier paiement + date d’expiration.
      *
-     * @param  string $abonnementId  ID du document abonnement.
-     * @return array|null            Tableau associatif :
-     *                               - **(array)** données de l’abonnement
-     *                               - **date** (timestamp|null) date du dernier paiement
-     *                               Retourne *null* si l’abonnement n’existe pas
-     *                               ou en cas d’erreur Firestore.
+     * @param  string $abonnementId
+     * @return array|null [
+     *   ...données de l’abo,
+     *   'dateDernierPaiement' => ?Timestamp,
+     *   'expire_le'           => ?Timestamp
+     * ]
      */
-    public static function getAbonnementAvecDernierPaiement(string $abonnementId)
+    public static function getAbonnementInfos(string $abonnementId): ?array
     {
+        if ($abonnementId === '') return null;
         self::initFirestore();
 
         try {
-            // Récupération de l’abonnement
+            /* Abonnement */
             $aboSnap = self::$firestore
                 ->collection(static::$collection)
                 ->document($abonnementId)
                 ->snapshot();
 
-            if (!$aboSnap->exists()) {
-                return null;
-            }
+            if (!$aboSnap->exists()) return null;
+            $aboData = $aboSnap->data();
 
-            $abonnement = $aboSnap->data();
-
-            // Récupération du dernier paiement lié
-            $liens = self::$firestore
-                ->collection('abonnement_paiement')
-                ->where('abonnement', '=', $abonnementId)
-                ->orderBy('date', 'DESC')
+            /* Dernier paiement */
+            $payDocs = self::$firestore
+                ->collection('paiements')
+                ->where('utilisateur_id', '=', session('user_id'))
+                ->orderBy('paid_at', 'DESC')
                 ->limit(1)
                 ->documents();
 
             $dateDernierPaiement = null;
-            foreach ($liens as $lien) {
-                if ($lien->exists()) {
-                    $dateDernierPaiement = $lien['date'];
-                    break;
-                }
+            $dateExpiration = null;
+
+            if (!$payDocs->isEmpty()) {
+                $p = $payDocs->rows()[0]->data();
+                $subscriptionId = $p['subscription_id'];
+                \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+                $subscription = \Stripe\Subscription::retrieve($subscriptionId);
+                $dateExpiration = $subscription->current_period_end ?? null;
+                $dateDernierPaiement = $p['paid_at'] ?? null;
             }
 
-            return array_merge($abonnement, ['date' => $dateDernierPaiement]);
-        } catch (\Exception $e) {
-            Log::error("Erreur Firestore (Abonnement + dernier paiement) : " . $e->getMessage());
+            return array_merge($aboData, [
+                'depuis_le' => $dateDernierPaiement,
+                'expire_le'           => $dateExpiration,
+            ]);
+
+        } catch (\Throwable $e) {
+            Log::error('Firestore (getAbonnementInfos) : ' . $e->getMessage());
             return null;
         }
     }
