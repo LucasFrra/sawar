@@ -30,7 +30,7 @@ use App\Http\Controllers\PaiementController;
 Route::get('/download', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/plan-et-tarif', [PlanTarifController::class, 'index'])->name('home');
+Route::get('/plan-et-tarif', [PlanTarifController::class, 'index'])->name('plan-tarif');
 
 Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->group(function () {
     Route::post('/', 'store');
@@ -125,10 +125,6 @@ Route::middleware([RedirectIfAuthenticated::class])->group(function () {
 // Routes protégées
 Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/home', function () {
-        return view('pages.dashboard');
-    })->name('home');
-
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
