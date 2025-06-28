@@ -34,6 +34,11 @@ class FichierController extends BaseController
      */
     public function fileIndex($id)
     {
+        if (session('user')['role'] === 'technicien')
+        {
+            abort(403, "Vous n'avez pas l'authorisation d'accéder à cette page");
+        }
+
         $data = Fichier::getUtilisateursAvecDroits($id);
         return view('pages.files.index', ["data" => $data]);
     }

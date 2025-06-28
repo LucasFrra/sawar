@@ -578,7 +578,7 @@ class UtilisateurController extends BaseController
             return response()->json(['success' => false, 'message' => 'Erreur lors de la création de l’utilisateur.']);
         }
 
-        $url = route('password.setup', [], false) . '?token=' . urlencode($token) . '&email=' . urlencode($request->email);
+        $url = route('password.setup', []) . '?token=' . urlencode($token) . '&email=' . urlencode($request->email);
 
         try {
             Mail::to($request->email)->send(new PasswordSetupMail((object) $userData, $url));
