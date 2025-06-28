@@ -27,7 +27,7 @@ use App\Http\Controllers\AbonnementController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\PaiementController;
 
-Route::post('/download', [DownloadController::class, 'download']);
+Route::get('/download', [DownloadController::class, 'download']);
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/plan-et-tarif', [PlanTarifController::class, 'index'])->name('home');

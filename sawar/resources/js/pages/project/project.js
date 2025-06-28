@@ -282,7 +282,7 @@ function applyListeners() {
             .then((response) => {
                 const disposition = response.headers.get("Content-Disposition");
                 const match = /filename="(.+)"/.exec(disposition);
-                const filename = match ? match[1] : "fichier.ifc";
+                const filename = match ? match[1] : "fichier.zip";
                 return response.blob().then((blob) => ({ blob, filename }));
             })
             .then(({ blob, filename }) => {
@@ -437,7 +437,6 @@ function applyListeners() {
             .removeClass("btn-primary")
             .addClass("btn-secondary");
 
-        $("#uploadProgressContainer").show();
         $("#uploadTextInfo").show();
         $("#uploadLoader").addClass("d-flex").show();
         $("body").css("overflow-y", "hidden");
