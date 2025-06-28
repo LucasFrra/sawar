@@ -196,7 +196,7 @@ export function modalAddProjectForm() {
             </div>
 
             <div class="mb-3">
-                <label for="projectLogo" class="form-label">URL du logo</label>
+                <label for="projectLogo" class="form-label">Logo du projet</label>
                 <input type="file" class="form-control" id="projectLogo" name="url_logo">
             </div>
 
@@ -241,7 +241,7 @@ export function modalEditProjectForm(project) {
             </div>
 
             <div class="mb-3">
-                <label for="projectLogo" class="form-label">URL du logo</label>
+                <label for="projectLogo" class="form-label">Logo du projet</label>
                 <input type="file" class="form-control" id="projectLogo" name="url_logo" value="${
                     project.url_logo || ""
                 }">

@@ -46,6 +46,6 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
     ],
 
-    'app_url' => env('APP_URL', 'http://localhost'),
+    'app_url' => env('APP_URL', 'http://127.0.0.1:8000'),
 
 ];
