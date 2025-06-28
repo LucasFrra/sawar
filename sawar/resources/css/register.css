@@ -12,3 +12,8 @@
 .btn-toggle-password {
     border: 1px solid #dee2e6 !important;
 }
+
+.col-md-6.scrollable-form {
+    height: 100vh;
+    overflow-y: auto;
+}

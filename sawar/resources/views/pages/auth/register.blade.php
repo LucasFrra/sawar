@@ -3,21 +3,23 @@
 @section('content')
     <div class="container-fluid">
         <div class="row min-vh-100 flex-column flex-md-row">
-            <div class="col-12 col-md-6 p-0 position-relative responsive-image-container">
+            <div class="col-12 col-md-6 p-0 position-relative responsive-image-container d-md-block d-none">
                 <img src="{{ asset('images/auth-bg.png') }}" alt="Sawar AR"
-                     class="img-fluid w-100 h-100 object-fit-cover object-position-top">
+                    class="img-fluid w-100 h-100 object-fit-cover object-position-top d-block">
                 <img src="{{ asset('images/sawar_logo.png') }}" alt="Logo Sawar"
-                     class="position-absolute top-0 start-50 translate-middle-x" width="100">
+                    class="position-absolute top-0 start-50 translate-middle-x mt-3" width="100">
             </div>
 
 
-            <div class="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center px-5">
-                <form id="registerForm" method="POST" class="w-100" action="{{ route('register') }}"
+            <div class="col-12 col-md-6 d-flex flex-column justify-content-center align-items-center px-5 scrollable-form">
+                <form id="registerForm" method="POST" class="w-100 mt-5" action="{{ route('register') }}"
                       enctype="multipart/form-data">
                     @csrf
-                    <h2>S’inscrire</h2>
-                    <p class="text-muted">Vous avez déjà un compte ? <a href="{{ route('login') }}" class="text-primary">Se
-                            connecter</a></p>
+                    <div class="text-center mb-4 mt-5">
+                        <h2>S’inscrire</h2>
+                        <p class="text-muted">Vous avez déjà un compte ? <a href="{{ route('login') }}" class="text-primary">Se
+                                connecter</a></p>
+                    </div>
 
                     <div class="mb-3">
                         <input type="text" name="prenom" class="form-control required-field" required placeholder="Prénom">
@@ -26,6 +28,21 @@
                     <div class="mb-3">
                         <input type="text" name="nom" class="form-control required-field" required placeholder="Nom">
                     </div>
+
+                    <div class="mb-3">
+                        <input type="email" name="email" id="email" class="form-control required-field" required
+                               placeholder="Email">
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="password" name="mot_de_passe" id="password" class="form-control required-field"
+                                   required placeholder="Mot de passe">
+                            <button type="button" class="btn btn-toggle-password" id="togglePassword">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>  
 
                     <div class="mb-3">
                         <div class="input-group has-validation">
@@ -53,23 +70,9 @@
                         <input type="text" name="ville" class="form-control required-field" required placeholder="Ville">
                     </div>
 
-                    <div class="mb-3">
-                        <input type="file" name="logo_entreprise" class="form-control" placeholder="Logo de l'entreprise (url_logo)">
-                    </div>
-
-                    <div class="mb-3">
-                        <input type="email" name="email" id="email" class="form-control required-field" required
-                               placeholder="Email">
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="input-group">
-                            <input type="password" name="mot_de_passe" id="password" class="form-control required-field"
-                                   required placeholder="Mot de passe">
-                            <button type="button" class="btn btn-toggle-password" id="togglePassword">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
+                    <div class="mb-4">
+                        <label for="logo_entreprise" class="form-label">Logo de l'entreprise</label>
+                        <input class="form-control" type="file" id="logo_entreprise" name="logo_entreprise">
                     </div>
 
 
@@ -81,7 +84,7 @@
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">S’inscrire</button>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">S’inscrire</button>
                 </form>
             </div>
         </div>
