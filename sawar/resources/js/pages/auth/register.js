@@ -100,6 +100,11 @@ export function initRegister() {
         registerForm.addEventListener("submit", function (event) {
             event.preventDefault();
 
+            const siretInput = document.querySelector('input[name="siret"]');
+            if (siretInput) {
+                siretInput.value = siretInput.value.replace(/\s/g, "");
+            }
+
             let formData = new FormData(this);
             let requiredFields = document.querySelectorAll(".required-field");
             let missingFields = false;
