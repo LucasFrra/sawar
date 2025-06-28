@@ -33,9 +33,12 @@ document.addEventListener("DOMContentLoaded", () => {
         $.ajax({
             url: "/api/utilisateurs/current-infos",
             type: "GET",
-        }).then((data) => {
+        }).then((data) => {    
             $("#organisation_image").attr("src", data.organisation_image);
             $("#organisation_name").html(data.organisation_name);
+            $("#user_lastname").html(data.user_nom);
+            $("#user_firstname").html(data.user_prenom);
+            $("#url_profile_picture").attr("src", data.url_profile_picture);
             if (data.count_projects) {
                 $("#count_projects").html(`(${data.count_projects} en cours)`);
             }
