@@ -85,9 +85,10 @@ class Utilisateur extends FirestoreModel
      *
      * @param  string $currentUserId ID de l'utilisateur connecté
      * @param  bool   $all           True = inclut inactifs, False = seulement actifs
+     * @param  bool   $notOwn           True = exclut l'utilisateur courant, False = inclut
      * @return array                 Liste d’utilisateurs
      */
-    public static function getOtherUsersInSameOrganisation(string $currentUserId, bool $all = false): array
+    public static function getOtherUsersInSameOrganisation(string $currentUserId, bool $all = false, bool $notOwn = false): array
     {
         self::initFirestore();
 
@@ -112,8 +113,10 @@ class Utilisateur extends FirestoreModel
             $result  = [];
 
             foreach ($users as $doc) {
-                if (!$doc->exists() || $doc->id() === $currentUserId) {
-                    continue;
+                if($notOwn){
+                    if (!$doc->exists() || $doc->id() === $currentUserId) {
+                        continue;
+                    }
                 }
 
                 $user = $doc->data();
@@ -178,10 +181,6 @@ class Utilisateur extends FirestoreModel
 
             foreach ($liens as $doc) {
                 $uid = $doc['utilisateur'];
-
-                if (isset($result[$uid]) || $uid === $currentUserId) {
-                    continue;
-                }
 
                 $userSnap = $firestore->collection('utilisateurs')->document($uid)->snapshot();
                 if (!$userSnap->exists()) {

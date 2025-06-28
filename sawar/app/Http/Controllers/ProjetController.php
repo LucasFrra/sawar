@@ -46,6 +46,7 @@ class ProjetController extends BaseController
     {
         $userId = session('user_id');
         $data = Projet::getProjectsForUserById($userId, $id);
+        Log::info("Données du projet récupérées : ", $data);
         return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] === $userId]);
     }
 

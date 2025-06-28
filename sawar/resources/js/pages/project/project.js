@@ -350,11 +350,14 @@ function applyListeners() {
         $.ajax({
             url: "/api/utilisateurs",
             type: "GET",
+            data: {
+                notOwn: true,
+            },
         }).then((users) => {
             const select = $("#select-user");
             users.forEach((user) => {
                 select.append(
-                    new Option(`${user.prenom} ${user.nom}`, user.id)
+                    new Option(`${user.prenom} ${user.nom} - ${user.role}`, user.id)
                 );
             });
 
@@ -396,6 +399,11 @@ function applyListeners() {
 
         formData.append("utilisateur_id", $("#select-user").val());
 
+        // Ici on récupère la case à cocher "Nommer manager"
+        const isManager = $("#isManager").is(":checked");
+        formData.append("promouvoir_manager", isManager ? "true" : "false");    
+
+
         $.ajax({
             url: "/projet-utilisateur",
             type: "POST",
@@ -404,6 +412,10 @@ function applyListeners() {
             contentType: false,
         })
             .then(() => {
+                if ($("#isManager").is(":checked")) {
+                    CURRENT_PROJECT_MANAGER = $("#select-user").val(); // Nouvelle valeur
+                }
+
                 $("#btn-close-modal").trigger("click");
                 Swal.fire(
                     "Succès",
@@ -413,9 +425,13 @@ function applyListeners() {
                 usersTable.ajax.reload(null, false);
             })
             .catch((xhr) => {
+                const response = xhr.responseJSON;
+                const errorMessage =
+                    response?.message || response?.error || "Erreur inconnue.";
+
                 Swal.fire(
                     "Erreur",
-                    xhr.responseJSON?.message || "Erreur inconnue.",
+                    errorMessage || "Erreur inconnue.",
                     "error"
                 );
             });
