@@ -108,12 +108,6 @@ function initUsersList() {
                         : '<span class="badge bg-warning">Technicien</span>',
             },
         ],
-        /** @param {HTMLElement} row @param {ProjectUser} data */
-        rowCallback: function (row, data) {
-            $(row).addClass("clickable-user-row");
-            $(row).css("cursor", "pointer");
-            $(row).attr("data-id", data.id);
-        },
     });
 }
 

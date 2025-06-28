@@ -44,7 +44,9 @@ function initDataTables() {
  * @returns {void}
  */
 function initUsersList() {
-    usersTable = $("#users_list").DataTable();
+    usersTable = $("#users_list").DataTable({
+        language: { url: "/translations/datatable/fr-FR.json" },
+    });
 }
 
 /**
