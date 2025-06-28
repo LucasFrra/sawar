@@ -215,9 +215,10 @@ function initFilesList() {
 
                     if (data.includes("delete")) {
                         buttons += `
-                        <button class="btn btn-danger btn-sm delete-file">
-                            <i class="fas fa-trash"></i>
-                        </button>`;
+                            <button class="btn btn-danger btn-sm delete-file" title="Supprimer le fichier">
+                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                <i class="fas fa-trash"></i>
+                            </button>`;
                     }
 
                     return data && data != []
@@ -244,8 +245,9 @@ function initFilesList() {
 function applyListeners() {
     /* ---------- Delete file ---------- */
     $(document).on("click", ".delete-file", function () {
-        const id = $(this).data("id");
-
+        const $button = $(this);
+        const id = $button.closest(".clickable-file-row").data("id");
+        
         Swal.fire({
             title: "Supprimer ce fichier ?",
             text: "Cette action est irréversible.",
@@ -257,17 +259,34 @@ function applyListeners() {
             cancelButtonText: "Annuler",
         }).then((result) => {
             if (result.isConfirmed) {
+                $button.prop("disabled", true);
+                $button.find("i").addClass("d-none");
+                $button.find(".spinner-border").removeClass("d-none");
+
                 $.ajax({
                     url: `/api/fichiers/${id}`,
                     type: "DELETE",
-                }).then(() => {
-                    projectsTable.ajax.reload(null, false);
-                    Swal.fire(
-                        "Supprimé !",
-                        "Le fichier a été supprimé.",
-                        "success"
-                    );
-                });
+                })
+                    .done(() => {
+                        projectsTable.ajax.reload(null, false);
+                        Swal.fire(
+                            "Supprimé !",
+                            "Le fichier a été supprimé.",
+                            "success"
+                        );
+                    })
+                    .fail(() => {
+                        Swal.fire(
+                            "Erreur",
+                            "La suppression a échoué.",
+                            "error"
+                        );
+                    })
+                    .always(() => {
+                        $button.prop("disabled", false);
+                        $button.find("i").removeClass("d-none");
+                        $button.find(".spinner-border").addClass("d-none");
+                    });
             }
         });
     });
