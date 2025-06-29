@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'sirene' => [
+        'api_key' => env('API_SIRENE_KEY'),
+    ],
+
+    'contact_mail' => env('CONTACT_EMAIL'),
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'app_url' => env('APP_URL', 'http://127.0.0.1:8000'),
+
 ];

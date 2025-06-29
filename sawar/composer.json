@@ -7,18 +7,21 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "kreait/firebase-php": "^7.16",
+        "google/cloud-firestore": "^1.48",
+        "google/cloud-storage": "^1.48",
         "laravel/framework": "^11.31",
         "laravel/tinker": "^2.9",
         "stripe/stripe-php": "^16.5"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "laravel-lang/lang": "^15.22",
         "laravel/pail": "^1.1",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.1",
+        "nunomaduro/larastan": "^3.5",
         "phpunit/phpunit": "^11.0.1"
     },
     "autoload": {
@@ -65,7 +68,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "phpdocumentor/shim": true
         }
     },
     "minimum-stability": "stable",
