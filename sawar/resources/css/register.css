@@ -1,0 +1,19 @@
+@media (max-width: 767.98px) {
+    .responsive-image-container {
+        height: 50vh;
+    }
+}
+@media (min-width: 768px) {
+    .responsive-image-container {
+        height: 100vh;
+    }
+}
+
+.btn-toggle-password {
+    border: 1px solid #dee2e6 !important;
+}
+
+.col-md-6.scrollable-form {
+    height: 100vh;
+    overflow-y: auto;
+}
