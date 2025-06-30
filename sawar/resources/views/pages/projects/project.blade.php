@@ -27,7 +27,7 @@
                 <div id="current_project_container">
                 </div>
                 <div class="mt-3">
-                    <button type="button" class="btn btn-outline-danger w-100" id="btn-close-project" {{ $is_manager ? '' : 'style="display: none;"' }}>Cloturer le projet</button>
+                    <button type="button" class="btn btn-outline-danger w-100" id="btn-close-project" @if(!$is_manager) style="display:none;" @endif>Cloturer le projet</button>
                 </div>
             </div>
             {{-- Liste des utilisateurs --}}
@@ -37,7 +37,7 @@
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs du projet</h5>
                             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
-                                id="new-user-modal-opener" {{ $is_manager ? '' : 'style="display: none;"' }}>
+                                id="new-user-modal-opener" @if(!$is_manager) style="display:none;" @endif>
                                 <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
                             </button>
                         </div>
@@ -55,7 +55,7 @@
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des fichiers</h5>
                             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
-                                id="new-file-modal-opener" {{ $is_manager ? '' : 'style="display: none;"' }}>
+                                id="new-file-modal-opener" @if(!$is_manager) style="display:none;" @endif>
                                 <i class="fas fa-plus me-1"></i> Nouveau fichier
                             </button>
                         </div>
@@ -97,7 +97,8 @@
 </div>
     @push('scripts')
         <script>
-            const CURRENT_PROJECT_ID = "<?= $data['id']?>"
+            const CAN_DO_ACTIONS = "{{ $is_manager }}"
+            const CURRENT_PROJECT_ID = "{{ $data['id'] }}"
         </script>
         @vite('resources/js/pages/project/project.js')
     @endpush

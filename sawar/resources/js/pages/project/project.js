@@ -111,6 +111,7 @@ function initUsersList() {
             {
                 data: null,
                 title: "Actions",
+                visible: CAN_DO_ACTIONS,
                 name: "actions",
                 /** @param {ProjectUser} data */
                 render: (data) => {
@@ -656,7 +657,7 @@ function applyListeners() {
                         $("#new-user-modal-opener").hide(); 
                         $("#new-file-modal-opener").hide();
                     }
-                    toggleActionsColumn(data.is_manager);  // 👈 switch de la colonne
+                    toggleActionsColumn(data.is_manager);
                     usersTable.ajax.reload(null, false);
                 });
             });
