@@ -129,6 +129,7 @@ class Projet extends FirestoreModel
                         'count_users' => $countUsers,
                         'url_logo'    => $data['url_logo'],
                         'manager'     => $data['manager'],
+                        'is_manager'     => $data['manager'] == session('user_id'),
                     ];
                 }
             }

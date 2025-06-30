@@ -11,7 +11,7 @@ import { formatDate } from "../../utils/utils";
  */
 
 /**
- * Build subscription card from real data.
+ * Build subscription card from data.
  *
  * @param {Subscription} subscription
  * @export
@@ -22,26 +22,16 @@ export function createSubscriptionCard(subscription) {
     div.className = "card shadow-sm";
     div.id = "subscription_card";
 
-    /* Normalize Firestore timestamp → Date */
-    const timestamp =
-        typeof subscription.date === "number" && subscription.date < 1e12
-            ? subscription.date * 1000
-            : subscription.date;
+    const startDate = new Date(subscription.depuis_le);
 
-    const startDate = new Date(timestamp);
+    const expireTimestamp =
+        typeof subscription.expire_le === "number" && subscription.expire_le < 1e12
+            ? subscription.expire_le * 1000
+            : subscription.expire_le;
+    let date_fin = new Date(expireTimestamp);
+
     const today = new Date();
-    let is_active = false;
-    let date_fin = null;
-
-    if (subscription.periode === "mensuel") {
-        date_fin = new Date(startDate);
-        date_fin.setMonth(date_fin.getMonth() + 1);
-    } else if (subscription.periode === "annuel") {
-        date_fin = new Date(startDate);
-        date_fin.setFullYear(date_fin.getFullYear() + 1);
-    }
-
-    is_active = date_fin > today;
+    let is_active = date_fin > today;
 
     const text = is_active
         ? "Vous êtes abonné au service Sawar depuis le "
@@ -50,6 +40,7 @@ export function createSubscriptionCard(subscription) {
     const displayDate = is_active
         ? formatDate(startDate)
         : formatDate(date_fin);
+
     const icon = is_active
         ? '<i class="bi bi-shield-check display-4 text-success mb-3"></i>'
         : '<i class="bi bi-shield-exclamation display-4 text-warning mb-3"></i>';

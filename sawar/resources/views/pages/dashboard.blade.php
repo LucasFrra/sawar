@@ -9,7 +9,7 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">Tableau de bord</h1>
+            <h1 class="h3">Tableau de bord | Sawar</h1>
         </div>
 
         <div class="d-flex align-items-center mb-4">
@@ -19,10 +19,10 @@
         <div class="row g-4">
 
             {{-- Abonnement --}}
-            @if (session('user')['role'] !== 'technicien')
-                    <div class="col-12 col-md-4" id="subscription_container" >
-                        <!-- Chargement dynamique de la carte d’abonnement -->
-                    </div>
+            @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
+                <div class="col-12 col-md-4" id="subscription_container" >
+                    <!-- Chargement dynamique de la carte d’abonnement -->
+                </div>
             @endif
 
             {{-- Liste des utilisateurs --}}

@@ -113,11 +113,12 @@ class AbonnementController extends Controller
             'id'              => $sessionUser['id'],
             'prenom'          => $sessionUser['prenom'],
             'nom'             => $sessionUser['nom'],
+            'url_image'       => $sessionUser['url_image'],
             'email'           => $sessionUser['email'],
+            'abonnement'      => $sessionUser['abonnement']               ?? '',
             'nom_entreprise'  => $sessionUser['organisation']['nom']      ?? '',
             'logo_entreprise' => $sessionUser['organisation']['url_logo'] ?? '',
         ];
-
         // Exemple : uniquement abonnements mensuels payants ≠ « Invité »
         $abonnements = Abonnement::where('periode', '=', 'mensuel')
                                  ->getResults();
