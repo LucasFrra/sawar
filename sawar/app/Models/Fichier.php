@@ -19,77 +19,92 @@ class Fichier extends FirestoreModel
     protected static $collection = 'fichiers';
 
     /**
-     * Récupère les utilisateurs ayant des droits sur un fichier donné,
-     * avec les infos du fichier et du projet lié.
+     * Récupère la liste complète des utilisateurs d’un projet
+     * et leurs éventuels droits sur un fichier donné.
      *
-     * @param string $fichierId ID du fichier concerné
-     * @return array Résultat contenant :
-     *  - **fichier_id** : ID du fichier
-     *  - **fichier_nom** : Nom du fichier (si présent)
-     *  - **projet_id** : ID du projet lié (si présent)
-     *  - **projet_nom** : Nom du projet (si présent)
-     *  - **users** : liste d'utilisateurs avec :
-     *      - id, nom, prénom, email, droits (liste ou tableau)
+     * @param string $fichierId  ID du fichier concerné
+     * @return array             Infos fichier + projet + liste des users
      */
     public static function getUtilisateursAvecDroits(string $fichierId): array
     {
         self::initFirestore();
-        $firestore = self::$firestore;
+        $fs = self::$firestore;
 
         try {
-            // Récupérer les infos du fichier
-            $fichierSnap = $firestore->collection('fichiers')->document($fichierId)->snapshot();
+            /* ---------- 1. Récup infos fichier + projet ---------- */
+            $fichierSnap = $fs->collection('fichiers')->document($fichierId)->snapshot();
             if (!$fichierSnap->exists()) return [];
 
             $fichierData = $fichierSnap->data();
-            $nomFichier = $fichierData['nom'] ?? null;
-            $projetId = $fichierData['projet'] ?? null;
+            $projetId    = $fichierData['projet'] ?? null;
+            $nomFichier  = $fichierData['nom']    ?? null;
 
-            // Récupérer le nom du projet lié (s'il existe)
             $nomProjet = null;
             if ($projetId) {
-                $projetSnap = $firestore->collection('projets')->document($projetId)->snapshot();
+                $projetSnap = $fs->collection('projets')->document($projetId)->snapshot();
                 if ($projetSnap->exists()) {
                     $nomProjet = $projetSnap->data()['nom'] ?? null;
                 }
             }
 
-            // Récupération des utilisateurs liés au fichier
-            $liens = $firestore->collection('fichier_utilisateur')
-                ->where('fichier', '=', $fichierId)
-                ->documents();
+            /* ---------- 2. Droits existants sur le fichier ---------- */
+            $droitsFichier = [];
+            $liensFichier  = $fs->collection('fichier_utilisateur')
+                                ->where('fichier', '=', $fichierId)
+                                ->documents();
 
+            foreach ($liensFichier as $doc) {
+                if (!$doc->exists()) continue;
+                $data             = $doc->data();
+                $droitsFichier[$data['utilisateur']] = $data['droit'] ?? [];
+            }
+
+            /* ---------- 3. Tous les users membres du projet ---------- */
+            // ⚠️ adapte le nom de la collection si besoin !
+            $membresProjet = $fs->collection('projet_utilisateur')
+                                ->where('projet', '=', $projetId)
+                                ->documents();
+
+            $idsMembres = [];
+            foreach ($membresProjet as $doc) {
+                if ($doc->exists()) {
+                    $idsMembres[] = $doc->data()['utilisateur'];
+                }
+            }
+
+            /* ---------- 4. Fusion des IDs (droits fichier + membres projet) ---------- */
+            $allUserIds = array_unique(array_merge(array_keys($droitsFichier), $idsMembres));
+
+            /* ---------- 5. Récup infos utilisateur + construction résultat ---------- */
             $resultats = [
-                'fichier_id' => $fichierId,
+                'fichier_id'  => $fichierId,
                 'fichier_nom' => $nomFichier,
-                'projet_nom' => $nomProjet,
-                'projet_id' => $projetId,
+                'projet_id'   => $projetId,
+                'projet_nom'  => $nomProjet,
+                'users'       => [],
             ];
 
-            foreach ($liens as $doc) {
-                if (!$doc->exists()) continue;
-
-                $data = $doc->data();
-                $userId = $data['utilisateur'];
-
-                $userSnap = $firestore->collection('utilisateurs')->document($userId)->snapshot();
+            foreach ($allUserIds as $uid) {
+                $userSnap = $fs->collection('utilisateurs')->document($uid)->snapshot();
                 if (!$userSnap->exists()) continue;
 
-                $utilisateur = $userSnap->data();
+                $u = $userSnap->data();
 
                 $resultats['users'][] = [
-                    'id' => $userId,
-                    'nom' => $utilisateur['nom'] ?? '',
-                    'prenom' => $utilisateur['prenom'] ?? '',
-                    'email' => $utilisateur['email'] ?? '',
-                    'droits' => $data['droit'] ?? [],
+                    'id'     => $uid,
+                    'nom'    => $u['nom']    ?? '',
+                    'prenom' => $u['prenom'] ?? '',
+                    'email'  => $u['email']  ?? '',
+                    'droits' => $droitsFichier[$uid] ?? [], // vide si aucun droit
                 ];
             }
 
             return $resultats;
+
         } catch (\Exception $e) {
-            Log::error("Erreur Firestore (getUtilisateursAvecDroits) : " . $e->getMessage());
+            Log::error("Erreur Firestore (getUtilisateursAvecDroits) : ".$e->getMessage());
             return [];
         }
     }
+
 }

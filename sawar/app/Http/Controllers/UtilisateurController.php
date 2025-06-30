@@ -36,25 +36,32 @@ class UtilisateurController extends BaseController
      */
     public function index()
     {
-        return view('pages.users.index');
+        return view('pages.users.index', ['can_delete' => in_array(session('user.role'), ["chargé daffaire", "administrateur"])]);
     }
 
     /**
-     * Récupère l'abonnement actuel de l'utilisateur connecté.
+     * Récupère l’abonnement actuel de l’utilisateur connecté.
+     *
      * @return \Illuminate\Http\JsonResponse
      */
     public function getCurrentSubscription()
     {
-        $subscriptionId = session('user')['abonnement'];
+        try {
+            $userSession   = session('user', []);                // tableau ou []
+            $subscriptionId = $userSession['abonnement'] ?? null; // null si absent
+    
 
-        $subscription = Abonnement::getAbonnementInfos($subscriptionId);
-        // dd($subscription);
-
-        if(!$subscription) {
-            return response()->json(['success' => false, 'message' => 'Aucun abonnement trouvé.'], 400);
+            if (!$subscriptionId) {
+                return response()->json([]);
+            }
+            
+            $subscription = Abonnement::getAbonnementInfos($subscriptionId);
+            
+            return response()->json($subscription);
+        } catch (\Throwable $e) {
+            Log::error("Erreur de récupération d'abonnement : " . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur serveur.'], 500);
         }
-
-        return response()->json($subscription);
     }
 
     /**
@@ -286,7 +293,7 @@ class UtilisateurController extends BaseController
     {
         try {
             // Suppression avec cascade
-            $deleted = Utilisateur::deleteWithRelations($userId);
+            $deleted = Utilisateur::deleteWithRelations($userId, session('user')['organisation']['id']);
 
             if (!$deleted) {
                 return response()->json(['success' => false, 'message' => 'Erreur lors de la suppression.'], 500);
@@ -323,7 +330,7 @@ class UtilisateurController extends BaseController
             $deletedCount = 0;
 
             foreach ($ids as $userId) {
-                if (Utilisateur::deleteWithRelations($userId)) {
+                if (Utilisateur::deleteWithRelations($userId, session('user')['organisation']['id'])) {
                     $deletedCount++;
                 }
             }

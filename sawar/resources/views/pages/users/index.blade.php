@@ -9,7 +9,7 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">Utilisateurs</h1>
+            <h1 class="h3">Utilisateurs | Sawar</h1>
         </div>
 
         <div class="d-flex align-items-center mb-4">
@@ -64,6 +64,9 @@
     </div>
 
     @push('scripts')
+        <script>
+            const CAN_DELETE = "{{ $can_delete }}"
+        </script>
         @vite(['resources/js/pages/user/users.js'])
     @endpush
 @endsection

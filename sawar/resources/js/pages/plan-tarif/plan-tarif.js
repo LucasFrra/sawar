@@ -20,6 +20,9 @@ import "../../app.js";
  * @returns {void}
  */
 export function initHome() {
+    $("#header_item_plans_tarifs").addClass("fw-semibold");
+    $("#header_item_plans_tarifs").removeClass("text-muted");
+    $("#header_item_plans_tarifs").addClass("text-primary");
     initTarifSwitch();
 }
 

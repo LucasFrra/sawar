@@ -9,14 +9,14 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">Mon abonnement</h1>
+            <h1 class="h3">Mon abonnement | Sawar</h1>
         </div>
 
         <div class="row">
             {{-- COLONNE GAUCHE - MON COMPTE --}}
             <div class="col-md-3 mb-4">
                 <div class="bg-light p-4 rounded text-center">
-                    <img src="{{ $user['logo_entreprise'] ?? '#' }}" class="rounded-circle mb-2" alt="Logo" style="width: 80px; height: 80px;">
+                    <img src="{{ $user['url_image'] }}" class="rounded-circle mb-2" alt="Logo" style="width: 80px; height: 80px;">
                     <h5 class="mb-3" id="user-fullname">{{ $user['prenom'] }} {{ $user['nom'] }}</h5>
                     <ul class="nav flex-column text-start">
                         <li class="nav-item"><a class="nav-link text-muted" href="/mon-compte">Mon compte</a></li>
@@ -36,12 +36,14 @@
             <div class="col-md-9">
             <div class="row g-4">
                 {{-- Abonnement --}}
-                <div class="col-12 col-md-4">
-                    <div id="subscription_container"></div>
-                    <div class="mt-3">
-                        <button type="button" class="btn btn-outline-danger w-100" id="btn-delete-subscription">Résilier l'abonnement</button>
+                @if (!empty($user['abonnement']))
+                    <div class="col-12 col-md-4">
+                        <div id="subscription_container"></div>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-outline-danger w-100" id="btn-delete-subscription">Résilier l'abonnement</button>
+                        </div>
                     </div>
-                </div>
+                @endif
 
                 {{-- Liste des abonnements disponibles --}}
                     <div class="col-12 col-md-8">

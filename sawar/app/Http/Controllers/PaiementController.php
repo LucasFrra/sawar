@@ -45,6 +45,12 @@ class PaiementController extends Controller
             return response()->json(['error' => 'Utilisateur introuvable'], 404);
         }
 
+        $abonnement = Abonnement::where('stripe_price_id', '=', $priceId)->first();
+        if ($abonnement) {
+            Utilisateur::update($userId, ['abonnement' => $abonnement['id']]);
+            session()->put('user.abonnement', $abonnement['id']);
+        }
+
         // L’utilisateur a déjà un abonnement actif
         if (!empty($user['subscription_id']) && $user['est_actif']) {
             try {
@@ -73,8 +79,8 @@ class PaiementController extends Controller
                         'quantity' => 1
                     ]
                 ],
-                'success_url' => config('app.app_url') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => config('app.app_url') . '/paiement/cancel?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => config('services.app_url') . '/paiement/success?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('services.app_url') . '/paiement/cancel?session_id={CHECKOUT_SESSION_ID}',
                 'customer_email' => $user['email'],
                 'metadata' => [
                     'utilisateur_id' => $userId,
@@ -85,6 +91,62 @@ class PaiementController extends Controller
             return response()->json(['url' => $session->url]);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Résilie l’abonnement Stripe de l’utilisateur courant.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function unsubscribe()
+    {
+        /*----------------- 1. Auth -----------------*/
+        /** @var string|null $userId ID Firestore stocké en session */
+        $userId = session('user_id');
+        if (!$userId) {
+            return response()->json(['error' => 'Unauthenticated'], 401);
+        }
+
+        /*----------------- 2. User ------------------*/
+        $user = Utilisateur::find($userId);
+        if (!$user || empty($user['subscription_id'])) {
+            return response()->json(['error' => 'Aucun abonnement actif'], 404);
+        }
+
+        /*---------------- 3. Stripe -----------------*/
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+        try {
+            // ➜ Fin de période (mets cancel_at=time() si tu veux couper cash)
+            $sub = \Stripe\Subscription::update($user['subscription_id'], [
+                'cancel_at_period_end' => true,
+            ]);
+
+            $expireAt = \Carbon\Carbon::createFromTimestamp(
+                $sub->current_period_end ?? time()
+            )->toDateTimeString();
+
+            /*------------- 4. Firestore --------------*/
+            Utilisateur::update($userId, [
+                'subscription_id' => null,
+                'customer_id'     => null,
+                'abonnement'      => '',
+                'est_actif'       => false,
+                'expire_le'       => $expireAt,
+            ]);
+
+            /*------------- 5. Session ----------------*/
+            session()->forget('user.abonnement');
+            session()->put('user.est_actif', false);
+
+            return response()->json([
+                'status'    => 'Abonnement résilié',
+                'expire_le' => $expireAt,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Unsubscribe error: '.$e->getMessage());
+            return response()->json(['error' => 'Erreur résiliation'], 500);
         }
     }
 
@@ -269,7 +331,7 @@ class PaiementController extends Controller
         $sessionId = $request->query('session_id');
 
         if (!$sessionId) {
-            abort(403, 'Session ID manquant');
+            abort(403, 'Session ID manqudashboardant');
         }
 
         try {

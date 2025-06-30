@@ -9,7 +9,7 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">Projet</h1>
+            <h1 class="h3">Projet | Sawar</h1>
         </div>
 
         <div class="d-flex align-items-center mb-4">
@@ -23,22 +23,23 @@
         <div class="row g-4">
 
             {{-- Abonnement --}}
-            <div class="col-12 col-md-4" id="current_project_container">
-                <!-- Chargement dynamique de la carte d’abonnement -->
+            <div class="col-12 col-md-4">
+                <div id="current_project_container">
+                </div>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-danger w-100" id="btn-close-project" {{ $is_manager ? '' : 'style="display: none;"' }}>Cloturer le projet</button>
+                </div>
             </div>
-
             {{-- Liste des utilisateurs --}}
             <div class="col-12  col-md-8">
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des utilisateurs du projet</h5>
-                            @if ($is_manager)
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
-                                    id="new-user-modal-opener">
-                                    <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
-                                </button>
-                            @endif
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
+                                id="new-user-modal-opener" {{ $is_manager ? '' : 'style="display: none;"' }}>
+                                <i class="fas fa-plus me-1"></i> Ajouter un utilisateur
+                            </button>
                         </div>
                         <div class="table-responsive">
                             <table id="users_list" class="table table-hover border"></table>
@@ -53,12 +54,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <h5 class="card-title mb-0">Liste des fichiers</h5>
-                            @if ($is_manager)
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
-                                    id="new-file-modal-opener">
-                                    <i class="fas fa-plus me-1"></i> Nouveau fichier
-                                </button>
-                            @endif
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal"
+                                id="new-file-modal-opener" {{ $is_manager ? '' : 'style="display: none;"' }}>
+                                <i class="fas fa-plus me-1"></i> Nouveau fichier
+                            </button>
                         </div>
                         <div class="table-responsive">
                             <table id="files_list" class="table table-hover border"></table>

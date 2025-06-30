@@ -144,19 +144,46 @@ class Utilisateur extends FirestoreModel
     }
 
     /**
-     * Compte le nombre de projets liés à un utilisateur.
+     * Compte les projets actifs (est_actif = true) liés à un utilisateur.
      *
-     * @param  string $userId ID Firebase de l'utilisateur
-     * @return int            Nombre de projets
+     * @param  string $userId  ID Firebase de l'utilisateur
+     * @return int             Nombre de projets actifs
      */
     public static function countUserProjects(string $userId): int
     {
         self::initFirestore();
+        $fs = self::$firestore;
 
-        return self::$firestore->collection('projet_utilisateur')
-            ->where('utilisateur', '=', $userId)
-            ->documents()
-            ->size();
+        /* 1. Récupère tous les liens user ↔ projet */
+        $links = $fs->collection('projet_utilisateur')
+                    ->where('utilisateur', '=', $userId)
+                    ->documents();
+
+        $projetIds = [];
+        foreach ($links as $link) {
+            if ($link->exists()) {
+                $projetIds[] = $link['projet'];
+            }
+        }
+        if (!$projetIds) {
+            return 0; // aucun projet lié
+        }
+
+        /* 2. Compte seulement ceux dont est_actif = true
+        - Firestore limite les whereIn à 10 IDs, on découpe si besoin. */
+        $chunks = array_chunk($projetIds, 10);
+        $count  = 0;
+
+        foreach ($chunks as $batch) {
+            $actifs = $fs->collection('projets')
+                        ->where(\Google\Cloud\Firestore\FieldPath::documentId(), 'in', $batch)
+                        ->where('est_actif', '=', true)
+                        ->documents();
+
+            $count += $actifs->size();
+        }
+
+        return $count;
     }
 
     /**
@@ -211,19 +238,62 @@ class Utilisateur extends FirestoreModel
     }
 
         /**
-     * Supprime l’utilisateur et toutes ses relations
-     * (fichier_utilisateur, projet_utilisateur, paiements).
+     * Supprime un utilisateur + toutes ses relations.
      *
-     * @param  string $userId ID Firebase de l’utilisateur
-     * @return bool           True si tout est supprimé, false sinon
+     * - Si l’utilisateur est manager d’un projet, on le remplace par le
+     *   premier membre de **l’organisation** (passée en param) ayant le rôle
+     *   « Chargé d’Affaire ».
+     *
+     * @param string $userId          ID Firebase de l’utilisateur
+     * @param string $organisationId  ID Firebase de l’organisation où chercher le remplaçant
+     * @return bool                   true si tout s’est bien passé, false sinon
      */
-    public static function deleteWithRelations(string $userId): bool
+    public static function deleteWithRelations(string $userId, string $organisationId): bool
     {
         self::initFirestore();
         $fs = self::$firestore;
 
         try {
-            // 1. fichier_utilisateur
+            /* -------- 1. Qui sera le nouveau manager ? -------- */
+            $newManagerId = null;
+            $orgaMembers  = $fs->collection('utilisateurs')
+                               ->where('organisation', '=', $organisationId)
+                               ->where('est_actif',   '=', true)
+                               ->documents();
+
+            foreach ($orgaMembers as $memberSnap) {
+                if ($memberSnap->id() === $userId) {
+                    continue; // on skippe celui qu’on supprime
+                }
+
+                $roleSnap = $fs->collection('roles')
+                               ->document($memberSnap['role'])
+                               ->snapshot();
+
+                if ($roleSnap->exists()
+                    && mb_strtolower($roleSnap['intitule']) === 'chargé d\'affaire') {
+                    $newManagerId = $memberSnap->id();
+                    break; // premier trouvé, on sort
+                }
+            }
+
+            /* -------- 2. Mise à jour des projets managés -------- */
+            $managed = $fs->collection('projets')
+                          ->where('manager', '=', $userId)
+                          ->documents();
+
+            foreach ($managed as $projSnap) {
+                if (!$projSnap->exists()) {
+                    continue;
+                }
+
+                $fs->collection('projets')
+                   ->document($projSnap->id())
+                   ->update([['path' => 'manager', 'value' => $newManagerId]]);
+            }
+
+            /* -------- 3. Suppression des relations -------- */
+            // fichier_utilisateur
             $docsFichier = $fs->collection('fichier_utilisateur')
                 ->where('utilisateur', '=', $userId)
                 ->documents();
@@ -234,7 +304,7 @@ class Utilisateur extends FirestoreModel
                 }
             }
 
-            // 2. projet_utilisateur
+            // projet_utilisateur
             $docsProjet = $fs->collection('projet_utilisateur')
                 ->where('utilisateur', '=', $userId)
                 ->documents();
@@ -245,7 +315,7 @@ class Utilisateur extends FirestoreModel
                 }
             }
 
-            // 3. paiements
+            // paiements
             $docsPaiement = $fs->collection('paiements')
                 ->where('utilisateur_id', '=', $userId)
                 ->documents();
@@ -256,11 +326,13 @@ class Utilisateur extends FirestoreModel
                 }
             }
 
-            // 4. suppression du document utilisateur
+
+            /* -------- 4. Suppression du doc utilisateur -------- */
             return self::delete($userId);
         } catch (\Exception $e) {
-            Log::error("Erreur Firestore (deleteWithRelations) : " . $e->getMessage());
+            Log::error('Erreur Firestore (deleteWithRelations) : '.$e->getMessage());
             return false;
         }
     }
+
 }
