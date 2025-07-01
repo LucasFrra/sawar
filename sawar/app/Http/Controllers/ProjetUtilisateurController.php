@@ -90,7 +90,7 @@ class ProjetUtilisateurController extends BaseController
         ];
         $projetUtilisateur = ProjetUtilisateur::create($projetUtilisateurData);
 
-        if ($data['promouvoir_manager']) {
+        if ($data['promouvoir_manager'] == 'true') {
             Projet::update($data['projet_id'], ['manager' => $data['utilisateur_id']]);
         }
 
