@@ -10,6 +10,8 @@ use App\Models\Projet;
 use App\Models\ProjetUtilisateur;
 use App\Models\Utilisateur;
 use App\Models\Role;
+use App\Models\FichierUtilisateur;
+use App\Models\Fichier;
 use Google\Cloud\Storage\StorageClient;
 
 /**
@@ -212,50 +214,83 @@ class ProjetController extends BaseController
     }
 
     /**
-     * Supprime un projet et ses dépendances :
-     * fichiers liés, accès utilisateurs, liens projet-utilisateur.
-     * 
-     * @param  string $id ID du projet
-     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     * Supprime un projet, ses fichiers Firestore + Firebase Storage
+     * et le logo s’il n’est pas le placeholder.
+     *
+     * @param  string  $id  ID du projet
+     * @return \Illuminate\Http\JsonResponse
      */
     public function destroyProject($id)
     {
+        /** URL du logo par défaut (non-supprimée) */
+        $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg';
+
         try {
-            // Vérifie que le projet existe
+            // Projet
             $project = Projet::find($id);
             if (!$project) {
                 return response()->json(['success' => false, 'message' => 'Projet introuvable'], 404);
             }
 
-            // Supprime tous les fichiers liés au projet
-            $fichiers = \App\Models\Fichier::where('projet', '=', $id)->getResults();
-            foreach ($fichiers as $fichier) {
-                // Supprime les accès liés au fichier
-                \App\Models\FichierUtilisateur::where('fichier', '=', $fichier['id'])->getResults();
-                foreach (\App\Models\FichierUtilisateur::getResults() as $access) {
-                    \App\Models\FichierUtilisateur::delete($access['id']);
-                }
+            // Init Firebase Storage
+            $storage = new StorageClient([
+                'projectId'   => config('firebase.project_id'),
+                'keyFilePath' => config('firebase.credentials'),
+            ]);
+            $bucket = $storage->bucket(config('firebase.storage_bucket'));
 
-                // Supprime le fichier
-                \App\Models\Fichier::delete($fichier['id']);
+            // Logo ➜ poubelle si ≠ placeholder
+            if (!empty($project['url_logo']) && $project['url_logo'] !== $defaultLogo) {
+                $objectPath = ltrim(parse_url($project['url_logo'], PHP_URL_PATH), '/');
+                $bucketName = $bucket->name();
+                if (Str::startsWith($objectPath, $bucketName . '/')) {
+                    $objectPath = Str::after($objectPath, $bucketName . '/');
+                }
+                $obj = $bucket->object($objectPath);
+                if ($obj->exists()) $obj->delete();
             }
 
-            // Supprime tous les liens projet-utilisateur
-            $liens = ProjetUtilisateur::where('projet', '=', $id)->getResults();
-            foreach ($liens as $lien) {
+            // Fichiers liés (Firestore + Storage)
+            $files = Fichier::where('projet', '=', $id)->getResults();
+            foreach ($files as $file) {
+
+                // 4a – suppression dans Storage
+                if (!empty($file['chemin_acces'])) {
+                    $storagePath = Str::after($file['chemin_acces'], 'gs://' . $bucket->name() . '/');
+                    $obj = $bucket->object($storagePath);
+                    if ($obj->exists()) $obj->delete();
+                }
+
+                // 4b – liens fichier/utilisateur
+                $links = FichierUtilisateur::where('fichier', '=', $file['id'])->getResults();
+                foreach ($links as $link) {
+                    FichierUtilisateur::delete($link['id']);
+                }
+
+                // 4c – doc Firestore du fichier
+                Fichier::delete($file['id']);
+            }
+
+            // liens projet/utilisateur
+            $projectLinks = ProjetUtilisateur::where('projet', '=', $id)->getResults();
+            foreach ($projectLinks as $lien) {
                 ProjetUtilisateur::delete($lien['id']);
             }
 
-            // Supprime le projet
+            // doc Firestore du projet
             Projet::delete($id);
 
+            // compteur pour ton front
             $count_projects = Utilisateur::countUserProjects(session('user_id'));
 
+            return response()->json([
+                'success' => true,
+                'message' => 'Projet et ressources supprimés.',
+                'count_projects' => $count_projects
+            ]);
 
-            return response()->json(['success' => true, 'message' => 'Projet supprimé avec succès.', 'count_projects' => $count_projects]);
-
-        } catch (\Exception $e) {
-            Log::error('Erreur lors de la suppression du projet : ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error('Erreur suppression projet : ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Erreur serveur.'], 500);
         }
     }

@@ -18,7 +18,9 @@
                 <h5 class="mb-3" id="user-fullname">{{ $user['prenom'] }} {{ $user['nom'] }}</h5>
                 <ul class="nav flex-column text-start">
                     <li class="nav-item"><a class="nav-link fw-semibold">Mon compte</a></li>
-                    <li class="nav-item"><a class="nav-link text-muted" href="mon-compte/abonnement">Abonnement</a></li>
+                    @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
+                        <li class="nav-item"><a class="nav-link text-muted" href="mon-compte/abonnement">Abonnement</a></li>
+                    @endif
                     <hr>
                     <li class="nav-item">
                         <a class="nav-link text-danger fw-semibold" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Se déconnecter</a>

@@ -19,14 +19,16 @@
         <div class="row g-4">
 
             {{-- Abonnement --}}
-            @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
+            @if (in_array(session('user.role'), ['administrateur', 'chargé daffaire']) && !empty(session('user.abonnement')))
                 <div class="col-12 col-md-4" id="subscription_container" >
                     <!-- Chargement dynamique de la carte d’abonnement -->
                 </div>
+                <div class="col-12  col-md-8">
+            @else
+                <div class="col-12">
             @endif
 
             {{-- Liste des utilisateurs --}}
-            <div class="col-12  col-md-8">
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
