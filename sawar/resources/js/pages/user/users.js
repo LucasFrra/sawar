@@ -109,9 +109,10 @@ function initUsersList() {
                 },
             },
             {
-                data: "est_verifie",
+                data: "est_actif",
                 title: "Statut",
                 render: function (data) {
+                    console.log(data);
                     return data
                         ? '<span class="badge bg-success">Actif</span>'
                         : '<span class="badge bg-danger">Inactif</span>';

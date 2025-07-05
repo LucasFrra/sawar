@@ -133,6 +133,7 @@ class Utilisateur extends FirestoreModel
                     'role'        => $role['intitule'] ?? null,
                     'url_image'   => $user['url_image'],
                     'est_verifie' => $user['est_verifie'],
+                    'est_actif'   => $user['est_actif'],
                 ];
             }
 
