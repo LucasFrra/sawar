@@ -46,7 +46,7 @@ class Abonnement extends FirestoreModel
             /* Dernier paiement */
             $payDocs = self::$firestore
                 ->collection('paiements')
-                ->where('utilisateur_id', '=', session('user_id'))
+                ->where('organisation_id', '=', session('user.organisation.id'))
                 ->orderBy('paid_at', 'DESC')
                 ->limit(1)
                 ->documents();
@@ -64,7 +64,7 @@ class Abonnement extends FirestoreModel
             }
 
             return array_merge($aboData, [
-                'depuis_le' => $dateDernierPaiement,
+                'depuis_le'           => $dateDernierPaiement,
                 'expire_le'           => $dateExpiration,
             ]);
 

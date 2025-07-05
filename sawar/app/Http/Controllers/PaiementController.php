@@ -118,7 +118,7 @@ class PaiementController extends Controller
         \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
         try {
-            // ➜ Fin de période (mets cancel_at=time() si tu veux couper cash)
+            // Fin de période (mets cancel_at=time() si tu veux couper cash)
             $sub = \Stripe\Subscription::update($user['subscription_id'], [
                 'cancel_at_period_end' => true,
             ]);
@@ -219,6 +219,7 @@ class PaiementController extends Controller
                                     $invoice = \Stripe\Invoice::retrieve($invoiceId);
 
                                     Paiement::create([
+                                        'organisation_id' => session('user.organisation.id'),
                                         'utilisateur_id' => $user['id'],
                                         'subscription_id' => $subscription,
                                         'invoice_id' => $invoice->id,
@@ -272,6 +273,7 @@ class PaiementController extends Controller
                             try {
                                 $invoice = \Stripe\Invoice::retrieve($invoiceId);
                                 Paiement::create([
+                                    'organisation_id' => session('user.organisation.id'),
                                     'utilisateur_id' => $user['id'],
                                     'subscription_id' => $subscription,
                                     'invoice_id' => $invoice->id,
