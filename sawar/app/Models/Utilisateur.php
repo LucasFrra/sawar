@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use Google\Cloud\Core\Exception\NotFoundException;
+use Google\Cloud\Firestore\FieldPath;
+use Google\Cloud\Storage\StorageClient;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -237,16 +241,13 @@ class Utilisateur extends FirestoreModel
         }
     }
 
-        /**
-     * Supprime un utilisateur + toutes ses relations.
+    /**
+     * Supprime un utilisateur + tout ce qu’il possède
+     * (fichiers, dossiers Firebase Storage, liens Firestore, etc.).
      *
-     * - Si l’utilisateur est manager d’un projet, on le remplace par le
-     *   premier membre de **l’organisation** (passée en param) ayant le rôle
-     *   « Chargé d’Affaire ».
-     *
-     * @param string $userId          ID Firebase de l’utilisateur
-     * @param string $organisationId  ID Firebase de l’organisation où chercher le remplaçant
-     * @return bool                   true si tout s’est bien passé, false sinon
+     * @param  string $userId         ID Firebase de l’utilisateur
+     * @param  string $organisationId ID de l’organisation (utile pour le remplaçant)
+     * @return bool                   true si tout a disparu, false sinon
      */
     public static function deleteWithRelations(string $userId, string $organisationId): bool
     {
@@ -254,85 +255,130 @@ class Utilisateur extends FirestoreModel
         $fs = self::$firestore;
 
         try {
-            /* -------- 1. Qui sera le nouveau manager ? -------- */
-            $newManagerId = null;
-            $orgaMembers  = $fs->collection('utilisateurs')
-                               ->where('organisation', '=', $organisationId)
-                               ->where('est_actif',   '=', true)
-                               ->documents();
+            /* ───────── Vérifs rôle ───────── */
+            $userSnap = $fs->collection('utilisateurs')->document($userId)->snapshot();
+            if (!$userSnap->exists()) return false;
 
-            foreach ($orgaMembers as $memberSnap) {
-                if ($memberSnap->id() === $userId) {
-                    continue; // on skippe celui qu’on supprime
+            $user     = $userSnap->data();
+            $roleSnap = $fs->collection('roles')->document($user['role'])->snapshot();
+            $roleName = $roleSnap->exists() ? mb_strtolower($roleSnap['intitule']) : '';
+
+            if (in_array($roleName, ['chargé d’affaire', 'administrateur'])) return false;
+
+            /* ───────── Init Firebase Storage ───────── */
+            $storage = new StorageClient([
+                'projectId'   => config('firebase.project_id'),
+                'keyFilePath' => config('firebase.credentials'),
+            ]);
+            $bucket = $storage->bucket(config('firebase.storage_bucket'));
+
+            /* Helper interne pour delete “sans crash” */
+            $del = function (string $path) use ($bucket) {
+                $objectName = self::toObjectName($path, $bucket->name());
+                $obj        = $bucket->object($objectName);
+                if ($obj->exists()) {
+                    $obj->delete();
                 }
+            };
 
-                $roleSnap = $fs->collection('roles')
-                               ->document($memberSnap['role'])
-                               ->snapshot();
-
-                if ($roleSnap->exists()
-                    && mb_strtolower($roleSnap['intitule']) === 'chargé d\'affaire') {
-                    $newManagerId = $memberSnap->id();
-                    break; // premier trouvé, on sort
-                }
+            /* ───────── Avatar custom ───────── */
+            $defaultAvatar = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/4cfafe45-8ee5-48f1-97fe-50d7ae4d1a73.png';
+            if (!empty($user['url_image']) && $user['url_image'] !== $defaultAvatar) {
+                $del($user['url_image']);
             }
 
-            /* -------- 2. Mise à jour des projets managés -------- */
+            /* ───────── Fichiers qu’il possède ───────── */
+            $fileLinks = $fs->collection('fichier_utilisateur')
+                            ->where('utilisateur', '=', $userId)
+                            ->documents();
+
+            foreach ($fileLinks as $link) {
+                $link->reference()->delete();
+            }
+
+            /* ───────── Projets qu’il manage ───────── */
             $managed = $fs->collection('projets')
-                          ->where('manager', '=', $userId)
-                          ->documents();
+                        ->where('manager', '=', $userId)
+                        ->documents();
 
             foreach ($managed as $projSnap) {
-                if (!$projSnap->exists()) {
-                    continue;
+                if (!$projSnap->exists()) continue;
+
+                $proj   = $projSnap->data();
+                $projId = $projSnap->id();
+
+                /* logo custom */
+                $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg';
+                if (!empty($proj['url_logo']) && $proj['url_logo'] !== $defaultLogo) {
+                    $del($proj['url_logo']);
                 }
 
-                $fs->collection('projets')
-                   ->document($projSnap->id())
-                   ->update([['path' => 'manager', 'value' => $newManagerId]]);
+                /* dossier d’upload complet */
+                if (!empty($proj['upload_id']) && !empty($proj['organisation'])) {
+                    $orgSnap = $fs->collection('organisations')->document($proj['organisation'])->snapshot();
+                    $orgSlug = $orgSnap->exists() ? Str::slug($orgSnap['nom']) : 'unknown';
+                    $prefix  = "uploads/{$orgSlug}/{$proj['upload_id']}/";
+                    foreach ($bucket->objects(['prefix' => $prefix]) as $obj) {
+                        $obj->delete();
+                    }
+                }
+
+                /* liens projet_utilisateur */
+                $links = $fs->collection('projet_utilisateur')
+                            ->where('projet', '=', $projId)
+                            ->documents();
+                foreach ($links as $l) {
+                    if ($l->exists()) $l->reference()->delete();
+                }
+
+                /* suppression du projet */
+                $projSnap->reference()->delete();
             }
 
-            /* -------- 3. Suppression des relations -------- */
-            // fichier_utilisateur
-            $docsFichier = $fs->collection('fichier_utilisateur')
-                ->where('utilisateur', '=', $userId)
-                ->documents();
+            /* ───────── Autres collections liées ───────── */
+            $collections = [
+                ['collection' => 'projet_utilisateur',  'field' => 'utilisateur'],
+                ['collection' => 'fichier_utilisateur', 'field' => 'utilisateur'],
+                ['collection' => 'paiements',           'field' => 'utilisateur_id'],
+            ];
 
-            foreach ($docsFichier as $doc) {
-                if ($doc->exists()) {
-                    $doc->reference()->delete();
+            foreach ($collections as $c) {
+                $docs = $fs->collection($c['collection'])
+                        ->where($c['field'], '=', $userId)
+                        ->documents();
+                foreach ($docs as $doc) {
+                    if ($doc->exists()) $doc->reference()->delete();
                 }
             }
 
-            // projet_utilisateur
-            $docsProjet = $fs->collection('projet_utilisateur')
-                ->where('utilisateur', '=', $userId)
-                ->documents();
-
-            foreach ($docsProjet as $doc) {
-                if ($doc->exists()) {
-                    $doc->reference()->delete();
-                }
-            }
-
-            // paiements
-            $docsPaiement = $fs->collection('paiements')
-                ->where('utilisateur_id', '=', $userId)
-                ->documents();
-
-            foreach ($docsPaiement as $doc) {
-                if ($doc->exists()) {
-                    $doc->reference()->delete();
-                }
-            }
-
-
-            /* -------- 4. Suppression du doc utilisateur -------- */
+            /* ───────── Enfin, l’utilisateur ───────── */
             return self::delete($userId);
-        } catch (\Exception $e) {
+
+        } catch (\Throwable $e) {
             Log::error('Erreur Firestore (deleteWithRelations) : '.$e->getMessage());
             return false;
         }
     }
 
+    /**
+     * Transforme n’importe quel chemin (gs://… ou URL publique)  
+     * en nom d’objet relatif pour Google Cloud Storage.
+     *
+     * @param  string $path       URL ou gs://uploads/…
+     * @param  string $bucketName Nom du bucket
+     * @return string             uploads/... (object name)
+     */
+    private static function toObjectName(string $path, string $bucketName): string
+    {
+        if (str_starts_with($path, 'gs://')) {
+            return Str::after($path, "gs://{$bucketName}/");
+        }
+
+        if (str_starts_with($path, 'https://')) {
+            // entre “…/o/” et “?” puis urldecode
+            return urldecode(Str::between($path, '/o/', '?'));
+        }
+
+        return ltrim($path, '/'); // déjà un object name
+    }
 }

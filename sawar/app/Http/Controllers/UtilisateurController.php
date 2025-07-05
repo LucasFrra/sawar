@@ -54,7 +54,7 @@ class UtilisateurController extends BaseController
             if (!$subscriptionId) {
                 return response()->json([]);
             }
-            
+
             $subscription = Abonnement::getAbonnementInfos($subscriptionId);
             
             return response()->json($subscription);
@@ -546,6 +546,17 @@ class UtilisateurController extends BaseController
      */
     public function sendPasswordSetupLink(Request $request)
     {
+        $userId = session('user_id');
+
+        $user = Utilisateur::find($userId);
+
+        if (!$user) {
+            session()->forget('user_id');
+            return redirect()->route('login');
+        }
+
+        $expireLe = $user['expire_le'] ?? null;
+
         $request->validate([
             'email' => 'required|email',
             'prenom' => 'required|string|max:255',
@@ -571,6 +582,7 @@ class UtilisateurController extends BaseController
             'email' => $request->email,
             'role' => $request->role,
             'organisation' => $organisationId,
+            'expire_le' => $expireLe,
             'est_actif' => false,
             'est_verifie' => false,
             'mot_de_passe' => null,
