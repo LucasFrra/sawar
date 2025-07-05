@@ -76,6 +76,7 @@ function initUsersList() {
             {
                 data: null,
                 title: `<input type="checkbox" id="all-users-checkbox" class="mx-4"/>`,
+                visible: CAN_DELETE,
                 orderable: false,
                 render: function (data) {
                     return `<input type="checkbox" class="mx-4 user-checkbox"/>`;
@@ -119,6 +120,7 @@ function initUsersList() {
             {
                 data: null,
                 title: "Actions",
+                visible: CAN_DELETE,
                 render: () => {
                     return `<button class="btn btn-danger btn-sm delete-user">
                             <i class="fas fa-trash"></i>

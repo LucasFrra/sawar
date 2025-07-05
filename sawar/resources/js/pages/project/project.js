@@ -11,6 +11,7 @@ import {
     modalAddFileForm,
 } from "./block-components.js";
 import { formatDateAndTime } from "../../utils/utils.js";
+import Swal from "sweetalert2";
 
 let projectsTable;
 let usersTable;
@@ -107,7 +108,34 @@ function initUsersList() {
                         ? '<span class="badge bg-primary">Manager</span>'
                         : '<span class="badge bg-warning">Technicien</span>',
             },
+            {
+                data: null,
+                title: "Actions",
+                visible: CAN_DO_ACTIONS,
+                name: "actions",
+                /** @param {ProjectUser} data */
+                render: (data) => {
+                    let buttons = "";
+                    if(data.id !== CURRENT_PROJECT_MANAGER) {
+                        buttons += `
+                        <button class="btn btn-primary btn-sm change-manager" title="Nommer manager">
+                            <i class="fas fa-crown"></i>
+                        </button>`
+                    }
+                    buttons += `
+                        <button class="btn btn-danger btn-sm remove-user" title="Retirer l'utilisateur">
+                            <i class="fas fa-trash"></i>
+                        </button>`;
+                    return buttons;
+                }
+            },
         ],
+        /** @param {HTMLElement} row @param {ProjectUser} data */
+        rowCallback: function (row, data) {
+            $(row).addClass("clickable-user-row");
+            $(row).css("cursor", "pointer");
+            $(row).attr("data-id", data.id);
+        },
     });
 }
 
@@ -542,25 +570,117 @@ function applyListeners() {
             });
     });
 
-    /* ---------- Row click: user or file ---------- */
-    $(document).on("click", ".clickable-user-row", function () {
-        const id = $(this).data("id");
-        window.location.href = `/utilisateurs/${id}`;
-    });
-
+    /* ---------- Row click: file ---------- */
     $(document).on("click", ".clickable-file-row", function () {
         const id = $(this).data("id");
         window.location.href = `/fichier/${id}/droits`;
     });
 
+    /* ---------- Close a project ---------- */
+    $(document).on("click", "#btn-close-project", function () {
+        Swal.fire({
+            title: "Etes vous sûr de vouloir cloturer le projet ?",
+            text: "Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Oui",
+            cancelButtonText: "Annuler",
+        }).then(() => {
+            $.ajax({
+                url: `/api/projets/${CURRENT_PROJECT_ID}/close`,
+                type: "POST"
+            }).then(() => {
+                window.location.href = "/dashboard";
+            });
+        });
+    });
+
+    /* ---------- Close a project ---------- */
+    $(document).on("click", ".remove-user", function () {
+        const id = $(this).closest(".clickable-user-row").data("id");
+        Swal.fire({
+            title: "Etes vous sûr de vouloir retirer l'utilisateur du projet ?",
+            text: "Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Oui",
+            cancelButtonText: "Annuler",
+        }).then(() => {
+            $.ajax({
+                url: `/api/projets/${CURRENT_PROJECT_ID}/user/${id}`,
+                type: "DELETE",
+            }).then((data) => {
+                Swal.fire({
+                    title: "Succès",
+                    text: data.message,
+                    icon: "success",
+                    confirmButtonText: "OK",
+                }).then(() => { usersTable.ajax.reload(null, false) });
+            });
+        });
+    });
+
+    /* ---------- Choose a manager for a project ---------- */
+    $(document).on("click", ".change-manager", function () {
+        const id = $(this).closest(".clickable-user-row").data("id");
+        Swal.fire({
+            title: "Etes vous sûr de vouloir changer le manager du projet ?",
+            text: "Cette action est irréversible.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Oui",
+            cancelButtonText: "Annuler",
+        }).then(() => {
+            $.ajax({
+                url: `/api/projets/${CURRENT_PROJECT_ID}/manager/${id}`,
+                type: "POST",
+            }).then((data) => {
+                Swal.fire({
+                    title: "Succès",
+                    text: data.message,
+                    icon: "success",
+                    confirmButtonText: "OK",
+                }).then(() => {
+                    CURRENT_PROJECT_MANAGER = data.data
+                    if(data.is_manager) {
+                        $("#btn-close-project").show();
+                        $("#new-user-modal-opener").show();
+                        $("#new-file-modal-opener").show(); 
+                    } else {
+                        $("#btn-close-project").hide(); 
+                        $("#new-user-modal-opener").hide(); 
+                        $("#new-file-modal-opener").hide();
+                    }
+                    toggleActionsColumn(data.is_manager);
+                    usersTable.ajax.reload(null, false);
+                });
+            });
+        });
+    });
+
     /* ---------- Prevent row propagation ---------- */
     $(document).on(
         "click",
-        ".edit-file, .delete-file, .download-file",
+        ".edit-file, .delete-file, .download-file, .remove-user, .change-manager",
         function (e) {
             e.stopPropagation();
         }
     );
+}
+
+/** ----------------------------------------------------
+ *  Affiche ou masque la colonne Actions selon le rôle
+ *  @param {Boolean} isManager – true si l’utilisateur est manager
+ *  ---------------------------------------------------- */
+function toggleActionsColumn(isManager) {
+    // on vise la colonne par son name, on évite un redraw immédiat
+    usersTable.column('actions:name').visible(isManager, false);
 }
 
 /* ---------- Auto-launch ---------- */

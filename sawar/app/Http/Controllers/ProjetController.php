@@ -48,7 +48,7 @@ class ProjetController extends BaseController
         $userId = session('user_id');
         $data = Projet::getProjectsForUserById($userId, $id);
         Log::info("Données du projet récupérées : ", $data);
-        return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] === $userId]);
+        return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] == $userId]);
     }
 
     /**
@@ -102,9 +102,8 @@ class ProjetController extends BaseController
 
         try {
             // Upload du logo dans Firebase Storage
-            $logoUrl = '';
+            $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg ';
             if ($request->hasFile('url_logo')) {
-                $logoUrl = '';
                 if ($request->hasFile('url_logo')) {
                     $logoUrl = $this->uploadToFirebase($request->file('url_logo'));
                 }
@@ -285,6 +284,31 @@ class ProjetController extends BaseController
     }
 
     /**
+     * Retire un utilisateur d'un projet (Firestore).
+     * 
+     * @param  Request $request Requête contenant :
+     *                          - user (string) ID utilisateur à supprimer
+     * @param  string  $projectId ID du projet
+     * @param  string  $userId    ID de l'utilisateur
+     * @return \Illuminate\Http\JsonResponse JSON avec message de confirmation
+     */
+    public function removeUser(string $projectId, string $userId)
+    {
+        try {
+            $liens = ProjetUtilisateur::where('projet', '=', $projectId)
+                ->where('utilisateur', '=', $userId)->getResults();
+            foreach ($liens as $lien) {
+                ProjetUtilisateur::delete($lien['id']);
+            }
+
+            return response()->json(['success' => true, 'message' => 'Utilisateur retiré du projet', 'id' => $projectId]);
+        } catch (\Exception $e) {
+            Log::error('Erreur suppression utilisateur d\'un projet : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la suppression.'], 500);
+        }
+    }
+
+    /**
      * Change le manager d’un projet si l’utilisateur est « chef de chantier » 
      * et appartient à la même organisation.
      * 
@@ -314,14 +338,14 @@ class ProjetController extends BaseController
 
         // Check if the user is authorized to be a manager
         $role = Role::find($newManager['role']);
-        if (!$role || strtolower($role['intitule']) !== 'chef de chantier') {
-            return response()->json(['error' => 'User is not authorized to be manager (must be "chef de chantier")'], 403);
+        if (!$role || strtolower($role['intitule']) === 'technicien') {
+            return response()->json(['error' => 'User is not authorized to be manager (must not be "technicien")'], 403);
         }
 
         // Update the project manager
         Projet::update($projetId, ['manager' => $newManagerId]);
 
-        return response()->json(['message' => 'Project manager updated successfully']);
+        return response()->json(['data' => $newManagerId, "is_manager" => (session('user_id') == $newManagerId), 'message' => 'Mise à jour du manager du projet réussie']);
     }
 
 
@@ -356,4 +380,21 @@ class ProjetController extends BaseController
 
         return 'https://storage.googleapis.com/' . $bucket->name() . '/' . $filename;
     }
+
+    /**
+     * Cloture un projet.
+     * 
+     * @param  string $projectId
+     * @return \Illuminate\Http\JsonResponse JSON succès/erreur
+     */
+    public function closeProject(string $projectId)
+    {
+        try {
+            Projet::update($projectId, ['est_actif' => false]);
+        } catch (\Exception $e) {
+            Log::error('Erreur lors de la cloture du projet : ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Erreur lors de la cloture du projet.'], 500);
+        }
+    }
+    
 }

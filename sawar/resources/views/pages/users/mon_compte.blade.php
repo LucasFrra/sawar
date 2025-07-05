@@ -7,7 +7,7 @@
 @section('content')
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3">Mon compte</h1>
+        <h1 class="h3">Mon compte | Sawar</h1>
     </div>
 
     <div class="row">

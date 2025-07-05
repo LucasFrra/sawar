@@ -108,16 +108,18 @@ function initProjectsList() {
                 title: "Actions",
                 /** @param {string} _id @param {string} _type @param {Project} row */
                 render: function (data, type, row) {
-                    return row.est_actif
-                        ? `
+                    if(row.est_actif) {
+                        let buttons = row.is_manager ? `
                         <button class="btn btn-secondary btn-sm edit-project" data-bs-toggle="modal" data-bs-target="#modal" data-id="${row.id}">
                             <i class="fas fa-pen-to-square"></i>
                         </button>
                         <button class="btn btn-danger btn-sm delete-project" data-id="${row.id}">
                             <i class="fas fa-trash"></i>
                         </button>
-                        `
-                        : `<i class="bi bi-ban text-muted"></i>`;
+                        ` : '';
+                        return buttons;
+                    }
+                    return `<i class="bi bi-ban text-muted"></i>`;
                 },
             },
         ],

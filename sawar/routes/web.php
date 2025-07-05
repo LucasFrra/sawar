@@ -7,6 +7,7 @@ use App\Http\Controllers\ProjetUtilisateurController;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
+use App\Http\Middleware\CheckSubscriptionValidity;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Http;
@@ -29,7 +30,6 @@ use App\Http\Controllers\PaiementController;
 
 Route::get('/download', [DownloadController::class, 'download']);
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/plan-et-tarif', [PlanTarifController::class, 'index'])->name('plan-tarif');
 
 Route::prefix('api/utilisateurs')->controller(UtilisateurController::class)->group(function () {
@@ -64,9 +64,11 @@ Route::prefix('api/projets')->controller(ProjetController::class)->group(functio
     Route::get('{id}', 'showProject');
     Route::put('{id}', 'updateProjet');
     Route::delete('{id}', 'destroyProject');
+    Route::delete('{id}/user/{user}', 'removeUser');
     Route::post('/search/{field}', 'search');
     Route::post('/user/{id}', 'addUser');
     Route::post('{id}/manager/{newManagerId}', 'updateManager');
+    Route::post('{id}/close', 'closeProject');
 });
 
 Route::prefix('api/paiement')->controller(PaiementController::class)->group(function () {
@@ -99,6 +101,8 @@ Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard'
 
 // Routes accessibles aux invités
 Route::middleware([RedirectIfAuthenticated::class])->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register']);
 
@@ -123,7 +127,7 @@ Route::middleware([RedirectIfAuthenticated::class])->group(function () {
 });
 
 // Routes protégées
-Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(function () {
+Route::middleware([Authenticate::class, CheckRememberedUser::class, CheckSubscriptionValidity::class])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -158,10 +162,10 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class])->group(func
 
 Route::post('/update-password', [LoginController::class, 'updatePassword'])->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 Route::post('/subscribe', [AbonnementController::class, 'subscribe']);
-Route::post('/unsubscribe', [AbonnementController::class, 'unsubscribe']);
+Route::post('/unsubscribe', [PaiementController::class, 'unsubscribe']);
 
 Route::prefix('paiement')->controller(PaiementController::class)->group(function () {
-    Route::post('/subscribe', 'subscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+    Route::post('/subscribe', 'subscribe');
     Route::get('/cancel', [PaiementController::class, 'cancel']);
     Route::get('/success', [PaiementController::class, 'success']);
 });

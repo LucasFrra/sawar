@@ -11,7 +11,7 @@
             <input type="hidden" name="token" value="{{ $token }}">
             <input type="hidden" name="email" value="{{ $email }}">
 
-            <label class="form-label">Nouveau mot de passe <span class="text-danger">*</span></label>
+            <label class="form-label">Mot de passe <span class="text-danger">*</span></label>
             <input type="password" name="password"  class="form-control required-field" required>
 
             <label class="form-label">Confirmation <span class="text-danger">*</span></label>

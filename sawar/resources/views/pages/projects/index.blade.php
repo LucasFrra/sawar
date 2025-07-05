@@ -9,7 +9,7 @@
 @section('content')
     <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3">Projets</h1>
+            <h1 class="h3">Projets | Sawar</h1>
         </div>
 
         <div class="d-flex align-items-center mb-4">

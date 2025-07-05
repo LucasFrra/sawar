@@ -141,24 +141,26 @@ function attachSubscribeListeners() {
 /* ---------- Current subscription card ---------- */
 function initSubscription() {
     const container = document.querySelector("#subscription_container");
-    container.appendChild(createSubscriptionSkeleton());
-
-    $.ajax({
-        url: "/api/utilisateurs/current-subscription",
-        type: "GET",
-    })
-        .then((data) => {
-            container.innerHTML = "";
-            container.appendChild(createSubscriptionCard(data));
+    if (container) {
+        container.appendChild(createSubscriptionSkeleton());
+    
+        $.ajax({
+            url: "/api/utilisateurs/current-subscription",
+            type: "GET",
         })
-        .catch((err) => {
-            container.innerHTML = "";
-            container.appendChild(
-                createSubscriptionSkeleton(
-                    "Erreur lors du chargement de l'abonnement courant"
-                )
-            );
-        });
+            .then((data) => {
+                container.innerHTML = "";
+                container.appendChild(createSubscriptionCard(data));
+            })
+            .catch((err) => {
+                container.innerHTML = "";
+                container.appendChild(
+                    createSubscriptionSkeleton(
+                        "Erreur lors du chargement de l'abonnement courant"
+                    )
+                );
+            });
+    }
 }
 
 /* ---------- Payment history table ---------- */
