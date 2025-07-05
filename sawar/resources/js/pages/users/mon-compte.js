@@ -79,12 +79,6 @@ export function initMonCompte() {
                         );
                     }
 
-                    Swal.fire({
-                        title: "Succès",
-                        text: "Vos modifications ont bien été enregistrées.",
-                        icon: "success",
-                    });
-
                     if (data.user) {
                         $("#prenom").val(data.user.prenom);
                         $("#nom").val(data.user.nom);
@@ -105,6 +99,15 @@ export function initMonCompte() {
                             );
                         }
                     }
+
+                    Swal.fire({
+                        title: "Succès",
+                        text: "Vos modifications ont bien été enregistrées.",
+                        icon: "success",
+                    }).then(() => {
+                        window.location.reload();
+                    });
+
                 })
                 .catch((error) => {
                     console.error("Erreur de mise à jour :", error);
