@@ -48,7 +48,7 @@ class ProjetController extends BaseController
         $userId = session('user_id');
         $data = Projet::getProjectsForUserById($userId, $id);
         Log::info("Données du projet récupérées : ", $data);
-        return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] === $userId]);
+        return view('pages.projects.project', ["data" => $data, "is_manager" => $data['manager'] == $userId]);
     }
 
     /**
@@ -102,9 +102,8 @@ class ProjetController extends BaseController
 
         try {
             // Upload du logo dans Firebase Storage
-            $logoUrl = '';
+            $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg ';
             if ($request->hasFile('url_logo')) {
-                $logoUrl = '';
                 if ($request->hasFile('url_logo')) {
                     $logoUrl = $this->uploadToFirebase($request->file('url_logo'));
                 }
