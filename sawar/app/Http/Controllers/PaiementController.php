@@ -125,7 +125,7 @@ class PaiementController extends Controller
 
             $expireAt = \Carbon\Carbon::createFromTimestamp(
                 $sub->current_period_end ?? time()
-            )->toDateTimeString();
+            );
 
             /*------------- 4. Firestore --------------*/
             Utilisateur::update($userId, [
@@ -243,7 +243,7 @@ class PaiementController extends Controller
                                         }
                                     }
                                     Utilisateur::update($user['id'], [
-                                        'expire_le' => $expireAt->toDateTimeString(),
+                                        'expire_le' => $expireAt,
                                         'est_actif' => true,
                                         'abonnement' => $abonnementId,
                                     ]);

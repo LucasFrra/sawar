@@ -228,19 +228,21 @@ function initFilesList() {
                 /** @param {string[]} data */
                 render: (data) => {
                     let buttons = "";
-                    if (data.includes("read")) {
-                        buttons += `
-                        <button class="btn btn-success btn-sm download-file">
-                            <i class="fa-solid fa-download"></i>
-                        </button>`;
-                    }
-
-                    if (data.includes("delete")) {
-                        buttons += `
-                            <button class="btn btn-danger btn-sm delete-file" title="Supprimer le fichier">
-                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
-                                <i class="fas fa-trash"></i>
+                    if(data) {
+                        if (data.includes("read")) {
+                            buttons += `
+                            <button class="btn btn-success btn-sm download-file">
+                                <i class="fa-solid fa-download"></i>
                             </button>`;
+                        }
+    
+                        if (data.includes("delete")) {
+                            buttons += `
+                                <button class="btn btn-danger btn-sm delete-file" title="Supprimer le fichier">
+                                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                    <i class="fas fa-trash"></i>
+                                </button>`;
+                        }
                     }
 
                     return data && data != []
@@ -251,9 +253,11 @@ function initFilesList() {
         ],
         /** @param {HTMLElement} row @param {ProjectFile} data */
         rowCallback: function (row, data) {
-            $(row).addClass("clickable-file-row");
-            $(row).css("cursor", "pointer");
-            $(row).attr("data-id", data.id);
+            if(CAN_DO_ACTIONS) {
+                $(row).addClass("clickable-file-row");
+                $(row).css("cursor", "pointer");
+                $(row).attr("data-id", data.id);
+            }
         },
     });
 }
@@ -385,7 +389,7 @@ function applyListeners() {
             const select = $("#select-user");
 
             if (users.length === 0) {
-                // 🔴 Aucun utilisateur disponible à ajouter
+                // Aucun utilisateur disponible à ajouter
                 select.prop("disabled", true).hide();
                 select.after(`
                     <div class="alert alert-warning" role="alert">

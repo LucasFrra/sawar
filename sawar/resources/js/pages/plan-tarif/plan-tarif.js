@@ -64,7 +64,7 @@ function initTarifSwitch() {
                             <h2>${abonnement.type}</h2>
                         </div>
                         <div class="price">
-                            <h4><sup>$</sup>${abonnement.tarif}</h4>
+                            <h4>${abonnement.tarif}</h4>
                         </div>
                         <div class="option flex-grow-1">
                             <ul>${ul}</ul>

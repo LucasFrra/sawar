@@ -309,7 +309,7 @@ class Utilisateur extends FirestoreModel
                 $projId = $projSnap->id();
 
                 /* logo custom */
-                $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg';
+                $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/06fdcc09-6e23-4d81-8548-0e0f8637b36c.jpeg';
                 if (!empty($proj['url_logo']) && $proj['url_logo'] !== $defaultLogo) {
                     $del($proj['url_logo']);
                 }

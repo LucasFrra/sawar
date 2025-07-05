@@ -8,6 +8,7 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\CheckRememberedUser;
 use App\Http\Middleware\CheckSubscriptionValidity;
+use App\Http\Middleware\MustBeChefChantier;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RoleController;
 use Illuminate\Support\Facades\Http;
@@ -133,7 +134,10 @@ Route::middleware([Authenticate::class, CheckRememberedUser::class, CheckSubscri
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('projets', [ProjetController::class, 'index'])->name('projets');
     Route::get('projets/{id}', [ProjetController::class, 'projectIndex'])->name('projet');
-    Route::get('fichier/{id}/droits', [FichierController::class, 'fileIndex'])->name('droits');
+    
+    Route::get('fichier/{id}/droits', [FichierController::class, 'fileIndex'])
+    ->middleware(\App\Http\Middleware\MustBeChefChantier::class) // 👈 ton middleware ici
+    ->name('droits');
 
     Route::get('utilisateurs', [UtilisateurController::class, 'index'])->name('utilisateurs');
 

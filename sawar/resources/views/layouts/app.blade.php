@@ -32,7 +32,7 @@
                 <ul class="nav">
                     <li class="nav-item"><a class="nav-link text-muted" href="/dashboard" id="header_item_home">Accueil</a></li>
                     <li class="nav-item"><a class="nav-link text-muted" href="#" id="header_item_presentation">Présentation</a></li>
-                    @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
+                    @if (!session('user_id') || (session('user.role') !== 'technicien' && !empty(session('user.abonnement'))))
                         <li class="nav-item"><a class="nav-link text-muted" href="/plan-et-tarif" id="header_item_plans_tarifs">Plans & Tarifs</a></li>
                     @endif
                     <li class="nav-item"><a class="nav-link text-muted" href="/contact" id="header_item_contact">Nous contacter</a></li>
@@ -136,7 +136,7 @@
                 <ul class="nav mb-3 mb-md-0">
                     <li class="nav-item"><a href="/dashboard" class="nav-link px-2 text-white">Accueil</a></li>
                     <li class="nav-item"><a href="#" class="nav-link px-2 text-white">Environnement</a></li>
-                    @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
+                    @if (!session('user_id') || (session('user.role') !== 'technicien' && !empty(session('user.abonnement'))))
                         <li class="nav-item"><a href="/plan-et-tarif" class="nav-link px-2 text-white">Plans & tarifs</a></li>
                     @endif
                     <li class="nav-item"><a href="/contact" class="nav-link px-2 text-white">Nous contacter</a></li>

@@ -111,7 +111,7 @@ class RegisterController extends Controller
         $verificationCode = random_int(100000, 999999);
         Log::info('Code de vérification généré : ' . $verificationCode);
 
-        $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg';
+        $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/06fdcc09-6e23-4d81-8548-0e0f8637b36c.jpeg';
         if ($request->hasFile('logo_entreprise')) {
             $logoPath = $request->file('logo_entreprise')->store('logos', 'public');
             $logoUrl = asset('storage/' . $logoPath);

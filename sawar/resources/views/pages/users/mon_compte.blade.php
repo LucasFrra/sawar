@@ -44,17 +44,17 @@
                 <h5 class="fw-bold mb-4">Détails du compte</h5>
 
                 <div class="mb-3">
-                    <label for="prenom" class="form-label">Prénom <span class="text-danger">*</span></label>
+                    <label for="prenom" class="form-label">Prénom</label>
                     <input type="text" class="form-control" id="prenom" name="prenom" value="{{ old('prenom', $user['prenom']) }}" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="nom" class="form-label">Nom de famille <span class="text-danger">*</span></label>
+                    <label for="nom" class="form-label">Nom de famille</label>
                     <input type="text" class="form-control" id="nom" name="nom" value="{{ old('nom', $user['nom']) }}" required>
                 </div>
                 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                    <label for="email" class="form-label">Email</label>
                     <input type="email" class="form-control" id="email" name="email" value="{{ old('email', $user['email']) }}" required>
                 </div>
                 
@@ -64,8 +64,9 @@
                     <input type="hidden" name="current_profil" value="{{ $user['url_image'] ?? '' }}">
                 </div>
 
+                @if (session('user.role') !== 'technicien' && !empty(session('user.abonnement')))
                 <div class="mb-3">
-                    <label for="nom_entreprise" class="form-label">Nom de l'entreprise <span class="text-danger">*</span></label>
+                    <label for="nom_entreprise" class="form-label">Nom de l'entreprise</label>
                     <input type="text" class="form-control" id="nom_entreprise" name="nom_entreprise" value="{{ old('nom_entreprise', $user['nom_entreprise']) }}" required>
                 </div>
 
@@ -74,7 +75,7 @@
                     <input type="file" class="form-control" id="logo" name="logo">
                     <input type="hidden" name="current_logo" value="{{ $user['logo_entreprise'] }}">
                 </div>
-
+                @endif
                 <div class="row g-2 mb-3">
                     <div class="col-12 col-md-6">
                         <button type="submit" class="btn btn-dark w-100">Sauvegarder les changements</button>

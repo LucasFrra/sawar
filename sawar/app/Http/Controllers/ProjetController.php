@@ -104,7 +104,7 @@ class ProjetController extends BaseController
 
         try {
             // Upload du logo dans Firebase Storage
-            $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg ';
+            $logoUrl = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/06fdcc09-6e23-4d81-8548-0e0f8637b36c.jpeg';
             if ($request->hasFile('url_logo')) {
                 if ($request->hasFile('url_logo')) {
                     $logoUrl = $this->uploadToFirebase($request->file('url_logo'));
@@ -223,7 +223,7 @@ class ProjetController extends BaseController
     public function destroyProject($id)
     {
         /** URL du logo par défaut (non-supprimée) */
-        $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/project_logos/d0e13af6-4448-4018-b290-0177a7bdb756.jpg';
+        $defaultLogo = 'https://storage.googleapis.com/sawar-grp14.firebasestorage.app/images/06fdcc09-6e23-4d81-8548-0e0f8637b36c.jpeg';
 
         try {
             // Projet
