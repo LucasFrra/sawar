@@ -355,6 +355,21 @@ function applyListeners() {
             },
         }).then((users) => {
             const select = $("#select-user");
+
+            if (users.length === 0) {
+                // 🔴 Aucun utilisateur disponible à ajouter
+                select.prop("disabled", true).hide();
+                select.after(`
+                    <div class="alert alert-warning" role="alert">
+                        Aucun utilisateur disponible à ajouter. 
+                        <br>
+                        Cela peut venir du fait que vous êtes le seul utilisateur actif de votre organisation.
+                    </div>
+                `);
+                return;
+            }
+
+            // ✅ Utilisateurs disponibles
             users.forEach((user) => {
                 select.append(
                     new Option(`${user.prenom} ${user.nom} - ${user.role}`, user.id)
